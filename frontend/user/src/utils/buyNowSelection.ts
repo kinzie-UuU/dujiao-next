@@ -15,13 +15,20 @@ function selection(value: unknown): CartItem | null {
 }
 
 // Persist only the public selection in this tab, never checkout inputs or credentials.
-export function saveBuyNow(value: CartItem | null, storage?: SelectionStorage): void {
+export function saveBuyNow(value: CartItem | null, storage?: SelectionStorage): boolean {
+    let target: SelectionStorage | undefined
     try {
-        const target = storage ?? globalThis.sessionStorage
+        target = storage ?? globalThis.sessionStorage
         const item = selection(value)
         if (item) target.setItem(key, JSON.stringify({ savedAt: Date.now(), item }))
         else target.removeItem(key)
-    } catch { /* Restricted storage must not break same-page checkout. */ }
+        return true
+    } catch {
+        // A failed replacement must not leave a readable previous selection.
+        // If deletion is also denied, only the current-page selection is reliable.
+        try { target?.removeItem(key) } catch { /* No writable storage remains. */ }
+        return false
+    }
 }
 
 export function loadBuyNow(storage?: SelectionStorage): CartItem | null {

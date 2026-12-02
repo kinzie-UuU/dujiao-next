@@ -50,3 +50,36 @@ test('unavailable session storage never breaks checkout', () => {
     assert.doesNotThrow(() => saveBuyNow(null, tab))
     assert.equal(loadBuyNow(tab), null)
 })
+
+test('replacement quota failure removes the previously saved selection', () => {
+    const tab = storage()
+    assert.equal(saveBuyNow(item, tab), true)
+    tab.setItem = () => { throw new Error('QuotaExceededError') }
+    assert.equal(saveBuyNow({ ...item, productId: 5, slug: 'gpt-plus-ios-us' }, tab), false)
+    assert.equal(tab.getItem(key), null)
+    assert.equal(loadBuyNow(tab), null)
+})
+
+test('clear still works with denied writes and later successful saves remain recoverable', () => {
+    const tab = storage()
+    saveBuyNow(item, tab)
+    const write = tab.setItem
+    tab.setItem = () => { throw new Error('QuotaExceededError') }
+    assert.equal(saveBuyNow(null, tab), true)
+    assert.equal(loadBuyNow(tab), null)
+    tab.setItem = write
+    const replacement = { ...item, productId: 5, slug: 'gpt-plus-ios-us' }
+    assert.equal(saveBuyNow(replacement, tab), true)
+    assert.deepEqual(loadBuyNow(tab), replacement)
+})
+
+test('write and removal denial reports failure without promising persistence revocation', () => {
+    const tab = storage()
+    saveBuyNow(item, tab)
+    tab.setItem = tab.removeItem = () => { throw new Error('Storage denied') }
+    assert.equal(saveBuyNow({ ...item, productId: 5, slug: 'gpt-plus-ios-us' }, tab), false)
+    assert.equal(saveBuyNow(null, tab), false)
+    // The current-page store keeps its own value; a new document cannot revoke
+    // a readable previous value when every storage mutation is prohibited.
+    assert.deepEqual(loadBuyNow(tab), item)
+})
