@@ -62,7 +62,8 @@
     ],
     "overrides": {
       "prosemirror-view": "1.42.3",
-      "prosemirror-model": "1.25.9"
+      "prosemirror-model": "1.25.9",
+      "jsdom>ws": "8.23.0"
     }
   }
 }
