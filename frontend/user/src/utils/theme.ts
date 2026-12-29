@@ -1,6 +1,8 @@
 import { ref, watch } from 'vue'
 
-const TEA_THEME_KEY = 'dujiao_theme'
+const THEME_KEY = 'uuuaigc_theme'
+// Read existing preferences without overwriting the settings of older builds.
+const LEGACY_THEME_KEY = 'dujiao_theme'
 
 type Theme = 'light' | 'dark'
 
@@ -9,7 +11,15 @@ const getSystemTheme = (): Theme => {
 }
 
 const getSavedTheme = (): Theme | null => {
-    return localStorage.getItem(TEA_THEME_KEY) as Theme | null
+    try {
+        for (const key of [THEME_KEY, LEGACY_THEME_KEY]) {
+            const value = localStorage.getItem(key)
+            if (value === 'dark' || value === 'light') return value
+        }
+    } catch {
+        // Browsers can deny access to local storage.
+    }
+    return null
 }
 
 const theme = ref<Theme>(getSavedTheme() || getSystemTheme())
@@ -21,7 +31,11 @@ const applyTheme = (newTheme: Theme) => {
     } else {
         root.classList.remove('dark')
     }
-    localStorage.setItem(TEA_THEME_KEY, newTheme)
+    try {
+        localStorage.setItem(THEME_KEY, newTheme)
+    } catch {
+        // The selected theme still applies to the current page.
+    }
 }
 
 // Watch for changes and apply
