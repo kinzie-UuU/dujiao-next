@@ -56,3 +56,15 @@ func TestSignedRequestsNeverFollowRedirects(t *testing.T) {
 		t.Fatal("accepted redirect")
 	}
 }
+
+func TestExistingConnectionRejectsRetiredCallback(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		t.Error("should stop before creating order")
+		w.WriteHeader(400)
+	}))
+	defer server.Close()
+	a := NewUUUAIGCAdapter(&siteconnectiondomain.Connection{BaseURL: server.URL}, t.TempDir())
+	if _, err := a.CreateOrder(t.Context(), CreateUpstreamOrderReq{CallbackURL: "https://dujiao-api.ymd.cc/notify"}); err == nil {
+		t.Fatal("callback accepted")
+	}
+}

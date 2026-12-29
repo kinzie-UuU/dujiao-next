@@ -144,6 +144,9 @@ func (a *UUUAIGCAdapter) GetProduct(ctx context.Context, productID uint) (*Upstr
 
 // CreateOrder 发起采购单
 func (a *UUUAIGCAdapter) CreateOrder(ctx context.Context, req CreateUpstreamOrderReq) (*CreateUpstreamOrderResp, error) {
+	if egress.BlockedURL(req.CallbackURL) {
+		return nil, egress.ErrBlocked
+	}
 	var result CreateUpstreamOrderResp
 	if err := a.doRequest(ctx, http.MethodPost, "/api/v1/upstream/orders", req, &result); err != nil {
 		return nil, err
