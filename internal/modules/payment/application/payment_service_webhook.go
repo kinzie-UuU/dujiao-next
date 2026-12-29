@@ -101,8 +101,9 @@ func (s *PaymentService) HandleDujiaoPayWebhook(input WebhookCallbackInput) (*pa
 
 	if input.ChannelID == 0 {
 		candidates, _, err := s.channelRepo.List(paymentcontract.ChannelListFilter{
-			ProviderType: constants.PaymentProviderDujiaoPay,
-			ActiveOnly:   true,
+			ProviderType:           constants.PaymentProviderDujiaoPay,
+			ActiveOnly:             true,
+			ForWebhookVerification: true,
 		})
 		if err != nil {
 			log.Errorw("payment_webhook_candidates_list_failed", "error", err)

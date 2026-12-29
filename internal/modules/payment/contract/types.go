@@ -25,4 +25,6 @@ type ChannelListFilter struct {
 	ProviderType string
 	ChannelType  string
 	ActiveOnly   bool
+	// Include active callback-only channels when verifying historical webhooks.
+	ForWebhookVerification bool
 }

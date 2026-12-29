@@ -78,7 +78,10 @@ func (r *ChannelStore) List(filter paymentcontract.ChannelListFilter) ([]payment
 		query = query.Where("channel_type = ?", filter.ChannelType)
 	}
 	if filter.ActiveOnly {
-		query = query.Where("is_active = ? AND LOWER(TRIM(provider_type)) <> ?", true, constants.PaymentProviderDujiaoPay)
+		query = query.Where("is_active = ?", true)
+		if !filter.ForWebhookVerification || filter.ProviderType != constants.PaymentProviderDujiaoPay {
+			query = query.Where("LOWER(TRIM(provider_type)) <> ?", constants.PaymentProviderDujiaoPay)
+		}
 	}
 
 	var total int64

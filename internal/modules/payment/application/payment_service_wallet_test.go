@@ -650,6 +650,41 @@ func TestHandleDujiaoPayWebhookAppliesVerifiedWalletRecharge(t *testing.T) {
 	assertWalletRechargeSuccessState(t, db, payment.ID, recharge.ID, recharge.UserID, recharge.Amount.Decimal)
 }
 
+func TestHistoricalWebhookWithoutChannelIDVerifiesOnlyActiveChannels(t *testing.T) {
+	svc, db := setupPaymentServiceWalletTest(t)
+	channel, payment, recharge := createDujiaoPayWalletWebhookFixture(t, db)
+	channels, total, err := svc.ListChannels(paymentcontract.ChannelListFilter{ProviderType: channel.ProviderType, ActiveOnly: true})
+	if err != nil || total != 0 || len(channels) != 0 {
+		t.Fatalf("legacy channel reached payable list: %d, %v", total, err)
+	}
+	body := []byte(fmt.Sprintf(
+		`{"event_id":"evt-legacy-paid","event_type":"order.paid","event_version":"v1","created_at":"2026-07-27T00:00:00Z","data":{"order_id":%q,"merchant_order_id":%q,"fiat_currency":"CNY","fiat_amount":"88.00","tx_id":"0xwallet","paid_at":"2026-07-27T00:00:01Z"}}`,
+		payment.ProviderRef, recharge.RechargeNo,
+	))
+	input := WebhookCallbackInput{Headers: signDujiaoPayWebhook(body, "test-dujiaopay-webhook-secret"), Body: body, Context: t.Context()}
+	setActive := func(active bool) {
+		t.Helper()
+		if err := db.Model(channel).Update("is_active", active).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	setActive(false)
+	if _, _, err := svc.HandleDujiaoPayWebhook(input); !errors.Is(err, ErrPaymentChannelNotFound) {
+		t.Fatalf("disabled channel was considered: %v", err)
+	}
+	setActive(true)
+	invalid := input
+	invalid.Headers = signDujiaoPayWebhook(body, "wrong-secret")
+	if _, _, err := svc.HandleDujiaoPayWebhook(invalid); err == nil {
+		t.Fatal("invalid signature accepted")
+	}
+	updated, status, err := svc.HandleDujiaoPayWebhook(input)
+	if err != nil || status != constants.PaymentStatusSuccess || updated == nil || updated.ID != payment.ID {
+		t.Fatalf("verified historical callback: status %q, err %v", status, err)
+	}
+	assertWalletRechargeSuccessState(t, db, payment.ID, recharge.ID, recharge.UserID, recharge.Amount.Decimal)
+}
+
 func TestHandleDujiaoPayWebhookMarksOrderPaid(t *testing.T) {
 	svc, db := setupPaymentServiceWalletTest(t)
 	channel := createDujiaoPayChannelFixture(t, db)
