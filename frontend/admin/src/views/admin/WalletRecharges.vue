@@ -102,6 +102,7 @@ const statusLabel = (status?: string) => paymentStatusLabel(t, status)
 const providerTypeLabel = (value?: string) => {
   const map: Record<string, string> = {
     official: t('admin.paymentChannels.providerTypes.official'),
+    dujiaopay: t('admin.paymentChannels.providerTypes.dujiaopay'),
     epay: t('admin.paymentChannels.providerTypes.epay'),
     epusdt: t('admin.paymentChannels.providerTypes.epusdt'),
     tokenpay: t('admin.paymentChannels.providerTypes.tokenpay'),
@@ -114,6 +115,7 @@ const providerTypeLabel = (value?: string) => {
 const channelTypeLabel = (value?: string) => {
   const map: Record<string, string> = {
     wechat: t('admin.paymentChannels.channelTypes.wechat'),
+    dujiaopay: t('admin.paymentChannels.channelTypes.dujiaopayCashier'),
     alipay: t('admin.paymentChannels.channelTypes.alipay'),
     qqpay: t('admin.paymentChannels.channelTypes.qqpay'),
     paypal: t('admin.paymentChannels.channelTypes.paypal'),

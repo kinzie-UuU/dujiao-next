@@ -174,7 +174,7 @@ const okpayConfig = reactive({
 })
 
 const dujiaopayConfig = reactive({
-  api_base_url: 'https://www.dujiaopay.com',
+  api_base_url: '',
   api_key_id: '',
   api_secret: '',
   webhook_secret: '',
@@ -443,7 +443,7 @@ const resetOkpayConfig = () => {
 }
 
 const resetDujiaoPayConfig = () => {
-  dujiaopayConfig.api_base_url = 'https://www.dujiaopay.com'
+  dujiaopayConfig.api_base_url = ''
   dujiaopayConfig.api_key_id = ''
   dujiaopayConfig.api_secret = ''
   dujiaopayConfig.webhook_secret = ''
@@ -583,7 +583,7 @@ const applyOkpayConfig = (raw: Record<string, unknown>) => {
 }
 
 const applyDujiaoPayConfig = (raw: Record<string, unknown>) => {
-  dujiaopayConfig.api_base_url = String(raw.api_base_url || 'https://www.dujiaopay.com')
+  dujiaopayConfig.api_base_url = String(raw.api_base_url || '')
   dujiaopayConfig.api_key_id = String(raw.api_key_id || '')
   dujiaopayConfig.api_secret = String(raw.api_secret || '')
   dujiaopayConfig.webhook_secret = String(raw.webhook_secret || '')
@@ -1232,14 +1232,7 @@ const closeModal = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="official">{{ t('admin.paymentChannels.providerTypes.official') }}</SelectItem>
-                <SelectItem value="dujiaopay">
-                  <span class="flex w-full items-center justify-between gap-2">
-                    <span>{{ t('admin.paymentChannels.providerTypes.dujiaopay') }}</span>
-                    <span class="shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-emerald-600 dark:text-emerald-400">
-                      {{ t('admin.paymentChannels.providerOfficialCertified') }}
-                    </span>
-                  </span>
-                </SelectItem>
+                <SelectItem v-if="isEditing && form.provider_type === 'dujiaopay'" value="dujiaopay">{{ t('admin.paymentChannels.providerTypes.dujiaopay') }}</SelectItem>
                 <SelectItem value="epay">{{ t('admin.paymentChannels.providerTypes.epay') }}</SelectItem>
                 <SelectItem value="bepusdt">{{ t('admin.paymentChannels.providerTypes.bepusdt') }}</SelectItem>
                 <SelectItem value="epusdt">{{ t('admin.paymentChannels.providerTypes.epusdt') }}</SelectItem>

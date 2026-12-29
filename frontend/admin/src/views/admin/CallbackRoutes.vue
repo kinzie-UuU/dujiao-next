@@ -117,11 +117,6 @@ onMounted(load)
             <p class="text-xs text-muted-foreground">{{ t('admin.settings.callbackRoutes.defaultPath') }}: {{ DEFAULT_CALLBACK_ROUTE_PATHS.payment_callback }}</p>
           </div>
           <div class="space-y-2">
-            <label class="text-xs font-medium text-muted-foreground">{{ t('admin.settings.callbackRoutes.dujiaopayWebhook') }}</label>
-            <Input :model-value="displayRouteValue('dujiaopay_webhook')" type="text" :placeholder="t('admin.settings.callbackRoutes.webhookPlaceholder')" @update:model-value="(value) => setRouteValue('dujiaopay_webhook', value)" />
-            <p class="text-xs text-muted-foreground">{{ t('admin.settings.callbackRoutes.defaultPath') }}: {{ DEFAULT_CALLBACK_ROUTE_PATHS.dujiaopay_webhook }}</p>
-          </div>
-          <div class="space-y-2">
             <label class="text-xs font-medium text-muted-foreground">{{ t('admin.settings.callbackRoutes.paypalWebhook') }}</label>
             <Input :model-value="displayRouteValue('paypal_webhook')" type="text" :placeholder="t('admin.settings.callbackRoutes.webhookPlaceholder')" @update:model-value="(value) => setRouteValue('paypal_webhook', value)" />
             <p class="text-xs text-muted-foreground">{{ t('admin.settings.callbackRoutes.defaultPath') }}: {{ DEFAULT_CALLBACK_ROUTE_PATHS.paypal_webhook }}</p>

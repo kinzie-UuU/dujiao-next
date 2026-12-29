@@ -18,18 +18,19 @@ import { useFormValidation, rules } from '@/composables/useFormValidation'
 import { fangfangProtocol, fangfangOrigin, fangfangKeyMarker, fangfangTargets, protectFangfangPayload, parseFangfangKey } from '@/utils/fangfangSupplier'
 
 const { t, locale } = useI18n()
+const standardProtocolName = computed(() => locale.value === 'en-US' ? 'Standard API' : locale.value === 'zh-TW' ? '標準 API' : '标准 API')
 
 const fangfangCopy = [
   {
-    "readOnly": "只读 · 采购关闭",
+    "readOnly": "供应商查询",
     "bindings": "只读商品关联",
     "apiKey": "Fang Fang Global API 密钥",
     "keyFile": "从本地密钥文件读取（可选）",
     "keyHint": "文件只在浏览器本地读取；保存时密钥仅发送到本站后台加密保存。编辑时留空保留现有密钥。",
     "keyLoaded": "已读取密钥，尚未保存",
     "keyInvalid": "请选择仅含 API 密钥的小型文本文件，或检查输入。",
-    "formHint": "只查询 USD 余额、商品和库存。保存后连接保持禁用，不启用采购，不同步或重算本店售价。",
-    "bindingHint": "查看供货价和库存，保留现有商品售价、库存、交付方式及其他货源。Fang Fang 自动采购保持关闭。",
+    "formHint": "只查询 USD 余额、商品和库存。新建连接默认禁用；编辑和测试不改变原连接状态，不同步或重算本店售价。",
+    "bindingHint": "查看供货价和库存，保留现有商品售价、库存、交付方式及其他货源。不改变当前采购设置。",
     "account": "成品号",
     "bind": "建立只读关联",
     "refresh": "刷新报价与库存",
@@ -43,15 +44,15 @@ const fangfangCopy = [
     "plusName": "Plus 30天全质保成品号"
   },
   {
-    "readOnly": "唯讀 · 採購關閉",
+    "readOnly": "供應商查詢",
     "bindings": "唯讀商品關聯",
     "apiKey": "Fang Fang Global API 金鑰",
     "keyFile": "從本機金鑰檔案讀取（選填）",
     "keyHint": "檔案只在瀏覽器本機讀取；儲存時金鑰僅傳送至本站後台加密儲存。編輯時留空保留現有金鑰。",
     "keyLoaded": "已讀取金鑰，尚未儲存",
     "keyInvalid": "請選擇僅含 API 金鑰的小型文字檔，或檢查輸入。",
-    "formHint": "只查詢 USD 餘額、商品和庫存。儲存後連線保持停用，不啟用採購，不同步或重算本店售價。",
-    "bindingHint": "查看供貨價和庫存，保留現有商品售價、庫存、交付方式及其他貨源。Fang Fang 自動採購保持關閉。",
+    "formHint": "只查詢 USD 餘額、商品和庫存。新建連線預設停用；編輯和測試不改變原連線狀態，不同步或重算本店售價。",
+    "bindingHint": "查看供貨價和庫存，保留現有商品售價、庫存、交付方式及其他貨源。不改變目前採購設定。",
     "account": "成品帳號",
     "bind": "建立唯讀關聯",
     "refresh": "更新報價與庫存",
@@ -65,15 +66,15 @@ const fangfangCopy = [
     "plusName": "Plus 30天全保固成品帳號"
   },
   {
-    "readOnly": "Read only · Purchasing off",
+    "readOnly": "Supplier queries",
     "bindings": "Read-only product links",
     "apiKey": "Fang Fang Global API key",
     "keyFile": "Read a local key file (optional)",
     "keyHint": "The file is read locally. Saving sends the key only to this store for encrypted storage. Leave blank when editing to retain the current key.",
     "keyLoaded": "Key loaded, not saved yet",
     "keyInvalid": "Choose a small text file containing only the API key, or check the key entered.",
-    "formHint": "Queries USD balance, products and stock only. Saving keeps the connection disabled. Purchasing and store price updates stay off.",
-    "bindingHint": "View supplier prices and stock. Existing store prices, inventory, fulfillment and other suppliers remain unchanged. Fang Fang purchasing stays off.",
+    "formHint": "Queries USD balance, products and stock only. New connections are disabled by default. Editing or testing a connection leaves its status and store prices unchanged.",
+    "bindingHint": "View supplier prices and stock. Existing store prices, inventory, fulfillment and other suppliers remain unchanged. Purchasing settings stay unchanged.",
     "account": "Ready-made account",
     "bind": "Link for read-only queries",
     "refresh": "Refresh price and stock",
@@ -360,10 +361,8 @@ const handleSubmit = async () => {
         // Keep the created ID even if disabling fails, so retry never duplicates it.
         editingId.value = id
         isEditing.value = true
+        await adminAPI.updateSiteConnectionStatus(id, { status: 'disabled' })
       }
-    }
-    if (isFangfang.value && editingId.value) {
-      await adminAPI.updateSiteConnectionStatus(editingId.value, { status: 'disabled' })
     }
     closeModal()
     fetchConnections(isEditing.value ? pagination.page : 1)
@@ -378,7 +377,6 @@ const handleSubmit = async () => {
 const handlePing = async (conn: AdminSiteConnection) => {
   pingingId.value = conn.id
   try {
-    if (isFangfangConnection(conn)) await adminAPI.updateSiteConnectionStatus(conn.id, { status: 'disabled' })
     await adminAPI.pingSiteConnection(conn.id)
     notifySuccess(t('siteConnections.ping.success'))
     fetchConnections(pagination.page)
@@ -501,7 +499,7 @@ onMounted(() => {
             </TableCell>
             <TableCell class="min-w-[160px] px-6 py-4 font-medium text-foreground break-words">{{ conn.name }}</TableCell>
             <TableCell class="min-w-[200px] px-6 py-4 text-xs text-muted-foreground font-mono break-all">{{ conn.base_url }}</TableCell>
-            <TableCell class="min-w-[80px] px-6 py-4 text-xs text-muted-foreground break-words">{{ isFangfangConnection(conn) ? 'Fang Fang Global' : conn.protocol }}<p v-if="isFangfangConnection(conn)" class="mt-1 text-xs">{{ ff('readOnly') }}</p></TableCell>
+            <TableCell class="min-w-[80px] px-6 py-4 text-xs text-muted-foreground break-words">{{ isFangfangConnection(conn) ? 'Fang Fang Global' : conn.protocol === 'dujiao-next' ? standardProtocolName : conn.protocol }}<p v-if="isFangfangConnection(conn)" class="mt-1 text-xs">{{ ff('readOnly') }}</p></TableCell>
             <TableCell class="min-w-[80px] px-6 py-4 text-xs text-muted-foreground">
               <span v-if="conn.price_markup_percent && Number(conn.price_markup_percent) !== 0" class="inline-flex rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs text-blue-700">
                 +{{ conn.price_markup_percent }}%
@@ -598,7 +596,7 @@ onMounted(() => {
                   <SelectValue :placeholder="t('siteConnections.form.protocolPlaceholder')" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="dujiao-next">dujiao-next</SelectItem>
+                  <SelectItem value="dujiao-next">{{ standardProtocolName }}</SelectItem>
                   <SelectItem value="newzoe">NewZoe Shop API v1</SelectItem>
                   <SelectItem :value="fangfangProtocol">Fang Fang Global · {{ ff('readOnly') }}</SelectItem>
                 </SelectContent>

@@ -46,7 +46,7 @@ export function usePageSeo(options: PageSeoOptions = {}) {
     const seo = appStore.config?.seo
     const localized = seo?.title?.[lang]
     if (localized && String(localized).trim()) return String(localized).trim()
-    return String(appStore.config?.brand?.site_name || '').trim()
+    return appStore.brand.siteName
   })
 
   const siteDescription = computed(() => {

@@ -51,12 +51,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { RefreshCw } from 'lucide-vue-next'
-import SystemUpdateDialog from '@/components/SystemUpdateDialog.vue'
+import brandLogo from '@/assets/uuuaigc-logo.svg'
 import { useAdminAuthStore } from '@/stores/auth'
 import { useI18n } from 'vue-i18n'
 import { adminAPI } from '@/api/admin'
-import { applySiteIcon } from '@/utils/favicon'
+import { applySiteIcon, isLegacySiteUrl } from '@/utils/favicon'
 import { adminUrl } from '@/utils/adminBase'
 import { confirmAction } from '@/utils/confirm'
 
@@ -107,11 +106,7 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const authStore = useAdminAuthStore()
 const isDark = ref(false)
-const appVersion = ref('')
 const siteUrl = ref('')
-
-// 版本检测与一键升级的完整交互都在 SystemUpdateDialog 内，这里只负责开关
-const updateCheckOpen = ref(false)
 
 const navSearch = ref('')
 const expandedGroups = ref<Record<string, boolean>>(readExpandedGroups())
@@ -735,16 +730,12 @@ onMounted(() => {
   }
   window.addEventListener('resize', handleResize)
 
-  // Fetch app version and site URL
+  // Load store branding and site URL
   adminAPI.getPublicConfig().then((res) => {
     const payload = res.data?.data
     applySiteIcon(payload?.brand?.site_icon)
-    const ver = payload?.app_version
-    if (typeof ver === 'string') {
-      appVersion.value = ver
-    }
     const url = payload?.brand?.site_url
-    if (typeof url === 'string' && url) {
+    if (typeof url === 'string' && url && !isLegacySiteUrl(url)) {
       siteUrl.value = url
     }
   }).catch(() => {})
@@ -764,11 +755,8 @@ onBeforeUnmount(() => {
         :class="sidebarCollapsed ? 'w-16' : 'w-64'"
       >
         <div class="py-6" :class="sidebarCollapsed ? 'px-2' : 'px-6'">
-          <div v-if="!sidebarCollapsed" class="text-xl font-semibold tracking-tight">
-            {{ t('admin.brand') }}
-          </div>
+          <img :src="brandLogo" :alt="t('admin.brand')" class="h-[42px] w-auto max-w-full object-contain dark:invert" />
           <div v-if="!sidebarCollapsed" class="text-xs text-muted-foreground mt-1">{{ t('admin.layout.controlRoom') }}</div>
-          <div v-if="sidebarCollapsed" class="text-lg font-semibold tracking-tight text-center">D&J</div>
         </div>
         <div v-if="!sidebarCollapsed" class="px-3 pb-2">
           <Input
@@ -853,7 +841,7 @@ onBeforeUnmount(() => {
         <!-- Collapse toggle button -->
         <div class="border-t border-border">
           <div v-if="!sidebarCollapsed" class="px-6 py-3 text-[11px] text-muted-foreground space-y-1">
-            <p>© {{ new Date().getFullYear() }} Dujiao-Next <span v-if="appVersion" class="text-muted-foreground/70">{{ appVersion }}</span></p>
+            <p>© {{ new Date().getFullYear() }} UuUAiGC</p>
             <a
               v-if="siteUrl"
               :href="siteUrl"
@@ -882,9 +870,7 @@ onBeforeUnmount(() => {
         <SheetContent side="left" class="w-72 p-0 flex flex-col">
           <SheetTitle class="sr-only">{{ t('admin.layout.navigation') }}</SheetTitle>
           <div class="px-6 py-6">
-            <div class="text-xl font-semibold tracking-tight">
-              {{ t('admin.brand') }}
-            </div>
+            <img :src="brandLogo" :alt="t('admin.brand')" class="h-[42px] w-auto max-w-full object-contain dark:invert" />
             <div class="text-xs text-muted-foreground mt-1">{{ t('admin.layout.controlRoom') }}</div>
           </div>
           <div class="px-3 pb-2">
@@ -941,7 +927,7 @@ onBeforeUnmount(() => {
             </div>
           </nav>
           <div class="px-6 py-4 border-t border-border text-[11px] text-muted-foreground space-y-1">
-            <p>© {{ new Date().getFullYear() }} Dujiao-Next <span v-if="appVersion" class="text-muted-foreground/70">{{ appVersion }}</span></p>
+            <p>© {{ new Date().getFullYear() }} UuUAiGC</p>
           </div>
         </SheetContent>
       </Sheet>
@@ -978,14 +964,6 @@ onBeforeUnmount(() => {
                 <SelectItem value="en-US">{{ t('admin.common.lang.enUS') }}</SelectItem>
               </SelectContent>
             </Select>
-            <Button
-              size="icon-sm"
-              variant="outline"
-              :title="t('admin.updateCheck.button')"
-              @click="updateCheckOpen = true"
-            >
-              <RefreshCw class="h-4 w-4" />
-            </Button>
             <Button size="icon-sm" variant="outline" @click="toggleTheme">
               <Sun v-if="isDark" class="h-4 w-4" />
               <Moon v-else class="h-4 w-4" />
@@ -1008,7 +986,5 @@ onBeforeUnmount(() => {
         </main>
       </div>
     </div>
-
-    <SystemUpdateDialog v-model:open="updateCheckOpen" />
   </div>
 </template>
