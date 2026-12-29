@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/config"
-	googleauthapp "github.com/dujiao-next/internal/modules/identity/googleauth/application"
+	"uuuaigc.com/api/internal/config"
+	googleauthapp "uuuaigc.com/api/internal/modules/identity/googleauth/application"
 )
 
 type fakeGoogleRedirectStore struct {

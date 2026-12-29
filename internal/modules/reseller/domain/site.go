@@ -3,7 +3,7 @@ package domain
 import (
 	"time"
 
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // Domain 分销商域名绑定。

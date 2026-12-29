@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	receiptstore "github.com/dujiao-next/internal/modules/procurement/receipts/infrastructure/gormstore"
-	securestoreserializer "github.com/dujiao-next/internal/securestore/serializer"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	receiptstore "uuuaigc.com/api/internal/modules/procurement/receipts/infrastructure/gormstore"
+	securestoreserializer "uuuaigc.com/api/internal/securestore/serializer"
 )
 
 func TestDeliveryBindsSavedResponseButFailsClosedWithoutVerifiedContract(t *testing.T) {

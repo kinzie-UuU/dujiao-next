@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func TestLoginNoticeReportsDisabledQueue(t *testing.T) {

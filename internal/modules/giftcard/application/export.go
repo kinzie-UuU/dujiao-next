@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	giftcardcontract "github.com/dujiao-next/internal/modules/giftcard/contract"
+	giftcardcontract "uuuaigc.com/api/internal/modules/giftcard/contract"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 // Export 导出礼品卡。

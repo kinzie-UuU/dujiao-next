@@ -3,8 +3,8 @@ package domain
 import (
 	"time"
 
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	"github.com/dujiao-next/internal/shared/money"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // Order 订单表

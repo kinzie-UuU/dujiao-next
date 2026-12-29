@@ -12,13 +12,13 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	credentialdomain "github.com/dujiao-next/internal/modules/apicredential/domain"
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	"github.com/dujiao-next/internal/upstream"
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	credentialdomain "uuuaigc.com/api/internal/modules/apicredential/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 func TestResolveAllowedOrigin(t *testing.T) {

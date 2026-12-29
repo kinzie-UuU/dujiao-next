@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/config"
-	admincontract "github.com/dujiao-next/internal/modules/identity/admin/contract"
-	admindomain "github.com/dujiao-next/internal/modules/identity/admin/domain"
-	admintotpapp "github.com/dujiao-next/internal/modules/identity/adminauth/totp/application"
-	totpapplication "github.com/dujiao-next/internal/modules/identity/totp/application"
+	"uuuaigc.com/api/internal/config"
+	admincontract "uuuaigc.com/api/internal/modules/identity/admin/contract"
+	admindomain "uuuaigc.com/api/internal/modules/identity/admin/domain"
+	admintotpapp "uuuaigc.com/api/internal/modules/identity/adminauth/totp/application"
+	totpapplication "uuuaigc.com/api/internal/modules/identity/totp/application"
 )
 
 // Hold both reads until each request has loaded the same persisted snapshot.

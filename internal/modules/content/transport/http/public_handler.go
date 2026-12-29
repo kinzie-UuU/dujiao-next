@@ -5,14 +5,14 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/dujiao-next/internal/constants"
-	contentapp "github.com/dujiao-next/internal/modules/content/application"
-	contentcontract "github.com/dujiao-next/internal/modules/content/contract"
-	contentdomain "github.com/dujiao-next/internal/modules/content/domain"
-	contentpresenter "github.com/dujiao-next/internal/modules/content/transport/presenter"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
 	"github.com/gin-gonic/gin"
+	"uuuaigc.com/api/internal/constants"
+	contentapp "uuuaigc.com/api/internal/modules/content/application"
+	contentcontract "uuuaigc.com/api/internal/modules/content/contract"
+	contentdomain "uuuaigc.com/api/internal/modules/content/domain"
+	contentpresenter "uuuaigc.com/api/internal/modules/content/transport/presenter"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 )
 
 // PublicPostQueries 是公开 Content Handler 实际需要的文章读取能力。

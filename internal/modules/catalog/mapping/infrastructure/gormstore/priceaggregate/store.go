@@ -7,14 +7,14 @@ import (
 	"errors"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	mappingapp "github.com/dujiao-next/internal/modules/catalog/mapping/application"
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	connectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"uuuaigc.com/api/internal/constants"
+	mappingapp "uuuaigc.com/api/internal/modules/catalog/mapping/application"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	connectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 )
 
 var ErrRecalculate = errors.New("pricing snapshot changed; recalculate")

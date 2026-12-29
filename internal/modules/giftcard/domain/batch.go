@@ -3,7 +3,7 @@ package domain
 import (
 	"time"
 
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // GiftCardBatch 礼品卡批次

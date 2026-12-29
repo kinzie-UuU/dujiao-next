@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/crypto"
-	channelclientcontract "github.com/dujiao-next/internal/modules/channelclient/contract"
-	channelclientdomain "github.com/dujiao-next/internal/modules/channelclient/domain"
-	"github.com/dujiao-next/internal/upstream"
+	"uuuaigc.com/api/internal/crypto"
+	channelclientcontract "uuuaigc.com/api/internal/modules/channelclient/contract"
+	channelclientdomain "uuuaigc.com/api/internal/modules/channelclient/domain"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 // Service 渠道客户端业务服务。

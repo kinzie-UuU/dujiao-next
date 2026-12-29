@@ -1,6 +1,6 @@
 package securestore
 
-import securestoreserializer "github.com/dujiao-next/internal/securestore/serializer"
+import securestoreserializer "uuuaigc.com/api/internal/securestore/serializer"
 
 func Configure(secret string) error {
 	return securestoreserializer.Configure(secret)

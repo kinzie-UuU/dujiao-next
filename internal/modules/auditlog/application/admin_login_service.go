@@ -4,8 +4,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/modules/auditlog/contract"
-	"github.com/dujiao-next/internal/modules/auditlog/domain"
+	"uuuaigc.com/api/internal/modules/auditlog/contract"
+	"uuuaigc.com/api/internal/modules/auditlog/domain"
 )
 
 // AdminLoginRecord 描述一次管理员认证或 2FA 操作的审计事实。

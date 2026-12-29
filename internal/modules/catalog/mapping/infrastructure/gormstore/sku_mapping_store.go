@@ -4,8 +4,8 @@ import (
 	"errors"
 	"time"
 
-	mappingcontract "github.com/dujiao-next/internal/modules/catalog/mapping/contract"
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
+	mappingcontract "uuuaigc.com/api/internal/modules/catalog/mapping/contract"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
 
 	"gorm.io/gorm"
 )

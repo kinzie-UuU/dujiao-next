@@ -5,21 +5,21 @@ import (
 	"errors"
 	"strings"
 
-	promotiondomain "github.com/dujiao-next/internal/modules/promotion/domain"
+	promotiondomain "uuuaigc.com/api/internal/modules/promotion/domain"
 
-	memberleveldomain "github.com/dujiao-next/internal/modules/memberlevel/domain"
+	memberleveldomain "uuuaigc.com/api/internal/modules/memberlevel/domain"
 
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
 
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	productpresenter "github.com/dujiao-next/internal/modules/catalog/product/transport/presenter"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	productpresenter "uuuaigc.com/api/internal/modules/catalog/product/transport/presenter"
 
-	contentcontract "github.com/dujiao-next/internal/modules/content/contract"
-	reseller "github.com/dujiao-next/internal/modules/reseller/contract"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
-	"github.com/dujiao-next/internal/shared/money"
+	contentcontract "uuuaigc.com/api/internal/modules/content/contract"
+	reseller "uuuaigc.com/api/internal/modules/reseller/contract"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/gin-gonic/gin"
 	"github.com/shopspring/decimal"

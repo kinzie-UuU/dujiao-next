@@ -2,15 +2,15 @@ package gormstore
 
 import (
 	"fmt"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
 	"testing"
 	"time"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
 
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
 )
 
 func claimDB(t *testing.T) *gorm.DB {

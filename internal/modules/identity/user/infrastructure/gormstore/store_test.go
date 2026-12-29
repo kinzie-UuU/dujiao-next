@@ -5,14 +5,14 @@ import (
 	"testing"
 	"time"
 
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	usercontract "github.com/dujiao-next/internal/modules/identity/user/contract"
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	usercontract "uuuaigc.com/api/internal/modules/identity/user/contract"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func setupStoreTest(t *testing.T) (*Store, *gorm.DB) {

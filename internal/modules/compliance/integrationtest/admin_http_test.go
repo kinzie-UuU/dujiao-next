@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	settingsstore "github.com/dujiao-next/internal/modules/settings/infrastructure/gormstore"
+	settingsstore "uuuaigc.com/api/internal/modules/settings/infrastructure/gormstore"
 
-	complianceapp "github.com/dujiao-next/internal/modules/compliance/application"
-	compliancetransport "github.com/dujiao-next/internal/modules/compliance/transport/http"
+	complianceapp "uuuaigc.com/api/internal/modules/compliance/application"
+	compliancetransport "uuuaigc.com/api/internal/modules/compliance/transport/http"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"

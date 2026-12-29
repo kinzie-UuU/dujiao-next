@@ -1,13 +1,13 @@
 package gormuow
 
 import (
-	giftcardcontract "github.com/dujiao-next/internal/modules/giftcard/contract"
-	giftcarddomain "github.com/dujiao-next/internal/modules/giftcard/domain"
-	"github.com/dujiao-next/internal/modules/giftcard/infrastructure/gormstore"
-	walletapp "github.com/dujiao-next/internal/modules/wallet/application"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
-	walletgormstore "github.com/dujiao-next/internal/modules/wallet/infrastructure/gormstore"
+	giftcardcontract "uuuaigc.com/api/internal/modules/giftcard/contract"
+	giftcarddomain "uuuaigc.com/api/internal/modules/giftcard/domain"
+	"uuuaigc.com/api/internal/modules/giftcard/infrastructure/gormstore"
+	walletapp "uuuaigc.com/api/internal/modules/wallet/application"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
+	walletgormstore "uuuaigc.com/api/internal/modules/wallet/infrastructure/gormstore"
 
 	"gorm.io/gorm"
 )

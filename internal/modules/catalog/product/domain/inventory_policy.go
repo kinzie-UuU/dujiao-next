@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func hasMultipleActiveSKUs(product *Product) bool {

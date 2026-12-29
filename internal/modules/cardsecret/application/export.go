@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	cardsecretcontract "github.com/dujiao-next/internal/modules/cardsecret/contract"
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
+	"uuuaigc.com/api/internal/constants"
+	cardsecretcontract "uuuaigc.com/api/internal/modules/cardsecret/contract"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
 )
 
 // ExportAvailableCardSecretInput 可用卡密出库导出输入。

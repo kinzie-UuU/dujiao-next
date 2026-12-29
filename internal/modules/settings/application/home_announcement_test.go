@@ -3,8 +3,8 @@ package settingsapp
 import (
 	"testing"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func TestHomeAnnouncementActiveDisabled(t *testing.T) {

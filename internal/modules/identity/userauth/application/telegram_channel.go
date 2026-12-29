@@ -4,12 +4,12 @@ import (
 	"strings"
 	"time"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
-	telegramauthapp "github.com/dujiao-next/internal/modules/identity/telegramauth/application"
-	"github.com/dujiao-next/internal/telegramidentity"
+	"uuuaigc.com/api/internal/constants"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
+	telegramauthapp "uuuaigc.com/api/internal/modules/identity/telegramauth/application"
+	"uuuaigc.com/api/internal/telegramidentity"
 )
 
 // TelegramChannelIdentityInput Telegram 渠道身份输入

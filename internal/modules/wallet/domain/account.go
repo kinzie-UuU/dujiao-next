@@ -3,7 +3,7 @@ package domain
 import (
 	"time"
 
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // Account 用户钱包账户。

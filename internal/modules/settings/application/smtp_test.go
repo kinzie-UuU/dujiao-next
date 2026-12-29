@@ -3,10 +3,10 @@ package settingsapp
 import (
 	"testing"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 type mockSettingRepo struct {

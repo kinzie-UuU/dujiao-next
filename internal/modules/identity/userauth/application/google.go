@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/cache"
-	"github.com/dujiao-next/internal/constants"
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
-	googleauthapp "github.com/dujiao-next/internal/modules/identity/googleauth/application"
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
+	"uuuaigc.com/api/internal/cache"
+	"uuuaigc.com/api/internal/constants"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
+	googleauthapp "uuuaigc.com/api/internal/modules/identity/googleauth/application"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
 
 	"golang.org/x/crypto/bcrypt"
 )

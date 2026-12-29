@@ -7,16 +7,16 @@ import (
 	"strings"
 	"time"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
 
-	affiliatecontract "github.com/dujiao-next/internal/modules/affiliate/contract"
-	affiliatedomain "github.com/dujiao-next/internal/modules/affiliate/domain"
+	affiliatecontract "uuuaigc.com/api/internal/modules/affiliate/contract"
+	affiliatedomain "uuuaigc.com/api/internal/modules/affiliate/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/shopspring/decimal"
 )

@@ -13,11 +13,11 @@ import (
 	"testing"
 	"time"
 
-	store "github.com/dujiao-next/internal/modules/procurement/receipts/infrastructure/gormstore"
-	securestoreserializer "github.com/dujiao-next/internal/securestore/serializer"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
+	store "uuuaigc.com/api/internal/modules/procurement/receipts/infrastructure/gormstore"
+	securestoreserializer "uuuaigc.com/api/internal/securestore/serializer"
 )
 
 func receiptTestDB(t *testing.T) *gorm.DB {

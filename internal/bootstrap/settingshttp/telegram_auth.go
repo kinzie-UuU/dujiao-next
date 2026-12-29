@@ -1,10 +1,10 @@
 package settingsbootstrap
 
 import (
-	"github.com/dujiao-next/internal/config"
-	telegramauthapp "github.com/dujiao-next/internal/modules/identity/telegramauth/application"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
+	"uuuaigc.com/api/internal/config"
+	telegramauthapp "uuuaigc.com/api/internal/modules/identity/telegramauth/application"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
 )
 
 type settingsTelegramAuthAdapter struct {

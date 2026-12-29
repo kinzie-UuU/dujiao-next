@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	giftcardapp "github.com/dujiao-next/internal/modules/giftcard/application"
+	giftcardapp "uuuaigc.com/api/internal/modules/giftcard/application"
 )
 
 func TestGenerateRequestMapsToGenerateInput(t *testing.T) {

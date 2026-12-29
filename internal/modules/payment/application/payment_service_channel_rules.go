@@ -1,14 +1,14 @@
 package application
 
 import (
-	"github.com/dujiao-next/internal/constants"
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // computeProductChannelIntersection 计算多个商品允许支付渠道的交集

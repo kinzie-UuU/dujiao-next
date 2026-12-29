@@ -4,27 +4,27 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
 	"strings"
 	"time"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
 
-	totpapplication "github.com/dujiao-next/internal/modules/identity/totp/application"
-	"github.com/dujiao-next/internal/shared/passwordpolicy"
+	totpapplication "uuuaigc.com/api/internal/modules/identity/totp/application"
+	"uuuaigc.com/api/internal/shared/passwordpolicy"
 
-	usercontract "github.com/dujiao-next/internal/modules/identity/user/contract"
+	usercontract "uuuaigc.com/api/internal/modules/identity/user/contract"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
 
-	auditlogapp "github.com/dujiao-next/internal/modules/auditlog/application"
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
-	googleauthapp "github.com/dujiao-next/internal/modules/identity/googleauth/application"
-	telegramauthapp "github.com/dujiao-next/internal/modules/identity/telegramauth/application"
-	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
-	usertotpapp "github.com/dujiao-next/internal/modules/identity/userauth/totp/application"
-	userauthtransport "github.com/dujiao-next/internal/modules/identity/userauth/transport/http"
-	notificationcontract "github.com/dujiao-next/internal/modules/notification/contract"
+	auditlogapp "uuuaigc.com/api/internal/modules/auditlog/application"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
+	googleauthapp "uuuaigc.com/api/internal/modules/identity/googleauth/application"
+	telegramauthapp "uuuaigc.com/api/internal/modules/identity/telegramauth/application"
+	userauthapp "uuuaigc.com/api/internal/modules/identity/userauth/application"
+	usertotpapp "uuuaigc.com/api/internal/modules/identity/userauth/totp/application"
+	userauthtransport "uuuaigc.com/api/internal/modules/identity/userauth/transport/http"
+	notificationcontract "uuuaigc.com/api/internal/modules/notification/contract"
 )
 
 // userProfileTransportAdapter 将用户认证服务适配为用户资料 transport 端口。

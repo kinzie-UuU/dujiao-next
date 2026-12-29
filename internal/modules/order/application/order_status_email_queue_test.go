@@ -4,15 +4,15 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dujiao-next/internal/testkit/memorysettings"
+	"uuuaigc.com/api/internal/testkit/memorysettings"
 
-	orderqueueadapter "github.com/dujiao-next/internal/modules/order/infrastructure/queueadapter"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
+	orderqueueadapter "uuuaigc.com/api/internal/modules/order/infrastructure/queueadapter"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/queue"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/queue"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 type orderStatusEmailOrderRepoStub struct {

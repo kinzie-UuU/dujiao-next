@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	resellermodule "github.com/dujiao-next/internal/modules/reseller/contract"
-	"github.com/dujiao-next/internal/platform/http/response"
+	resellermodule "uuuaigc.com/api/internal/modules/reseller/contract"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

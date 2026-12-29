@@ -1,9 +1,9 @@
 package settingsbootstrap
 
 import (
-	"github.com/dujiao-next/internal/app/container"
-	"github.com/dujiao-next/internal/config"
-	settingstransport "github.com/dujiao-next/internal/modules/settings/transport/http"
+	"uuuaigc.com/api/internal/app/container"
+	"uuuaigc.com/api/internal/config"
+	settingstransport "uuuaigc.com/api/internal/modules/settings/transport/http"
 )
 
 func NewSMTPHandler(c *container.Container, cfg *config.Config) *settingstransport.SMTPHandler {

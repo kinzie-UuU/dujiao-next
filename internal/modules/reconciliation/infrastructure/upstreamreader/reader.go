@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	reconciliationcontract "github.com/dujiao-next/internal/modules/reconciliation/contract"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	"github.com/dujiao-next/internal/upstream"
+	reconciliationcontract "uuuaigc.com/api/internal/modules/reconciliation/contract"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 type ConnectionProvider interface {

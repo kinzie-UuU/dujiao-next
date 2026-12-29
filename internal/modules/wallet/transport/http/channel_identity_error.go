@@ -4,10 +4,10 @@ import (
 	"errors"
 	"net/http"
 
-	telegramauthapp "github.com/dujiao-next/internal/modules/identity/telegramauth/application"
-	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
-	"github.com/dujiao-next/internal/platform/http/channelresponse"
-	"github.com/dujiao-next/internal/platform/http/response"
+	telegramauthapp "uuuaigc.com/api/internal/modules/identity/telegramauth/application"
+	userauthapp "uuuaigc.com/api/internal/modules/identity/userauth/application"
+	"uuuaigc.com/api/internal/platform/http/channelresponse"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

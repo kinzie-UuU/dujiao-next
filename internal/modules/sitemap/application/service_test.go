@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/modules/sitemap/contract"
+	"uuuaigc.com/api/internal/modules/sitemap/contract"
 )
 
 type catalogStub struct {

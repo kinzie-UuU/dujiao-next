@@ -3,12 +3,12 @@ package apicredentialhttp
 import (
 	"errors"
 
-	apicredentialdomain "github.com/dujiao-next/internal/modules/apicredential/domain"
+	apicredentialdomain "uuuaigc.com/api/internal/modules/apicredential/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	apicredentialcontract "github.com/dujiao-next/internal/modules/apicredential/contract"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	"uuuaigc.com/api/internal/constants"
+	apicredentialcontract "uuuaigc.com/api/internal/modules/apicredential/contract"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

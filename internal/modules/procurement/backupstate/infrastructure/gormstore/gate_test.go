@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
 )
 
 func TestGateDefaultsClosedAndEnableAudits(t *testing.T) {

@@ -6,11 +6,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	cardsecretapp "github.com/dujiao-next/internal/modules/cardsecret/application"
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	"uuuaigc.com/api/internal/constants"
+	cardsecretapp "uuuaigc.com/api/internal/modules/cardsecret/application"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

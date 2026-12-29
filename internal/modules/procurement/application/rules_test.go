@@ -1,10 +1,10 @@
 package application
 
 import (
-	"github.com/dujiao-next/internal/constants"
 	"testing"
+	"uuuaigc.com/api/internal/constants"
 
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // ── Unit tests for pure functions ──

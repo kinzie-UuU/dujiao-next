@@ -10,12 +10,12 @@ import (
 	"testing"
 	"time"
 
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	siteconnectionapp "github.com/dujiao-next/internal/modules/siteconnection/application"
+	"uuuaigc.com/api/internal/constants"
+	siteconnectionapp "uuuaigc.com/api/internal/modules/siteconnection/application"
 )
 
 // ── PollUpstreamStatus test ──
@@ -47,7 +47,7 @@ func TestPollUpstreamStatus_Delivered(t *testing.T) {
 	connSvc := newTestSiteConnectionService(db, "test-key", t.TempDir())
 	conn, _ := connSvc.Create(siteconnectionapp.CreateInput{
 		Name: "poll-upstream", BaseURL: server.URL,
-		ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolDujiaoNext,
+		ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolUUUAIGC,
 	})
 
 	proc := createTestProcurementOrder(t, db, conn.ID, order.ID, order.OrderNo, "accepted")
@@ -104,7 +104,7 @@ func TestPollUpstreamStatus_FulfilledMappedToDelivered(t *testing.T) {
 	connSvc := newTestSiteConnectionService(db, "test-key", t.TempDir())
 	conn, _ := connSvc.Create(siteconnectionapp.CreateInput{
 		Name: "poll-upstream-fulfilled", BaseURL: server.URL,
-		ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolDujiaoNext,
+		ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolUUUAIGC,
 	})
 
 	proc := createTestProcurementOrder(t, db, conn.ID, order.ID, order.OrderNo, "accepted")

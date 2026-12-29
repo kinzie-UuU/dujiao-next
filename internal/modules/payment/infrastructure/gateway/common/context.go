@@ -3,7 +3,7 @@ package common
 import (
 	"context"
 
-	"github.com/dujiao-next/internal/shared/outboundctx"
+	"uuuaigc.com/api/internal/shared/outboundctx"
 )
 
 // DefaultTimeout 支付请求默认超时。

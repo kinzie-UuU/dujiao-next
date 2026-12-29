@@ -1,11 +1,11 @@
 package notificationadapter
 
 import (
-	"github.com/dujiao-next/internal/constants"
-	notificationcontract "github.com/dujiao-next/internal/modules/notification/contract"
-	procurementcontract "github.com/dujiao-next/internal/modules/procurement/contract"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	notificationcontract "uuuaigc.com/api/internal/modules/notification/contract"
+	procurementcontract "uuuaigc.com/api/internal/modules/procurement/contract"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 type Notifier struct {

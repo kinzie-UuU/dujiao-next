@@ -6,9 +6,9 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/dujiao-next/internal/config"
-	settingsvalue "github.com/dujiao-next/internal/modules/settings/schema/value"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/config"
+	settingsvalue "uuuaigc.com/api/internal/modules/settings/schema/value"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 var ErrTelegramAuthConfigInvalid = errors.New("telegram auth config invalid")

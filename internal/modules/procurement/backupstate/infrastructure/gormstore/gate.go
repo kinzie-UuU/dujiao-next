@@ -4,9 +4,9 @@ import (
 	"errors"
 	"time"
 
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
 )
 
 // Gate ID 1 is the only supported row. Connection edits already share this

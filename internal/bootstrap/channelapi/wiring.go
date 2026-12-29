@@ -4,25 +4,25 @@ import (
 	"errors"
 	"fmt"
 
-	paymentapp "github.com/dujiao-next/internal/modules/payment/application"
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
+	paymentapp "uuuaigc.com/api/internal/modules/payment/application"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	orderapp "github.com/dujiao-next/internal/modules/order/application"
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderapp "uuuaigc.com/api/internal/modules/order/application"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	"github.com/dujiao-next/internal/app/container"
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	"github.com/dujiao-next/internal/modules/catalog/product/manualform"
-	channeltransport "github.com/dujiao-next/internal/modules/channelapi/transport/http"
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
-	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
-	orderriskcontract "github.com/dujiao-next/internal/modules/orderrisk/contract"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
+	"uuuaigc.com/api/internal/app/container"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	"uuuaigc.com/api/internal/modules/catalog/product/manualform"
+	channeltransport "uuuaigc.com/api/internal/modules/channelapi/transport/http"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
+	userauthapp "uuuaigc.com/api/internal/modules/identity/userauth/application"
+	orderriskcontract "uuuaigc.com/api/internal/modules/orderrisk/contract"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
 )
 
 // NewHandler connects application services to the channel HTTP

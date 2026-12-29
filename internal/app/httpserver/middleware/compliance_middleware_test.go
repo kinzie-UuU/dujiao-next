@@ -5,9 +5,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	settingsstore "github.com/dujiao-next/internal/modules/settings/infrastructure/gormstore"
+	settingsstore "uuuaigc.com/api/internal/modules/settings/infrastructure/gormstore"
 
-	complianceapp "github.com/dujiao-next/internal/modules/compliance/application"
+	complianceapp "uuuaigc.com/api/internal/modules/compliance/application"
 
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"

@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"strings"
 
-	procurementcontract "github.com/dujiao-next/internal/modules/procurement/contract"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	procurementcontract "uuuaigc.com/api/internal/modules/procurement/contract"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

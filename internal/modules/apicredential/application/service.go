@@ -5,9 +5,9 @@ import (
 	"encoding/hex"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	apicredentialcontract "github.com/dujiao-next/internal/modules/apicredential/contract"
-	apicredentialdomain "github.com/dujiao-next/internal/modules/apicredential/domain"
+	"uuuaigc.com/api/internal/constants"
+	apicredentialcontract "uuuaigc.com/api/internal/modules/apicredential/contract"
+	apicredentialdomain "uuuaigc.com/api/internal/modules/apicredential/domain"
 )
 
 // Service API 凭证服务

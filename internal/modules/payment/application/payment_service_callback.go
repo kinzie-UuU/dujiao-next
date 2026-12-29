@@ -5,17 +5,17 @@ import (
 	"strings"
 	"time"
 
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	orderapp "github.com/dujiao-next/internal/modules/order/application"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
-	walletapp "github.com/dujiao-next/internal/modules/wallet/application"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	orderapp "uuuaigc.com/api/internal/modules/order/application"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
+	walletapp "uuuaigc.com/api/internal/modules/wallet/application"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // PaymentCallbackInput 支付回调输入

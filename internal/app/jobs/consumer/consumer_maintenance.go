@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/logger"
-	"github.com/dujiao-next/internal/queue"
+	"uuuaigc.com/api/internal/logger"
+	"uuuaigc.com/api/internal/queue"
 
 	"github.com/hibiken/asynq"
 )

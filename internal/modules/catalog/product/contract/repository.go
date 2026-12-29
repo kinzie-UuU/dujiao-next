@@ -3,7 +3,7 @@ package productcontract
 import (
 	"time"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 )
 
 // ListFilter 描述 Catalog 商品列表的持久化筛选条件。

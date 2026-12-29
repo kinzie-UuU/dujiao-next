@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	securestoreserializer "github.com/dujiao-next/internal/securestore/serializer"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 	"gorm.io/gorm/schema"
+	securestoreserializer "uuuaigc.com/api/internal/securestore/serializer"
 )
 
 var ErrPurchaseReceiptExists = errors.New("purchase receipt already exists")

@@ -3,8 +3,8 @@ package application
 import (
 	"context"
 
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
-	telegramauthapp "github.com/dujiao-next/internal/modules/identity/telegramauth/application"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
+	telegramauthapp "uuuaigc.com/api/internal/modules/identity/telegramauth/application"
 )
 
 // StartTelegramOIDCInput 启动 Telegram OIDC 流程输入

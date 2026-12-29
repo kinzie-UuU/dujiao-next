@@ -3,15 +3,15 @@ package application
 import (
 	"testing"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
 
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func TestNeutralProfitStatusUnavailableWhenIneligible(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dujiao-next/internal/config"
+	"uuuaigc.com/api/internal/config"
 )
 
 var bannerANSIPattern = regexp.MustCompile(`\x1b\[[0-9;]*m`)

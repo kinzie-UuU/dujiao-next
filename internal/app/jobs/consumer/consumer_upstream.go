@@ -6,11 +6,11 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/dujiao-next/internal/logger"
-	backupservice "github.com/dujiao-next/internal/modules/procurement/backupservice"
-	backupgormstore "github.com/dujiao-next/internal/modules/procurement/backupservice/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/platform/database/gormdb"
-	"github.com/dujiao-next/internal/queue"
+	"uuuaigc.com/api/internal/logger"
+	backupservice "uuuaigc.com/api/internal/modules/procurement/backupservice"
+	backupgormstore "uuuaigc.com/api/internal/modules/procurement/backupservice/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/platform/database/gormdb"
+	"uuuaigc.com/api/internal/queue"
 
 	"github.com/hibiken/asynq"
 )

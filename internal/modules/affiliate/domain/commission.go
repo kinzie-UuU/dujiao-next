@@ -3,7 +3,7 @@ package domain
 import (
 	"time"
 
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // Commission 推广返利佣金记录

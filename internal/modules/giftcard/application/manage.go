@@ -4,10 +4,10 @@ import (
 	"strings"
 	"time"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	giftcardcontract "github.com/dujiao-next/internal/modules/giftcard/contract"
-	giftcarddomain "github.com/dujiao-next/internal/modules/giftcard/domain"
+	giftcardcontract "uuuaigc.com/api/internal/modules/giftcard/contract"
+	giftcarddomain "uuuaigc.com/api/internal/modules/giftcard/domain"
 )
 
 // List 获取礼品卡列表。

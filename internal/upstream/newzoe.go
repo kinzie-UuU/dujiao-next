@@ -18,11 +18,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
 	"github.com/google/uuid"
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/internal/constants"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 const newzoeOrigin = "https://shop.newzoe.cloud"

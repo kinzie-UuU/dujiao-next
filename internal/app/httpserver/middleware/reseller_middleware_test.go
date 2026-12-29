@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	resellermodule "github.com/dujiao-next/internal/modules/reseller/application"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
 	"github.com/gin-gonic/gin"
+	resellermodule "uuuaigc.com/api/internal/modules/reseller/application"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
 )
 
 type middlewareResolverStub struct {

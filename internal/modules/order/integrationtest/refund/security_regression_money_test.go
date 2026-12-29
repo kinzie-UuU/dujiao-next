@@ -2,15 +2,15 @@ package refund_test
 
 import (
 	"errors"
-	"github.com/dujiao-next/internal/constants"
-	orderapp "github.com/dujiao-next/internal/modules/order/application"
-	. "github.com/dujiao-next/internal/modules/order/application/refund"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
 	"testing"
 	"time"
+	"uuuaigc.com/api/internal/constants"
+	orderapp "uuuaigc.com/api/internal/modules/order/application"
+	. "uuuaigc.com/api/internal/modules/order/application/refund"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func TestSecurityRegressionOrderRefundServiceChildRefundCountsAgainstParent(t *testing.T) {

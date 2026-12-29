@@ -1,11 +1,11 @@
 package adminauthwiring
 
 import (
-	"github.com/dujiao-next/internal/app/container"
-	captchahttp "github.com/dujiao-next/internal/modules/captcha/transport/http"
-	adminchallengestore "github.com/dujiao-next/internal/modules/identity/adminauth/infrastructure/gormstore"
-	adminauthtransport "github.com/dujiao-next/internal/modules/identity/adminauth/transport/http"
-	"github.com/dujiao-next/internal/platform/database/gormdb"
+	"uuuaigc.com/api/internal/app/container"
+	captchahttp "uuuaigc.com/api/internal/modules/captcha/transport/http"
+	adminchallengestore "uuuaigc.com/api/internal/modules/identity/adminauth/infrastructure/gormstore"
+	adminauthtransport "uuuaigc.com/api/internal/modules/identity/adminauth/transport/http"
+	"uuuaigc.com/api/internal/platform/database/gormdb"
 )
 
 type Handlers struct {

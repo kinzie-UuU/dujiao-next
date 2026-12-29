@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	broadcastcontract "github.com/dujiao-next/internal/modules/telegram/broadcast/contract"
-	broadcastdomain "github.com/dujiao-next/internal/modules/telegram/broadcast/domain"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
+	broadcastcontract "uuuaigc.com/api/internal/modules/telegram/broadcast/contract"
+	broadcastdomain "uuuaigc.com/api/internal/modules/telegram/broadcast/domain"
 )
 
 func setupStoreTest(t *testing.T) *Store {

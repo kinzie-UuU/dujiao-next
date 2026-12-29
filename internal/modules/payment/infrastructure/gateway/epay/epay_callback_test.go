@@ -3,7 +3,7 @@ package epay
 import (
 	"testing"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func TestVerifyCallbackOwnershipV1Success(t *testing.T) {

@@ -4,9 +4,9 @@ import (
 	"errors"
 	"strconv"
 
-	categorycontract "github.com/dujiao-next/internal/modules/catalog/category/contract"
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	categorycontract "uuuaigc.com/api/internal/modules/catalog/category/contract"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 var (

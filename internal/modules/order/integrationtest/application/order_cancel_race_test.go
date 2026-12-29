@@ -2,14 +2,14 @@ package application_test
 
 import (
 	"errors"
-	"github.com/dujiao-next/internal/constants"
-	coupondomain "github.com/dujiao-next/internal/modules/coupon/domain"
-	. "github.com/dujiao-next/internal/modules/order/application"
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	ordergormstore "github.com/dujiao-next/internal/modules/order/infrastructure/gormstore"
 	"testing"
 	"time"
+	"uuuaigc.com/api/internal/constants"
+	coupondomain "uuuaigc.com/api/internal/modules/coupon/domain"
+	. "uuuaigc.com/api/internal/modules/order/application"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	ordergormstore "uuuaigc.com/api/internal/modules/order/infrastructure/gormstore"
 )
 
 type beforeCancelTransactionStore struct {

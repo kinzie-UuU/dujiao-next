@@ -4,17 +4,17 @@ import (
 	"fmt"
 	"strings"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	orderapp "github.com/dujiao-next/internal/modules/order/application"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderapp "uuuaigc.com/api/internal/modules/order/application"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	notificationformat "github.com/dujiao-next/internal/modules/notification/application/format"
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	notificationformat "uuuaigc.com/api/internal/modules/notification/application/format"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 
 	"github.com/shopspring/decimal"
 )

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/dujiao-next/internal/queue"
 	"github.com/hibiken/asynq"
+	"uuuaigc.com/api/internal/queue"
 )
 
 func TestAutoFulfillmentQueueRetry(t *testing.T) {

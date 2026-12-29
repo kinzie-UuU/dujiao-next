@@ -4,15 +4,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	mappingcontract "github.com/dujiao-next/internal/modules/catalog/mapping/contract"
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	"github.com/dujiao-next/internal/upstream"
 	"testing"
 	"time"
+	mappingcontract "uuuaigc.com/api/internal/modules/catalog/mapping/contract"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/upstream"
 
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
 )
 
 // fakeSettingsProvider 以固定同步间隔实现 SettingsProvider。

@@ -5,18 +5,18 @@ import (
 	"testing"
 	"time"
 
-	resellerapplication "github.com/dujiao-next/internal/modules/reseller/application"
-	resellergormstore "github.com/dujiao-next/internal/modules/reseller/infrastructure/gormstore"
+	resellerapplication "uuuaigc.com/api/internal/modules/reseller/application"
+	resellergormstore "uuuaigc.com/api/internal/modules/reseller/infrastructure/gormstore"
 
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
-	"github.com/dujiao-next/internal/app/container"
-	"github.com/dujiao-next/internal/queue"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/glebarez/sqlite"
 	"github.com/hibiken/asynq"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/app/container"
+	"uuuaigc.com/api/internal/queue"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func TestResellerConfirmLedgerWorkerMarksDueEntriesAvailable(t *testing.T) {

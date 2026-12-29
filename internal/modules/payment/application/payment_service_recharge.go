@@ -5,18 +5,18 @@ import (
 	"strings"
 	"time"
 
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/logger"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
-	"github.com/dujiao-next/internal/shared/money"
-	"github.com/dujiao-next/internal/shared/serial"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/logger"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
+	"uuuaigc.com/api/internal/shared/money"
+	"uuuaigc.com/api/internal/shared/serial"
 
 	"github.com/shopspring/decimal"
 )

@@ -9,13 +9,13 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"uuuaigc.com/api/internal/constants"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 )
 
 // purchaseSnapshot contains no buyer key. PreflightMaxUSD is an estimate-only

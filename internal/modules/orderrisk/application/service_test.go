@@ -3,9 +3,9 @@ package application
 import (
 	"testing"
 
-	orderriskcontract "github.com/dujiao-next/internal/modules/orderrisk/contract"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	orderriskcontract "uuuaigc.com/api/internal/modules/orderrisk/contract"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // --- isIPInBlacklist 测试 ---

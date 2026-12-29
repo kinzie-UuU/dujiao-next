@@ -22,7 +22,7 @@ log:
 
 database:
   driver: sqlite  # sqlite / postgres
-  dsn: ./db/dujiao.db
+  dsn: ./db/uuuaigc.db
   pool:
     max_open_conns: 1
     max_idle_conns: 1

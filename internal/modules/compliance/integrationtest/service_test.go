@@ -3,15 +3,15 @@ package compliance_test
 import (
 	"testing"
 
-	settingsstore "github.com/dujiao-next/internal/modules/settings/infrastructure/gormstore"
+	settingsstore "uuuaigc.com/api/internal/modules/settings/infrastructure/gormstore"
 
-	complianceapp "github.com/dujiao-next/internal/modules/compliance/application"
-	compliancecontract "github.com/dujiao-next/internal/modules/compliance/contract"
-	"github.com/dujiao-next/internal/shared/jsonmap"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
+	complianceapp "uuuaigc.com/api/internal/modules/compliance/application"
+	compliancecontract "uuuaigc.com/api/internal/modules/compliance/contract"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func newTestComplianceService(t *testing.T) (*complianceapp.Service, *gorm.DB) {

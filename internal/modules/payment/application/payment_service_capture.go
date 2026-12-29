@@ -4,20 +4,20 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	orderapp "github.com/dujiao-next/internal/modules/order/application"
-	walletapp "github.com/dujiao-next/internal/modules/wallet/application"
 	"github.com/shopspring/decimal"
 	"regexp"
 	"strings"
 	"time"
+	orderapp "uuuaigc.com/api/internal/modules/order/application"
+	walletapp "uuuaigc.com/api/internal/modules/wallet/application"
 
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/logger"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/logger"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // CapturePaymentInput 捕获支付输入。

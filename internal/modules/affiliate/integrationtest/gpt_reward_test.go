@@ -6,16 +6,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	affiliateapp "github.com/dujiao-next/internal/modules/affiliate/application"
-	affiliatecontract "github.com/dujiao-next/internal/modules/affiliate/contract"
-	affiliatedomain "github.com/dujiao-next/internal/modules/affiliate/domain"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/internal/constants"
+	affiliateapp "uuuaigc.com/api/internal/modules/affiliate/application"
+	affiliatecontract "uuuaigc.com/api/internal/modules/affiliate/contract"
+	affiliatedomain "uuuaigc.com/api/internal/modules/affiliate/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 type rewardOrderReader struct{ order *orderdomain.Order }

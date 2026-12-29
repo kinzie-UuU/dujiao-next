@@ -6,6 +6,8 @@ import (
 	"net"
 	"net/http"
 	"time"
+
+	"uuuaigc.com/api/internal/shared/egress"
 )
 
 // newImageHTTPClient 返回用于向上游图片地址发起请求的 HTTP 客户端：
@@ -23,7 +25,7 @@ func newImageHTTPClient() *http.Client {
 	}
 	return &http.Client{
 		Timeout:   15 * time.Second,
-		Transport: transport,
+		Transport: egress.Guard(transport),
 		CheckRedirect: func(*http.Request, []*http.Request) error {
 			return http.ErrUseLastResponse
 		},

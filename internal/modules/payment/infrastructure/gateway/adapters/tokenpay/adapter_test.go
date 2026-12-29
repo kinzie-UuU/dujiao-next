@@ -5,11 +5,11 @@ import (
 	"errors"
 	"testing"
 
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
-	"github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/tokenpay"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
+	"uuuaigc.com/api/internal/modules/payment/infrastructure/gateway/tokenpay"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func TestTokenpayAdapter_Type(t *testing.T) {

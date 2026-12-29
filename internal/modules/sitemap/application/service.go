@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/modules/sitemap/contract"
-	"github.com/dujiao-next/internal/modules/sitemap/domain"
+	"uuuaigc.com/api/internal/modules/sitemap/contract"
+	"uuuaigc.com/api/internal/modules/sitemap/domain"
 )
 
 // Service 生成 sitemap.xml / robots.txt 内容。

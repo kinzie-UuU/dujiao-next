@@ -4,10 +4,10 @@ import (
 	"errors"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	siteconnectioncontract "github.com/dujiao-next/internal/modules/siteconnection/contract"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/constants"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	siteconnectioncontract "uuuaigc.com/api/internal/modules/siteconnection/contract"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"

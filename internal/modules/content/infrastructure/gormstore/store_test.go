@@ -7,16 +7,16 @@ import (
 	"testing"
 	"time"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	contentcontract "github.com/dujiao-next/internal/modules/content/contract"
-	contentdomain "github.com/dujiao-next/internal/modules/content/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
+	contentcontract "uuuaigc.com/api/internal/modules/content/contract"
+	contentdomain "uuuaigc.com/api/internal/modules/content/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func setupContentStoreTest(t *testing.T) *gorm.DB {

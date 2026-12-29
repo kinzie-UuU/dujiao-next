@@ -3,8 +3,8 @@ package domain
 import (
 	"time"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	_ "github.com/dujiao-next/internal/securestore/serializer"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	_ "uuuaigc.com/api/internal/securestore/serializer"
 )
 
 // ApiCredential API 凭证表（用户申请 + admin 审核）

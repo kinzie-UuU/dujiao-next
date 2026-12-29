@@ -5,11 +5,11 @@ import (
 	"errors"
 	"regexp"
 
-	backupservice "github.com/dujiao-next/internal/modules/procurement/backupservice"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	claimstore "github.com/dujiao-next/internal/modules/procurement/backupstate/infrastructure/gormstore"
-	procurementstore "github.com/dujiao-next/internal/modules/procurement/receipts/infrastructure/gormstore"
 	"gorm.io/gorm"
+	backupservice "uuuaigc.com/api/internal/modules/procurement/backupservice"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	claimstore "uuuaigc.com/api/internal/modules/procurement/backupstate/infrastructure/gormstore"
+	procurementstore "uuuaigc.com/api/internal/modules/procurement/receipts/infrastructure/gormstore"
 )
 
 // ClaimController is deliberately not wired to production here. Implementations

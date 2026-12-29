@@ -3,9 +3,9 @@ package application
 import (
 	"fmt"
 
-	"github.com/dujiao-next/internal/constants"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	"uuuaigc.com/api/internal/constants"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
 	"github.com/shopspring/decimal"
 )

@@ -10,18 +10,18 @@ import (
 	"time"
 
 	"github.com/alicebob/miniredis/v2"
-	"github.com/dujiao-next/internal/cache"
-	"github.com/dujiao-next/internal/config"
+	"uuuaigc.com/api/internal/cache"
+	"uuuaigc.com/api/internal/config"
 
-	"github.com/dujiao-next/internal/constants"
-	dashboard "github.com/dujiao-next/internal/modules/dashboard/contract"
-	"github.com/dujiao-next/internal/modules/notification/application/format"
-	"github.com/dujiao-next/internal/modules/notification/contract"
-	"github.com/dujiao-next/internal/modules/notification/domain"
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
-	settingsstorefront "github.com/dujiao-next/internal/modules/settings/schema/storefront"
-	"github.com/dujiao-next/internal/queue"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	dashboard "uuuaigc.com/api/internal/modules/dashboard/contract"
+	"uuuaigc.com/api/internal/modules/notification/application/format"
+	"uuuaigc.com/api/internal/modules/notification/contract"
+	"uuuaigc.com/api/internal/modules/notification/domain"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
+	settingsstorefront "uuuaigc.com/api/internal/modules/settings/schema/storefront"
+	"uuuaigc.com/api/internal/queue"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 type notificationSettingsStub struct {

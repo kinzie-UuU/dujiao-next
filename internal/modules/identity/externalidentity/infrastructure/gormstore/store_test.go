@@ -4,12 +4,12 @@ import (
 	"testing"
 	"time"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	externalidentitycontract "github.com/dujiao-next/internal/modules/identity/externalidentity/contract"
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	externalidentitycontract "uuuaigc.com/api/internal/modules/identity/externalidentity/contract"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
 )
 
 func TestListTelegramUsers(t *testing.T) {

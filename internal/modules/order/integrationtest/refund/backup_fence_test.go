@@ -5,13 +5,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	refundapp "github.com/dujiao-next/internal/modules/order/application/refund"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	"github.com/dujiao-next/internal/modules/procurement/backupstate"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/internal/constants"
+	refundapp "uuuaigc.com/api/internal/modules/order/application/refund"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	"uuuaigc.com/api/internal/modules/procurement/backupstate"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func TestBackupClaimRefundFence(t *testing.T) {

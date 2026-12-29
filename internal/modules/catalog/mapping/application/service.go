@@ -5,11 +5,11 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	mappingcontract "github.com/dujiao-next/internal/modules/catalog/mapping/contract"
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/internal/constants"
+	mappingcontract "uuuaigc.com/api/internal/modules/catalog/mapping/contract"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 )
 
 // 文件组织约定:

@@ -1,10 +1,10 @@
 package categoryhttp
 
 import (
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
-	categorypresenter "github.com/dujiao-next/internal/modules/catalog/category/transport/presenter"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
+	categorypresenter "uuuaigc.com/api/internal/modules/catalog/category/transport/presenter"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

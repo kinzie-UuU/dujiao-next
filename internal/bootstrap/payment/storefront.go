@@ -5,18 +5,18 @@ import (
 	"fmt"
 	"time"
 
-	paymentapp "github.com/dujiao-next/internal/modules/payment/application"
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
+	paymentapp "uuuaigc.com/api/internal/modules/payment/application"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	orderapp "github.com/dujiao-next/internal/modules/order/application"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderapp "uuuaigc.com/api/internal/modules/order/application"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	paymenttransport "github.com/dujiao-next/internal/modules/payment/transport/http"
-	reseller "github.com/dujiao-next/internal/modules/reseller/contract"
-	walletapp "github.com/dujiao-next/internal/modules/wallet/application"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
+	paymenttransport "uuuaigc.com/api/internal/modules/payment/transport/http"
+	reseller "uuuaigc.com/api/internal/modules/reseller/contract"
+	walletapp "uuuaigc.com/api/internal/modules/wallet/application"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
 )
 
 type guestOrderLookupAdapter struct {

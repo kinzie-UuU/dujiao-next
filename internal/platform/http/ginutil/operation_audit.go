@@ -1,8 +1,8 @@
 package ginutil
 
 import (
-	"github.com/dujiao-next/internal/shared/operationaudit"
 	"github.com/gin-gonic/gin"
+	"uuuaigc.com/api/internal/shared/operationaudit"
 )
 
 // RecordOperation records only explicit handler events, never request/response bodies.

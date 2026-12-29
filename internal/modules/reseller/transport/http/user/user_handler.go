@@ -5,14 +5,14 @@ import (
 	"errors"
 	"mime/multipart"
 
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
-	resellermodule "github.com/dujiao-next/internal/modules/reseller/application"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
-	dto "github.com/dujiao-next/internal/modules/reseller/transport/http/presenter"
-	uploadcontract "github.com/dujiao-next/internal/modules/upload/contract"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	resellermodule "uuuaigc.com/api/internal/modules/reseller/application"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
+	dto "uuuaigc.com/api/internal/modules/reseller/transport/http/presenter"
+	uploadcontract "uuuaigc.com/api/internal/modules/upload/contract"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

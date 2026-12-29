@@ -1,14 +1,14 @@
 package application_test
 
 import (
-	"github.com/dujiao-next/internal/constants"
-	. "github.com/dujiao-next/internal/modules/order/application"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	ordergormstore "github.com/dujiao-next/internal/modules/order/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
 	"testing"
 	"time"
+	"uuuaigc.com/api/internal/constants"
+	. "uuuaigc.com/api/internal/modules/order/application"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	ordergormstore "uuuaigc.com/api/internal/modules/order/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func TestSecurityRegressionUpdateOrderStatusRejectsCancelingPaidParent(t *testing.T) {

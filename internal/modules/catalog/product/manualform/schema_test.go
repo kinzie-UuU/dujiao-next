@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func TestValidateAndNormalizeManualFormRequiredMissing(t *testing.T) {

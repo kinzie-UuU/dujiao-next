@@ -3,11 +3,11 @@ package integrationtest
 import (
 	"testing"
 
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
-	cardsecretgormstore "github.com/dujiao-next/internal/modules/cardsecret/infrastructure/gormstore"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
+	cardsecretgormstore "uuuaigc.com/api/internal/modules/cardsecret/infrastructure/gormstore"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func TestApplyAutoStockCounts_LegacyStockPrefersDefaultSKU(t *testing.T) {

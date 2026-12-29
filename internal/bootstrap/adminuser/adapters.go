@@ -5,24 +5,24 @@ import (
 	"errors"
 	"fmt"
 
-	coupondomain "github.com/dujiao-next/internal/modules/coupon/domain"
+	coupondomain "uuuaigc.com/api/internal/modules/coupon/domain"
 
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	usercontract "github.com/dujiao-next/internal/modules/identity/user/contract"
+	usercontract "uuuaigc.com/api/internal/modules/identity/user/contract"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	"github.com/dujiao-next/internal/cache"
-	couponcontract "github.com/dujiao-next/internal/modules/coupon/contract"
-	externalidentitycontract "github.com/dujiao-next/internal/modules/identity/externalidentity/contract"
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
-	adminusertransport "github.com/dujiao-next/internal/modules/identity/user/transport/http/admin"
-	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
-	walletapp "github.com/dujiao-next/internal/modules/wallet/application"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/cache"
+	couponcontract "uuuaigc.com/api/internal/modules/coupon/contract"
+	externalidentitycontract "uuuaigc.com/api/internal/modules/identity/externalidentity/contract"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
+	adminusertransport "uuuaigc.com/api/internal/modules/identity/user/transport/http/admin"
+	userauthapp "uuuaigc.com/api/internal/modules/identity/userauth/application"
+	walletapp "uuuaigc.com/api/internal/modules/wallet/application"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 type adminUserDirectoryAdapter struct {

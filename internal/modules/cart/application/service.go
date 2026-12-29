@@ -5,12 +5,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/modules/cart/contract"
-	"github.com/dujiao-next/internal/modules/cart/domain"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	promotionapp "github.com/dujiao-next/internal/modules/promotion/application"
-	promotioncontract "github.com/dujiao-next/internal/modules/promotion/contract"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/modules/cart/contract"
+	"uuuaigc.com/api/internal/modules/cart/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	promotionapp "uuuaigc.com/api/internal/modules/promotion/application"
+	promotioncontract "uuuaigc.com/api/internal/modules/promotion/contract"
 )
 
 // Service 购物车服务。

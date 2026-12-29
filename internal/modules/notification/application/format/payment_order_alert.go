@@ -4,11 +4,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dujiao-next/internal/constants"
-	dashboard "github.com/dujiao-next/internal/modules/dashboard/contract"
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
-	settingsstorefront "github.com/dujiao-next/internal/modules/settings/schema/storefront"
-	"github.com/dujiao-next/internal/queue"
+	"uuuaigc.com/api/internal/constants"
+	dashboard "uuuaigc.com/api/internal/modules/dashboard/contract"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
+	settingsstorefront "uuuaigc.com/api/internal/modules/settings/schema/storefront"
+	"uuuaigc.com/api/internal/queue"
 )
 
 // BuildPaymentOrderAlertDispatchPayloads 构建支付订单告警通知载荷。

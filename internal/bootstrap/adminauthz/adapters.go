@@ -5,14 +5,14 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/dujiao-next/internal/authz"
-	"github.com/dujiao-next/internal/cache"
-	auditlogapp "github.com/dujiao-next/internal/modules/auditlog/application"
-	admincontract "github.com/dujiao-next/internal/modules/identity/admin/contract"
-	admindomain "github.com/dujiao-next/internal/modules/identity/admin/domain"
-	adminauthapp "github.com/dujiao-next/internal/modules/identity/adminauth/application"
-	adminauthztransport "github.com/dujiao-next/internal/modules/identity/adminauthorization/transport/http"
-	"github.com/dujiao-next/internal/shared/passwordpolicy"
+	"uuuaigc.com/api/internal/authz"
+	"uuuaigc.com/api/internal/cache"
+	auditlogapp "uuuaigc.com/api/internal/modules/auditlog/application"
+	admincontract "uuuaigc.com/api/internal/modules/identity/admin/contract"
+	admindomain "uuuaigc.com/api/internal/modules/identity/admin/domain"
+	adminauthapp "uuuaigc.com/api/internal/modules/identity/adminauth/application"
+	adminauthztransport "uuuaigc.com/api/internal/modules/identity/adminauthorization/transport/http"
+	"uuuaigc.com/api/internal/shared/passwordpolicy"
 )
 
 type adminAuthzRolePolicyAdapter struct {

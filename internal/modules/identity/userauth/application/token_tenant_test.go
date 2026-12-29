@@ -1,10 +1,10 @@
 package application
 
 import (
-	"github.com/dujiao-next/internal/config"
-	usercontract "github.com/dujiao-next/internal/modules/identity/user/contract"
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
 	"testing"
+	"uuuaigc.com/api/internal/config"
+	usercontract "uuuaigc.com/api/internal/modules/identity/user/contract"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 )
 
 func TestChallengeTokenRetainsTenant(t *testing.T) {

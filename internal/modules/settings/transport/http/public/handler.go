@@ -5,13 +5,13 @@ import (
 	"strings"
 	"time"
 
-	ginutil "github.com/dujiao-next/internal/platform/http/ginutil"
+	ginutil "uuuaigc.com/api/internal/platform/http/ginutil"
 
-	"github.com/dujiao-next/internal/constants"
-	reseller "github.com/dujiao-next/internal/modules/reseller/contract"
-	"github.com/dujiao-next/internal/platform/http/response"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/version"
+	"uuuaigc.com/api/internal/constants"
+	reseller "uuuaigc.com/api/internal/modules/reseller/contract"
+	"uuuaigc.com/api/internal/platform/http/response"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/version"
 
 	"github.com/gin-gonic/gin"
 )

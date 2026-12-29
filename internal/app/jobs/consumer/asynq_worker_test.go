@@ -5,16 +5,16 @@ import (
 	"errors"
 	"testing"
 
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	"github.com/dujiao-next/internal/app/container"
-	"github.com/dujiao-next/internal/config"
-	notificationcontract "github.com/dujiao-next/internal/modules/notification/contract"
-	notificationsmtp "github.com/dujiao-next/internal/modules/notification/infrastructure/smtp"
-	"github.com/dujiao-next/internal/queue"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/mailbrand"
+	"uuuaigc.com/api/internal/app/container"
+	"uuuaigc.com/api/internal/config"
+	notificationcontract "uuuaigc.com/api/internal/modules/notification/contract"
+	notificationsmtp "uuuaigc.com/api/internal/modules/notification/infrastructure/smtp"
+	"uuuaigc.com/api/internal/queue"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/mailbrand"
 )
 
 func TestBuildBotNotifyRequestURLReplacesPath(t *testing.T) {

@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	notifycontract "github.com/dujiao-next/internal/modules/telegram/notify/contract"
+	notifycontract "uuuaigc.com/api/internal/modules/telegram/notify/contract"
 )
 
 type failingTelegramTransport func(*http.Request) (*http.Response, error)

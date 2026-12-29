@@ -3,8 +3,8 @@ package queueadapter
 import (
 	"time"
 
-	downstreamcontract "github.com/dujiao-next/internal/modules/downstreamcallback/contract"
-	"github.com/dujiao-next/internal/queue"
+	downstreamcontract "uuuaigc.com/api/internal/modules/downstreamcallback/contract"
+	"uuuaigc.com/api/internal/queue"
 
 	"github.com/hibiken/asynq"
 )

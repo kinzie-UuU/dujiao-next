@@ -5,32 +5,32 @@ import (
 	"strconv"
 	"testing"
 
-	paymentgormstore "github.com/dujiao-next/internal/modules/payment/infrastructure/gormstore"
+	paymentgormstore "uuuaigc.com/api/internal/modules/payment/infrastructure/gormstore"
 
-	cardsecretgormstore "github.com/dujiao-next/internal/modules/cardsecret/infrastructure/gormstore"
-	memberleveldomain "github.com/dujiao-next/internal/modules/memberlevel/domain"
+	cardsecretgormstore "uuuaigc.com/api/internal/modules/cardsecret/infrastructure/gormstore"
+	memberleveldomain "uuuaigc.com/api/internal/modules/memberlevel/domain"
 
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
 
-	catalogproductbootstrap "github.com/dujiao-next/internal/bootstrap/catalogproduct"
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	ordergormstore "github.com/dujiao-next/internal/modules/order/infrastructure/gormstore"
+	catalogproductbootstrap "uuuaigc.com/api/internal/bootstrap/catalogproduct"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	ordergormstore "uuuaigc.com/api/internal/modules/order/infrastructure/gormstore"
 
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
 
-	productgormstore "github.com/dujiao-next/internal/modules/catalog/product/store/gormstore"
+	productgormstore "uuuaigc.com/api/internal/modules/catalog/product/store/gormstore"
 
-	"github.com/dujiao-next/internal/constants"
-	cartdomain "github.com/dujiao-next/internal/modules/cart/domain"
-	cartgormstore "github.com/dujiao-next/internal/modules/cart/infrastructure/gormstore"
-	categorygormstore "github.com/dujiao-next/internal/modules/catalog/category/infrastructure/gormstore"
-	mappinggormstore "github.com/dujiao-next/internal/modules/catalog/mapping/infrastructure/gormstore"
-	memberlevelgormstore "github.com/dujiao-next/internal/modules/memberlevel/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
+	cartdomain "uuuaigc.com/api/internal/modules/cart/domain"
+	cartgormstore "uuuaigc.com/api/internal/modules/cart/infrastructure/gormstore"
+	categorygormstore "uuuaigc.com/api/internal/modules/catalog/category/infrastructure/gormstore"
+	mappinggormstore "uuuaigc.com/api/internal/modules/catalog/mapping/infrastructure/gormstore"
+	memberlevelgormstore "uuuaigc.com/api/internal/modules/memberlevel/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func TestProductServiceQuickUpdateRejectsActivationWithoutCategory(t *testing.T) {

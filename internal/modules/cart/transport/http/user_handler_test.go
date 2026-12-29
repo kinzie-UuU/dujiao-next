@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	cartcontract "github.com/dujiao-next/internal/modules/cart/contract"
-	"github.com/dujiao-next/internal/platform/http/response"
+	cartcontract "uuuaigc.com/api/internal/modules/cart/contract"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

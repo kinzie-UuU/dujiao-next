@@ -1,12 +1,12 @@
 package gormstore_test
 
 import (
-	apicredentialdomain "github.com/dujiao-next/internal/modules/apicredential/domain"
-	"github.com/dujiao-next/internal/modules/apicredential/infrastructure/gormstore"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 	"testing"
 	"time"
+	apicredentialdomain "uuuaigc.com/api/internal/modules/apicredential/domain"
+	"uuuaigc.com/api/internal/modules/apicredential/infrastructure/gormstore"
 )
 
 func TestTouchLastUsedPreservesRevocationAndSecret(t *testing.T) {

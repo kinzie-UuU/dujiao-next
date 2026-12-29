@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
 )
 
 const defaultCurrency = "CNY"

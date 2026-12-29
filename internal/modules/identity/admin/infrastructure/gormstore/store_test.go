@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	admindomain "github.com/dujiao-next/internal/modules/identity/admin/domain"
+	admindomain "uuuaigc.com/api/internal/modules/identity/admin/domain"
 
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"

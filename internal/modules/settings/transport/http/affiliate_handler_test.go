@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
 	"github.com/gin-gonic/gin"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
 )
 
 type affiliateScopeService struct {

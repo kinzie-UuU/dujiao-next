@@ -5,11 +5,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	couponapp "github.com/dujiao-next/internal/modules/coupon/application"
-	coupondomain "github.com/dujiao-next/internal/modules/coupon/domain"
-	coupongormstore "github.com/dujiao-next/internal/modules/coupon/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	couponapp "uuuaigc.com/api/internal/modules/coupon/application"
+	coupondomain "uuuaigc.com/api/internal/modules/coupon/domain"
+	coupongormstore "uuuaigc.com/api/internal/modules/coupon/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"

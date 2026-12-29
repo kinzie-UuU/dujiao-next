@@ -1,6 +1,6 @@
 package refund
 
-import orderapp "github.com/dujiao-next/internal/modules/order/application"
+import orderapp "uuuaigc.com/api/internal/modules/order/application"
 
 var (
 	ErrOrderFetchFailed         = orderapp.ErrOrderFetchFailed

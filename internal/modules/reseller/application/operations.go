@@ -5,11 +5,11 @@ import (
 	"strings"
 	"time"
 
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
 
-	reportingapp "github.com/dujiao-next/internal/modules/reporting/application"
-	reportingdomain "github.com/dujiao-next/internal/modules/reporting/domain"
 	"github.com/shopspring/decimal"
+	reportingapp "uuuaigc.com/api/internal/modules/reporting/application"
+	reportingdomain "uuuaigc.com/api/internal/modules/reporting/domain"
 )
 
 type OperationsService struct {

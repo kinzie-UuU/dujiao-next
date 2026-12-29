@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/modules/cart/domain"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/modules/cart/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"

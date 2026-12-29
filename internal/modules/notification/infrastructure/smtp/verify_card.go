@@ -11,8 +11,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/dujiao-next/internal/i18n"
-	"github.com/dujiao-next/internal/shared/mailbrand"
+	"uuuaigc.com/api/internal/i18n"
+	"uuuaigc.com/api/internal/shared/mailbrand"
 )
 
 //go:embed assets/uuuaigc-logo.png

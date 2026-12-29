@@ -6,11 +6,11 @@ import (
 	"strconv"
 	"strings"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/modules/content/contract"
-	"github.com/dujiao-next/internal/modules/content/domain"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/modules/content/contract"
+	"uuuaigc.com/api/internal/modules/content/domain"
 )
 
 // PostStore 使用 GORM 持久化文章和文章商品关联。

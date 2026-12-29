@@ -4,14 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"github.com/dujiao-next/internal/constants"
-	admindomain "github.com/dujiao-next/internal/modules/identity/admin/domain"
 	"github.com/gin-gonic/gin"
 	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+	"uuuaigc.com/api/internal/constants"
+	admindomain "uuuaigc.com/api/internal/modules/identity/admin/domain"
 )
 
 type loginNoticeSpy struct {

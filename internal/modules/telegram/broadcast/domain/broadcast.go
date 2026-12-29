@@ -3,8 +3,8 @@ package broadcastdomain
 import (
 	"time"
 
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/jsonslice"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/jsonslice"
 )
 
 // Broadcast is a persisted Telegram broadcast job.

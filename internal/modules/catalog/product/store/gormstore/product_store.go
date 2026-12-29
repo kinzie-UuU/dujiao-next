@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/persistence/gormutil"
+	"uuuaigc.com/api/internal/persistence/gormutil"
 
 	"gorm.io/gorm"
 )

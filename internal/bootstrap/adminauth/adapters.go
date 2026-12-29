@@ -5,16 +5,16 @@ import (
 	"fmt"
 	"strings"
 
-	totpapplication "github.com/dujiao-next/internal/modules/identity/totp/application"
-	"github.com/dujiao-next/internal/shared/passwordpolicy"
+	totpapplication "uuuaigc.com/api/internal/modules/identity/totp/application"
+	"uuuaigc.com/api/internal/shared/passwordpolicy"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	usertotpapp "github.com/dujiao-next/internal/modules/identity/userauth/totp/application"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	usertotpapp "uuuaigc.com/api/internal/modules/identity/userauth/totp/application"
 
-	auditlogapp "github.com/dujiao-next/internal/modules/auditlog/application"
-	adminauthapp "github.com/dujiao-next/internal/modules/identity/adminauth/application"
-	admintotpapp "github.com/dujiao-next/internal/modules/identity/adminauth/totp/application"
-	adminauthtransport "github.com/dujiao-next/internal/modules/identity/adminauth/transport/http"
+	auditlogapp "uuuaigc.com/api/internal/modules/auditlog/application"
+	adminauthapp "uuuaigc.com/api/internal/modules/identity/adminauth/application"
+	admintotpapp "uuuaigc.com/api/internal/modules/identity/adminauth/totp/application"
+	adminauthtransport "uuuaigc.com/api/internal/modules/identity/adminauth/transport/http"
 )
 
 type admin2FATOTPTransportAdapter struct {

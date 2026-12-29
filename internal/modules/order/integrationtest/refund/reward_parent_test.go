@@ -5,13 +5,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	affiliatedomain "github.com/dujiao-next/internal/modules/affiliate/domain"
-	refundapp "github.com/dujiao-next/internal/modules/order/application/refund"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/internal/constants"
+	affiliatedomain "uuuaigc.com/api/internal/modules/affiliate/domain"
+	refundapp "uuuaigc.com/api/internal/modules/order/application/refund"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func TestMixedGPTRewardRefundUsesSnapshot(t *testing.T) {

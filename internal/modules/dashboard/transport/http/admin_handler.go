@@ -4,13 +4,13 @@ import (
 	"context"
 	"errors"
 
-	dashboardapp "github.com/dujiao-next/internal/modules/dashboard/application"
-	dashboardcontract "github.com/dujiao-next/internal/modules/dashboard/contract"
-	reportingdomain "github.com/dujiao-next/internal/modules/reporting/domain"
-	reportinghttp "github.com/dujiao-next/internal/modules/reporting/transport/http"
-	settingsstorefront "github.com/dujiao-next/internal/modules/settings/schema/storefront"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	dashboardapp "uuuaigc.com/api/internal/modules/dashboard/application"
+	dashboardcontract "uuuaigc.com/api/internal/modules/dashboard/contract"
+	reportingdomain "uuuaigc.com/api/internal/modules/reporting/domain"
+	reportinghttp "uuuaigc.com/api/internal/modules/reporting/transport/http"
+	settingsstorefront "uuuaigc.com/api/internal/modules/settings/schema/storefront"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

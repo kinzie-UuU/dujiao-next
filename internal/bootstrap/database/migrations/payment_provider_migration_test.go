@@ -5,12 +5,12 @@ import (
 	"testing"
 	"time"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
-	settingsstore "github.com/dujiao-next/internal/modules/settings/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/platform/database/gormdb"
-	"github.com/dujiao-next/internal/shared/jsonmap"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
+	settingsstore "uuuaigc.com/api/internal/modules/settings/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/platform/database/gormdb"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func setupPaymentProviderRenameTestDB(t *testing.T) *gorm.DB {

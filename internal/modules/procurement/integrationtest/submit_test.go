@@ -4,10 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
-	procurementstore "github.com/dujiao-next/internal/modules/procurement/infrastructure/gormstore"
-	securestoreserializer "github.com/dujiao-next/internal/securestore/serializer"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 	"io"
@@ -20,13 +16,17 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
+	procurementstore "uuuaigc.com/api/internal/modules/procurement/infrastructure/gormstore"
+	securestoreserializer "uuuaigc.com/api/internal/securestore/serializer"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	siteconnectionapp "github.com/dujiao-next/internal/modules/siteconnection/application"
+	"uuuaigc.com/api/internal/constants"
+	siteconnectionapp "uuuaigc.com/api/internal/modules/siteconnection/application"
 )
 
 // ── SubmitToUpstream tests ──
@@ -71,7 +71,7 @@ func TestSubmitToUpstream_Success(t *testing.T) {
 		BaseURL:   server.URL,
 		ApiKey:    "key",
 		ApiSecret: "secret",
-		Protocol:  constants.ConnectionProtocolDujiaoNext,
+		Protocol:  constants.ConnectionProtocolUUUAIGC,
 	})
 	if err != nil {
 		t.Fatalf("create connection: %v", err)
@@ -125,7 +125,7 @@ func TestSubmitToUpstream_ErrorWithoutReceiptRequiresReconciliation(t *testing.T
 	connSvc := newTestSiteConnectionService(db, "test-key", t.TempDir())
 	conn, _ := connSvc.Create(siteconnectionapp.CreateInput{
 		Name: "test-upstream", BaseURL: server.URL,
-		ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolDujiaoNext,
+		ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolUUUAIGC,
 	})
 
 	proc := createTestProcurementOrder(t, db, conn.ID, order.ID, order.OrderNo, "pending")
@@ -171,7 +171,7 @@ func TestSubmitToUpstream_TransientErrorDoesNotResubmit(t *testing.T) {
 	connSvc := newTestSiteConnectionService(db, "test-key", t.TempDir())
 	conn, _ := connSvc.Create(siteconnectionapp.CreateInput{
 		Name: "test-upstream", BaseURL: server.URL,
-		ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolDujiaoNext,
+		ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolUUUAIGC,
 		RetryMax: 3,
 	})
 
@@ -220,7 +220,7 @@ func TestSubmitToUpstream_RetryLimitDoesNotProveNoAcceptance(t *testing.T) {
 	connSvc := newTestSiteConnectionService(db, "test-key", t.TempDir())
 	conn, err := connSvc.Create(siteconnectionapp.CreateInput{
 		Name: "test-upstream", BaseURL: server.URL,
-		ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolDujiaoNext,
+		ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolUUUAIGC,
 		RetryMax: 2, RetryIntervals: "[30,60]",
 	})
 	if err != nil {
@@ -464,7 +464,7 @@ func TestSubmissionIntentSurvivesLostResponseAndReceiptWriteFailure(t *testing.T
 			}))
 			defer server.Close()
 			connections := newTestSiteConnectionService(db, "test-key", t.TempDir())
-			conn, err := connections.Create(siteconnectionapp.CreateInput{Name: "synthetic", BaseURL: server.URL, ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolDujiaoNext})
+			conn, err := connections.Create(siteconnectionapp.CreateInput{Name: "synthetic", BaseURL: server.URL, ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolUUUAIGC})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -530,7 +530,7 @@ func TestConcurrentSubmissionHasOneDurableClaim(t *testing.T) {
 	}))
 	defer server.Close()
 	connections := newTestSiteConnectionService(db, "key", t.TempDir())
-	conn, err := connections.Create(siteconnectionapp.CreateInput{Name: "synthetic", BaseURL: server.URL, ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolDujiaoNext})
+	conn, err := connections.Create(siteconnectionapp.CreateInput{Name: "synthetic", BaseURL: server.URL, ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolUUUAIGC})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -642,7 +642,7 @@ func TestConcurrentCreateForOneLocalOrderCannotDuplicatePurchase(t *testing.T) {
 	}))
 	defer server.Close()
 	connections := newTestSiteConnectionService(db, "key", t.TempDir())
-	conn, err := connections.Create(siteconnectionapp.CreateInput{Name: "synthetic", BaseURL: server.URL, ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolDujiaoNext})
+	conn, err := connections.Create(siteconnectionapp.CreateInput{Name: "synthetic", BaseURL: server.URL, ApiKey: "key", ApiSecret: "secret", Protocol: constants.ConnectionProtocolUUUAIGC})
 	if err != nil {
 		t.Fatal(err)
 	}

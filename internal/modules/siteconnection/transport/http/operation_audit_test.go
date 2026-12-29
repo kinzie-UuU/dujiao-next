@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	siteconnectionapp "github.com/dujiao-next/internal/modules/siteconnection/application"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	"github.com/dujiao-next/internal/shared/operationaudit"
 	"github.com/gin-gonic/gin"
+	siteconnectionapp "uuuaigc.com/api/internal/modules/siteconnection/application"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/shared/operationaudit"
 )
 
 type auditConnectionStub struct {

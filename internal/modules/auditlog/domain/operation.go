@@ -1,8 +1,8 @@
 package domain
 
 import (
-	"github.com/dujiao-next/internal/shared/jsonmap"
 	"time"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // AdminOperationLog contains allowlisted observations, not raw business payloads.

@@ -1,6 +1,6 @@
 package channeluserwiring
 
-import userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
+import userauthapp "uuuaigc.com/api/internal/modules/identity/userauth/application"
 
 type SimpleProvisioner struct {
 	auth *userauthapp.Service

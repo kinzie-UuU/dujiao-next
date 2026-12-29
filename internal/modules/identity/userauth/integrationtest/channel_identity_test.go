@@ -5,17 +5,17 @@ import (
 	"testing"
 	"time"
 
-	userstore "github.com/dujiao-next/internal/modules/identity/user/infrastructure/gormstore"
+	userstore "uuuaigc.com/api/internal/modules/identity/user/infrastructure/gormstore"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	emailverificationdomain "github.com/dujiao-next/internal/modules/identity/emailverification/domain"
-	emailverificationstore "github.com/dujiao-next/internal/modules/identity/emailverification/infrastructure/gormstore"
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
-	externalidentitystore "github.com/dujiao-next/internal/modules/identity/externalidentity/infrastructure/gormstore"
-	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	emailverificationdomain "uuuaigc.com/api/internal/modules/identity/emailverification/domain"
+	emailverificationstore "uuuaigc.com/api/internal/modules/identity/emailverification/infrastructure/gormstore"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
+	externalidentitystore "uuuaigc.com/api/internal/modules/identity/externalidentity/infrastructure/gormstore"
+	userauthapp "uuuaigc.com/api/internal/modules/identity/userauth/application"
 
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"

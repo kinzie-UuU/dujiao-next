@@ -6,13 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	contentapp "github.com/dujiao-next/internal/modules/content/application"
-	contentcontract "github.com/dujiao-next/internal/modules/content/contract"
-	contentdomain "github.com/dujiao-next/internal/modules/content/domain"
-	"github.com/dujiao-next/internal/modules/content/infrastructure/gormstore"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
+	contentapp "uuuaigc.com/api/internal/modules/content/application"
+	contentcontract "uuuaigc.com/api/internal/modules/content/contract"
+	contentdomain "uuuaigc.com/api/internal/modules/content/domain"
+	"uuuaigc.com/api/internal/modules/content/infrastructure/gormstore"
 )
 
 func newBannerServiceForTest(t *testing.T) (*contentapp.BannerService, *gorm.DB) {

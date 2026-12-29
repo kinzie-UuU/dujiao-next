@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	affiliatecontract "github.com/dujiao-next/internal/modules/affiliate/contract"
-	affiliatedomain "github.com/dujiao-next/internal/modules/affiliate/domain"
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	affiliatecontract "uuuaigc.com/api/internal/modules/affiliate/contract"
+	affiliatedomain "uuuaigc.com/api/internal/modules/affiliate/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"

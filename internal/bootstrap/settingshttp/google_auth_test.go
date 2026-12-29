@@ -5,11 +5,11 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 type googleAuthSettingStore struct {

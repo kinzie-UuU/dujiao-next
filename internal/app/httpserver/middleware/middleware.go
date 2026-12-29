@@ -1,26 +1,26 @@
 package middleware
 
 import (
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
 
-	"github.com/dujiao-next/internal/modules/identity/jwttoken"
-	usercontract "github.com/dujiao-next/internal/modules/identity/user/contract"
-	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
+	"uuuaigc.com/api/internal/modules/identity/jwttoken"
+	usercontract "uuuaigc.com/api/internal/modules/identity/user/contract"
+	userauthapp "uuuaigc.com/api/internal/modules/identity/userauth/application"
 
 	"go.uber.org/zap"
 
-	"github.com/dujiao-next/internal/authz"
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/i18n"
-	"github.com/dujiao-next/internal/logger"
-	admincontract "github.com/dujiao-next/internal/modules/identity/admin/contract"
-	adminauthapp "github.com/dujiao-next/internal/modules/identity/adminauth/application"
-	"github.com/dujiao-next/internal/platform/http/response"
+	"uuuaigc.com/api/internal/authz"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/i18n"
+	"uuuaigc.com/api/internal/logger"
+	admincontract "uuuaigc.com/api/internal/modules/identity/admin/contract"
+	adminauthapp "uuuaigc.com/api/internal/modules/identity/adminauth/application"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"

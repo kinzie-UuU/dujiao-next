@@ -3,8 +3,8 @@ package contract
 import (
 	"time"
 
-	settingsstorefront "github.com/dujiao-next/internal/modules/settings/schema/storefront"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	settingsstorefront "uuuaigc.com/api/internal/modules/settings/schema/storefront"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // Repository is the persistence port consumed by the dashboard use cases.

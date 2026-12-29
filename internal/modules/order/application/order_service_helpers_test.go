@@ -2,17 +2,17 @@ package application
 
 import (
 	"errors"
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
 	"testing"
 	"time"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	coupondomain "github.com/dujiao-next/internal/modules/coupon/domain"
+	coupondomain "uuuaigc.com/api/internal/modules/coupon/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 
 	"github.com/shopspring/decimal"
 )

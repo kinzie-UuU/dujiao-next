@@ -1,14 +1,14 @@
 package auditloghttp
 
 import (
-	"github.com/dujiao-next/internal/logger"
-	"github.com/dujiao-next/internal/modules/auditlog/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/operationaudit"
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"net"
 	"time"
+	"uuuaigc.com/api/internal/logger"
+	"uuuaigc.com/api/internal/modules/auditlog/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/operationaudit"
 )
 
 type OperationRecorder interface {

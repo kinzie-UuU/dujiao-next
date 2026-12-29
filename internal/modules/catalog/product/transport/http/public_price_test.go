@@ -3,16 +3,16 @@ package producthttp
 import (
 	"encoding/json"
 	"errors"
-	"github.com/dujiao-next/internal/shared/jsonmap"
 	"strings"
 	"testing"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	reseller "github.com/dujiao-next/internal/modules/reseller/contract"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
+	reseller "uuuaigc.com/api/internal/modules/reseller/contract"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 type stubResellerDisplayPricer struct {

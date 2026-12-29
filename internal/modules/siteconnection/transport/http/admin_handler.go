@@ -3,14 +3,14 @@ package siteconnectionhttp
 import (
 	"errors"
 	"fmt"
-	"github.com/dujiao-next/internal/shared/operationaudit"
+	"uuuaigc.com/api/internal/shared/operationaudit"
 
-	ginutil "github.com/dujiao-next/internal/platform/http/ginutil"
+	ginutil "uuuaigc.com/api/internal/platform/http/ginutil"
 
-	siteconnectionapp "github.com/dujiao-next/internal/modules/siteconnection/application"
-	siteconnectioncontract "github.com/dujiao-next/internal/modules/siteconnection/contract"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	"github.com/dujiao-next/internal/platform/http/response"
+	siteconnectionapp "uuuaigc.com/api/internal/modules/siteconnection/application"
+	siteconnectioncontract "uuuaigc.com/api/internal/modules/siteconnection/contract"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

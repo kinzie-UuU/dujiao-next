@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	settingsstorefront "github.com/dujiao-next/internal/modules/settings/schema/storefront"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	settingsstorefront "uuuaigc.com/api/internal/modules/settings/schema/storefront"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func TestDashboardSettingCodecPreservesDefaultsAndAcceptedNumberShapes(t *testing.T) {

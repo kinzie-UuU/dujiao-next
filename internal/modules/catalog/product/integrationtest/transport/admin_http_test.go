@@ -9,37 +9,37 @@ import (
 	"testing"
 	"time"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
-	memberleveldomain "github.com/dujiao-next/internal/modules/memberlevel/domain"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
+	memberleveldomain "uuuaigc.com/api/internal/modules/memberlevel/domain"
 
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	cardsecretgormstore "github.com/dujiao-next/internal/modules/cardsecret/infrastructure/gormstore"
-	cartdomain "github.com/dujiao-next/internal/modules/cart/domain"
-	cartgormstore "github.com/dujiao-next/internal/modules/cart/infrastructure/gormstore"
-	categorygormstore "github.com/dujiao-next/internal/modules/catalog/category/infrastructure/gormstore"
-	mappinggormstore "github.com/dujiao-next/internal/modules/catalog/mapping/infrastructure/gormstore"
-	productapplication "github.com/dujiao-next/internal/modules/catalog/product/application"
-	productadmin "github.com/dujiao-next/internal/modules/catalog/product/application/admin"
-	productwrite "github.com/dujiao-next/internal/modules/catalog/product/application/write"
-	productgormstore "github.com/dujiao-next/internal/modules/catalog/product/store/gormstore"
-	producthttp "github.com/dujiao-next/internal/modules/catalog/product/transport/http"
-	memberlevelgormstore "github.com/dujiao-next/internal/modules/memberlevel/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/gin-gonic/gin"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
+	cardsecretgormstore "uuuaigc.com/api/internal/modules/cardsecret/infrastructure/gormstore"
+	cartdomain "uuuaigc.com/api/internal/modules/cart/domain"
+	cartgormstore "uuuaigc.com/api/internal/modules/cart/infrastructure/gormstore"
+	categorygormstore "uuuaigc.com/api/internal/modules/catalog/category/infrastructure/gormstore"
+	mappinggormstore "uuuaigc.com/api/internal/modules/catalog/mapping/infrastructure/gormstore"
+	productapplication "uuuaigc.com/api/internal/modules/catalog/product/application"
+	productadmin "uuuaigc.com/api/internal/modules/catalog/product/application/admin"
+	productwrite "uuuaigc.com/api/internal/modules/catalog/product/application/write"
+	productgormstore "uuuaigc.com/api/internal/modules/catalog/product/store/gormstore"
+	producthttp "uuuaigc.com/api/internal/modules/catalog/product/transport/http"
+	memberlevelgormstore "uuuaigc.com/api/internal/modules/memberlevel/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 type productHandlerFacade struct {

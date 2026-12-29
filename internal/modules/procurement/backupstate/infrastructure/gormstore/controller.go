@@ -5,9 +5,9 @@ import (
 	"errors"
 	"time"
 
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	procurementstore "github.com/dujiao-next/internal/modules/procurement/receipts/infrastructure/gormstore"
 	"gorm.io/gorm"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	procurementstore "uuuaigc.com/api/internal/modules/procurement/receipts/infrastructure/gormstore"
 )
 
 // MarkPreflightRejected records client-side proof that no POST was sent. Keep

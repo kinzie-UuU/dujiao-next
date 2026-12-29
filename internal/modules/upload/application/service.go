@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/modules/upload/contract"
+	"uuuaigc.com/api/internal/modules/upload/contract"
 
 	_ "image/gif"
 	_ "image/jpeg"

@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/dujiao-next/internal/i18n"
-	memberleveldomain "github.com/dujiao-next/internal/modules/memberlevel/domain"
-	memberlevelpresenter "github.com/dujiao-next/internal/modules/memberlevel/transport/presenter"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/i18n"
+	memberleveldomain "uuuaigc.com/api/internal/modules/memberlevel/domain"
+	memberlevelpresenter "uuuaigc.com/api/internal/modules/memberlevel/transport/presenter"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 
 	"github.com/gin-gonic/gin"
 )

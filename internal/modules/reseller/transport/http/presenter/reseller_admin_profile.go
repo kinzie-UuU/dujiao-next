@@ -3,9 +3,9 @@ package presenter
 import (
 	"time"
 
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
-	resellermodule "github.com/dujiao-next/internal/modules/reseller/contract"
+	resellermodule "uuuaigc.com/api/internal/modules/reseller/contract"
 )
 
 type AdminResellerProfileUserResp struct {

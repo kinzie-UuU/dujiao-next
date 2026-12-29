@@ -92,17 +92,17 @@ func TestWalletOwnsCompleteVerticalSlice(t *testing.T) {
 	assertDirectoryGoFileBudget(t, bootstrapRoot, 3)
 
 	for _, forbiddenImport := range []string{
-		"github.com/dujiao-next/internal/models",
-		"github.com/dujiao-next/internal/repository",
-		"github.com/dujiao-next/internal/service",
+		"uuuaigc.com/api/internal/models",
+		"uuuaigc.com/api/internal/repository",
+		"uuuaigc.com/api/internal/service",
 		"gorm.io/gorm",
 	} {
 		assertProductionImportsAbsent(t, applicationRoot, forbiddenImport)
 	}
 	for _, forbiddenImport := range []string{
-		"github.com/dujiao-next/internal/models",
-		"github.com/dujiao-next/internal/repository",
-		"github.com/dujiao-next/internal/service",
+		"uuuaigc.com/api/internal/models",
+		"uuuaigc.com/api/internal/repository",
+		"uuuaigc.com/api/internal/service",
 	} {
 		assertProductionImportsAbsent(t, contractRoot, forbiddenImport)
 		assertProductionImportsAbsent(t, domainRoot, forbiddenImport)

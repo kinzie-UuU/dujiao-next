@@ -3,9 +3,9 @@ package settingsstore
 import (
 	"errors"
 
-	_ "github.com/dujiao-next/internal/securestore/serializer"
-	"github.com/dujiao-next/internal/shared/jsonmap"
 	"gorm.io/gorm"
+	_ "uuuaigc.com/api/internal/securestore/serializer"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // SettingRecord is the persistence representation of a settings row.

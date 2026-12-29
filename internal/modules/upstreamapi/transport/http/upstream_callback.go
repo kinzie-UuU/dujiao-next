@@ -9,11 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/logger"
-	procurementcontract "github.com/dujiao-next/internal/modules/procurement/contract"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	upstreamadapter "github.com/dujiao-next/internal/upstream"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/logger"
+	procurementcontract "uuuaigc.com/api/internal/modules/procurement/contract"
+	"uuuaigc.com/api/internal/shared/egress"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	upstreamadapter "uuuaigc.com/api/internal/upstream"
 
 	"github.com/gin-gonic/gin"
 )
@@ -199,6 +200,9 @@ func mapCallbackStatus(status string) string {
 // mapOrderErrorToResponse 将订单创建错误映射为上游 API 错误响应
 // validateCallbackURL 验证回调 URL 的安全性（防止 SSRF）
 func validateCallbackURL(rawURL string) error {
+	if egress.BlockedURL(rawURL) {
+		return egress.ErrBlocked
+	}
 	parsed, err := url.Parse(rawURL)
 	if err != nil {
 		return fmt.Errorf("invalid url format")

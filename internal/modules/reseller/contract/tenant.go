@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/dujiao-next/internal/config"
+	"uuuaigc.com/api/internal/config"
 )
 
 type tenantContextKey struct{}

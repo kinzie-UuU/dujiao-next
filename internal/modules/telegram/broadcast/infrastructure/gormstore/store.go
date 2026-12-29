@@ -3,8 +3,8 @@ package broadcaststore
 import (
 	"errors"
 
-	broadcastcontract "github.com/dujiao-next/internal/modules/telegram/broadcast/contract"
-	broadcastdomain "github.com/dujiao-next/internal/modules/telegram/broadcast/domain"
+	broadcastcontract "uuuaigc.com/api/internal/modules/telegram/broadcast/contract"
+	broadcastdomain "uuuaigc.com/api/internal/modules/telegram/broadcast/domain"
 
 	"gorm.io/gorm"
 )

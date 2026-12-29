@@ -4,12 +4,12 @@ import (
 	"errors"
 	"fmt"
 
-	fulfillmentapp "github.com/dujiao-next/internal/modules/fulfillment/application"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderapp "github.com/dujiao-next/internal/modules/order/application"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	fulfillmentapp "uuuaigc.com/api/internal/modules/fulfillment/application"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderapp "uuuaigc.com/api/internal/modules/order/application"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	fulfillmenttransport "github.com/dujiao-next/internal/modules/fulfillment/transport/http"
+	fulfillmenttransport "uuuaigc.com/api/internal/modules/fulfillment/transport/http"
 )
 
 type fulfillmentManualCreatorAdapter struct {

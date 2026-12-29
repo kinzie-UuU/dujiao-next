@@ -45,11 +45,11 @@ jobs:
         run: |
           test -z "$(git status --porcelain)"
           mkdir -p dist
-          go build -trimpath -buildvcs=true -tags release,fullstack -ldflags='-s -w -X github.com/dujiao-next/internal/version.Version=v1.0.0 -X github.com/dujiao-next/internal/version.BuildType=release' -o dist/dujiao-next ./cmd/server
-          go version -m dist/dujiao-next | tee dist/build-info.txt
+          go build -trimpath -buildvcs=true -tags release,fullstack -ldflags='-s -w -X uuuaigc.com/api/internal/version.Version=v1.0.0 -X uuuaigc.com/api/internal/version.BuildType=release' -o dist/uuuaigc ./cmd/server
+          go version -m dist/uuuaigc | tee dist/build-info.txt
           grep -F "vcs.revision=$GITHUB_SHA" dist/build-info.txt
           grep -F 'vcs.modified=false' dist/build-info.txt
-          sha256sum dist/dujiao-next | tee dist/SHA256SUMS
+          sha256sum dist/uuuaigc | tee dist/SHA256SUMS
           find internal/web/dist -type f -print0 | sort -z | xargs -0 sha256sum > dist/embedded-assets.sha256
           (cd frontend/admin && npx --yes pnpm@10.34.3 run build)
           cp -a frontend/admin/dist dist/admin-dist
@@ -60,7 +60,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish immutable binary carrier for reviewed deployment
         run: |
-          printf 'FROM scratch\nCOPY dujiao-next /app/dujiao-next\nCOPY admin-dist /app/admin-dist\nCOPY build-info.txt embedded-assets.sha256 SHA256SUMS /evidence/\n' > dist/Dockerfile
+          printf 'FROM scratch\nCOPY uuuaigc /app/dujiao-next\nCOPY admin-dist /app/admin-dist\nCOPY build-info.txt embedded-assets.sha256 SHA256SUMS /evidence/\n' > dist/Dockerfile
           image="ghcr.io/kinzie-uuu/dujiao-next:notify-binary-$GITHUB_SHA"
           docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" --label 'org.opencontainers.image.source=https://github.com/kinzie-UuU/dujiao-next' -t "$image" dist
           docker push "$image"

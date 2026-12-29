@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
 )
 
 func TestAuthenticatedRateKeysUseIdentityAndSourceIP(t *testing.T) {

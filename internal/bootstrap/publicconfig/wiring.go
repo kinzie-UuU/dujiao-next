@@ -1,8 +1,8 @@
 package publicconfigwiring
 
 import (
-	"github.com/dujiao-next/internal/app/container"
-	publicconfigtransport "github.com/dujiao-next/internal/modules/settings/transport/http/public"
+	"uuuaigc.com/api/internal/app/container"
+	publicconfigtransport "uuuaigc.com/api/internal/modules/settings/transport/http/public"
 )
 
 func NewHandler(c *container.Container) *publicconfigtransport.Handler {

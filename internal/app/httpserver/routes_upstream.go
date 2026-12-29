@@ -1,9 +1,9 @@
 package httpserver
 
 import (
-	"github.com/dujiao-next/internal/app/container"
-	"github.com/dujiao-next/internal/app/httpserver/middleware"
-	upstreamtransport "github.com/dujiao-next/internal/modules/upstreamapi/transport/http"
+	"uuuaigc.com/api/internal/app/container"
+	"uuuaigc.com/api/internal/app/httpserver/middleware"
+	upstreamtransport "uuuaigc.com/api/internal/modules/upstreamapi/transport/http"
 
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"

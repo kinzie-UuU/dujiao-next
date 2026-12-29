@@ -3,12 +3,12 @@ package presenter
 import (
 	"time"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
-	paymentpresenter "github.com/dujiao-next/internal/modules/payment/transport/presenter"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
+	paymentpresenter "uuuaigc.com/api/internal/modules/payment/transport/presenter"
 
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // WalletAccountResp 钱包账户响应

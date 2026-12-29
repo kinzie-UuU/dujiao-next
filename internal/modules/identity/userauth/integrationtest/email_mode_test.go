@@ -3,10 +3,10 @@ package integrationtest
 import (
 	"testing"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	userauthapp "uuuaigc.com/api/internal/modules/identity/userauth/application"
 
-	"github.com/dujiao-next/internal/telegramidentity"
+	"uuuaigc.com/api/internal/telegramidentity"
 )
 
 func TestBuildTelegramPlaceholderEmail(t *testing.T) {

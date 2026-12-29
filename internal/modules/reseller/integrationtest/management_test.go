@@ -9,32 +9,32 @@ import (
 	"testing"
 	"time"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	resellergormstore "github.com/dujiao-next/internal/modules/reseller/infrastructure/gormstore"
+	resellergormstore "uuuaigc.com/api/internal/modules/reseller/infrastructure/gormstore"
 
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
 
-	productgormstore "github.com/dujiao-next/internal/modules/catalog/product/store/gormstore"
+	productgormstore "uuuaigc.com/api/internal/modules/catalog/product/store/gormstore"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	"github.com/dujiao-next/internal/app/container"
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	auditlogapp "github.com/dujiao-next/internal/modules/auditlog/application"
-	auditlogdomain "github.com/dujiao-next/internal/modules/auditlog/domain"
-	auditloggormstore "github.com/dujiao-next/internal/modules/auditlog/infrastructure/gormstore"
-	admindomain "github.com/dujiao-next/internal/modules/identity/admin/domain"
-	resellermodule "github.com/dujiao-next/internal/modules/reseller/application"
-	resellerhttp "github.com/dujiao-next/internal/modules/reseller/transport/http/admin"
-	"github.com/dujiao-next/internal/platform/http/response"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/app/container"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	auditlogapp "uuuaigc.com/api/internal/modules/auditlog/application"
+	auditlogdomain "uuuaigc.com/api/internal/modules/auditlog/domain"
+	auditloggormstore "uuuaigc.com/api/internal/modules/auditlog/infrastructure/gormstore"
+	admindomain "uuuaigc.com/api/internal/modules/identity/admin/domain"
+	resellermodule "uuuaigc.com/api/internal/modules/reseller/application"
+	resellerhttp "uuuaigc.com/api/internal/modules/reseller/transport/http/admin"
+	"uuuaigc.com/api/internal/platform/http/response"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/gin-gonic/gin"
 	"github.com/glebarez/sqlite"

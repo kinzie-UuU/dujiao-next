@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	reportingdomain "github.com/dujiao-next/internal/modules/reporting/domain"
+	reportingdomain "uuuaigc.com/api/internal/modules/reporting/domain"
 )
 
 func TestResolveTodayInRequestedTimezone(t *testing.T) {

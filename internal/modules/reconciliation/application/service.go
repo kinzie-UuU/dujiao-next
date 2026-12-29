@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/logger"
-	reconciliationcontract "github.com/dujiao-next/internal/modules/reconciliation/contract"
-	reconciliationdomain "github.com/dujiao-next/internal/modules/reconciliation/domain"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/logger"
+	reconciliationcontract "uuuaigc.com/api/internal/modules/reconciliation/contract"
+	reconciliationdomain "uuuaigc.com/api/internal/modules/reconciliation/domain"
 )
 
 type Options struct {

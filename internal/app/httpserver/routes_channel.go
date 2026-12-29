@@ -1,14 +1,14 @@
 package httpserver
 
 import (
-	"github.com/dujiao-next/internal/app/container"
-	"github.com/dujiao-next/internal/app/httpserver/middleware"
-	affiliatetransport "github.com/dujiao-next/internal/modules/affiliate/transport/http"
-	channeltransport "github.com/dujiao-next/internal/modules/channelapi/transport/http"
-	giftcardtransport "github.com/dujiao-next/internal/modules/giftcard/transport/http"
-	memberleveltransport "github.com/dujiao-next/internal/modules/memberlevel/transport/http"
-	telegramtransport "github.com/dujiao-next/internal/modules/telegram/channelbot/transport/http"
-	wallettransport "github.com/dujiao-next/internal/modules/wallet/transport/http"
+	"uuuaigc.com/api/internal/app/container"
+	"uuuaigc.com/api/internal/app/httpserver/middleware"
+	affiliatetransport "uuuaigc.com/api/internal/modules/affiliate/transport/http"
+	channeltransport "uuuaigc.com/api/internal/modules/channelapi/transport/http"
+	giftcardtransport "uuuaigc.com/api/internal/modules/giftcard/transport/http"
+	memberleveltransport "uuuaigc.com/api/internal/modules/memberlevel/transport/http"
+	telegramtransport "uuuaigc.com/api/internal/modules/telegram/channelbot/transport/http"
+	wallettransport "uuuaigc.com/api/internal/modules/wallet/transport/http"
 
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"

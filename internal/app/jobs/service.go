@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 
-	jobconsumer "github.com/dujiao-next/internal/app/jobs/consumer"
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/logger"
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
-	"github.com/dujiao-next/internal/queue"
+	jobconsumer "uuuaigc.com/api/internal/app/jobs/consumer"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/logger"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
+	"uuuaigc.com/api/internal/queue"
 
 	"github.com/hibiken/asynq"
 )

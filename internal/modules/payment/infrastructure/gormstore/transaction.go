@@ -3,9 +3,9 @@ package gormstore
 import (
 	"strings"
 
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
-	ordergormstore "github.com/dujiao-next/internal/modules/order/infrastructure/gormstore"
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
+	ordergormstore "uuuaigc.com/api/internal/modules/order/infrastructure/gormstore"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
 
 	"gorm.io/gorm"
 )

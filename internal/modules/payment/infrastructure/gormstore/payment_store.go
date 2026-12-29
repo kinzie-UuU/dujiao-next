@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
-	"github.com/dujiao-next/internal/persistence/gormutil"
+	"uuuaigc.com/api/internal/constants"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
+	"uuuaigc.com/api/internal/persistence/gormutil"
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"

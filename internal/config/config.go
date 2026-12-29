@@ -3,11 +3,12 @@ package config
 import (
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/logger"
-	"github.com/dujiao-next/internal/shared/passwordpolicy"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/logger"
+	"uuuaigc.com/api/internal/shared/passwordpolicy"
 
 	"github.com/spf13/viper"
 )
@@ -302,6 +303,17 @@ type ResellerConfig struct {
 	SettlementConfirmDays int `mapstructure:"settlement_confirm_days"`
 }
 
+// Existing installations without an explicit DSN must never switch to an
+// empty database on upgrade. Leave any existing path (even a broken link)
+// untouched. A configured DSN always takes precedence over this default.
+func defaultSQLiteDSN() string {
+	const legacy = "./db/dujiao.db"
+	if _, err := os.Lstat(legacy); !os.IsNotExist(err) {
+		return legacy
+	}
+	return "./db/uuuaigc.db"
+}
+
 // Load 从 config.yml 加载配置
 func Load() *Config {
 	viper.SetConfigName("config")
@@ -324,7 +336,7 @@ func Load() *Config {
 	viper.SetDefault("log.max_age_days", 30)
 	viper.SetDefault("log.compress", true)
 	viper.SetDefault("database.driver", "sqlite")
-	viper.SetDefault("database.dsn", "./db/dujiao.db")
+	viper.SetDefault("database.dsn", defaultSQLiteDSN())
 	viper.SetDefault("database.pool.max_open_conns", 1)
 	viper.SetDefault("database.pool.max_idle_conns", 1)
 	viper.SetDefault("database.pool.conn_max_lifetime_seconds", 0)

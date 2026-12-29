@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/dujiao-next/internal/modules/content/contract"
-	"github.com/dujiao-next/internal/modules/content/domain"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/modules/content/contract"
+	"uuuaigc.com/api/internal/modules/content/domain"
 )
 
 // PostCategoryStore 使用 GORM 持久化文章分类。

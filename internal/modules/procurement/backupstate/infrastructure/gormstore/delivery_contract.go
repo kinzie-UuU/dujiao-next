@@ -7,9 +7,9 @@ import (
 	"strings"
 	"unicode"
 
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	"github.com/dujiao-next/internal/upstream"
 	"github.com/shopspring/decimal"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 // Legacy supplier contracts are valid for saved receipts only. The VIP Gmail

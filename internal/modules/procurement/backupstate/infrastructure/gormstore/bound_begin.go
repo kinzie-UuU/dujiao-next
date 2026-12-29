@@ -12,16 +12,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	backupservice "github.com/dujiao-next/internal/modules/procurement/backupservice"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	"github.com/dujiao-next/internal/upstream"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"uuuaigc.com/api/internal/constants"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	backupservice "uuuaigc.com/api/internal/modules/procurement/backupservice"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 var boundIdempotencyKey = regexp.MustCompile(`^[A-Za-z0-9_-]{8,128}$`)

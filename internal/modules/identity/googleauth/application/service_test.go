@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/config"
+	"uuuaigc.com/api/internal/config"
 
 	"github.com/golang-jwt/jwt/v5"
 )

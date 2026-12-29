@@ -1,14 +1,14 @@
 package application
 
 import (
-	"github.com/dujiao-next/internal/shared/operationaudit"
 	"strconv"
+	"uuuaigc.com/api/internal/shared/operationaudit"
 
-	siteconnectioncontract "github.com/dujiao-next/internal/modules/siteconnection/contract"
+	siteconnectioncontract "uuuaigc.com/api/internal/modules/siteconnection/contract"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // ReapplyMarkup 对指定连接的所有映射商品重新应用加价规则

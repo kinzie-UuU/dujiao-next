@@ -3,7 +3,7 @@ package contract
 import (
 	"testing"
 
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
 	"github.com/shopspring/decimal"
 )

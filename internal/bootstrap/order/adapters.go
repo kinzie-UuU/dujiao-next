@@ -4,37 +4,37 @@ import (
 	"errors"
 	"fmt"
 
-	paymentapp "github.com/dujiao-next/internal/modules/payment/application"
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
+	paymentapp "uuuaigc.com/api/internal/modules/payment/application"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	orderapp "github.com/dujiao-next/internal/modules/order/application"
-	orderrefund "github.com/dujiao-next/internal/modules/order/application/refund"
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderapp "uuuaigc.com/api/internal/modules/order/application"
+	orderrefund "uuuaigc.com/api/internal/modules/order/application/refund"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	coupondomain "github.com/dujiao-next/internal/modules/coupon/domain"
+	coupondomain "uuuaigc.com/api/internal/modules/coupon/domain"
 
-	promotiondomain "github.com/dujiao-next/internal/modules/promotion/domain"
+	promotiondomain "uuuaigc.com/api/internal/modules/promotion/domain"
 
-	usercontract "github.com/dujiao-next/internal/modules/identity/user/contract"
+	usercontract "uuuaigc.com/api/internal/modules/identity/user/contract"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	captchaapp "github.com/dujiao-next/internal/modules/captcha/application"
-	captchahttp "github.com/dujiao-next/internal/modules/captcha/transport/http"
-	couponcontract "github.com/dujiao-next/internal/modules/coupon/contract"
-	ordertransport "github.com/dujiao-next/internal/modules/order/transport/http"
-	orderriskcontract "github.com/dujiao-next/internal/modules/orderrisk/contract"
-	promotioncontract "github.com/dujiao-next/internal/modules/promotion/contract"
-	reseller "github.com/dujiao-next/internal/modules/reseller/contract"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
-	"github.com/dujiao-next/internal/queue"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	captchaapp "uuuaigc.com/api/internal/modules/captcha/application"
+	captchahttp "uuuaigc.com/api/internal/modules/captcha/transport/http"
+	couponcontract "uuuaigc.com/api/internal/modules/coupon/contract"
+	ordertransport "uuuaigc.com/api/internal/modules/order/transport/http"
+	orderriskcontract "uuuaigc.com/api/internal/modules/orderrisk/contract"
+	promotioncontract "uuuaigc.com/api/internal/modules/promotion/contract"
+	reseller "uuuaigc.com/api/internal/modules/reseller/contract"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
+	"uuuaigc.com/api/internal/queue"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 type orderAdminQueryAdapter struct {

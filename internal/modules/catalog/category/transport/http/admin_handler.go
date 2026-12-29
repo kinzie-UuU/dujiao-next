@@ -3,10 +3,10 @@ package categoryhttp
 import (
 	"errors"
 
-	categoryapp "github.com/dujiao-next/internal/modules/catalog/category/application"
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	categoryapp "uuuaigc.com/api/internal/modules/catalog/category/application"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

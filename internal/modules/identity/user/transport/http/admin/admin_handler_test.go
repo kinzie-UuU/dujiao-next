@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/dujiao-next/internal/platform/http/response"
 	"github.com/gin-gonic/gin"
+	"uuuaigc.com/api/internal/platform/http/response"
 )
 
 type oauthIdentityUnbinderStub struct {

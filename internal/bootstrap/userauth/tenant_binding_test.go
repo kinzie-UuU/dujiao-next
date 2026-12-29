@@ -2,13 +2,13 @@ package userauthwiring
 
 import (
 	"context"
-	"github.com/dujiao-next/internal/config"
-	usercontract "github.com/dujiao-next/internal/modules/identity/user/contract"
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
 	"github.com/golang-jwt/jwt/v5"
 	"testing"
+	"uuuaigc.com/api/internal/config"
+	usercontract "uuuaigc.com/api/internal/modules/identity/user/contract"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	userauthapp "uuuaigc.com/api/internal/modules/identity/userauth/application"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
 )
 
 func TestLoginResultBindsBothAccessAndChallengeTokensToRequestTenant(t *testing.T) {

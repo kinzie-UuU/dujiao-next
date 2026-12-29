@@ -9,8 +9,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/dujiao-next/internal/crypto"
 	"gorm.io/gorm/schema"
+	"uuuaigc.com/api/internal/crypto"
 )
 
 const (

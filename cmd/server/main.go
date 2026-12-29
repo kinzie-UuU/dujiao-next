@@ -4,27 +4,29 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"github.com/dujiao-next/internal/cache"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
+	"uuuaigc.com/api/internal/cache"
+	"uuuaigc.com/api/internal/shared/egress"
 
-	"github.com/dujiao-next/internal/admincmd"
-	"github.com/dujiao-next/internal/app"
-	databasemigrations "github.com/dujiao-next/internal/bootstrap/database/migrations"
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/logger"
-	adminapplication "github.com/dujiao-next/internal/modules/identity/admin/application"
-	adminstore "github.com/dujiao-next/internal/modules/identity/admin/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/platform/database/gormdb"
-	"github.com/dujiao-next/internal/securestore"
-	"github.com/dujiao-next/internal/selfupdate"
-	"github.com/dujiao-next/internal/shared/passwordpolicy"
-	"github.com/dujiao-next/internal/version"
-	"github.com/dujiao-next/internal/web"
+	"uuuaigc.com/api/internal/admincmd"
+	"uuuaigc.com/api/internal/app"
+	databasemigrations "uuuaigc.com/api/internal/bootstrap/database/migrations"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/logger"
+	adminapplication "uuuaigc.com/api/internal/modules/identity/admin/application"
+	adminstore "uuuaigc.com/api/internal/modules/identity/admin/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/platform/database/gormdb"
+	"uuuaigc.com/api/internal/securestore"
+	"uuuaigc.com/api/internal/selfupdate"
+	"uuuaigc.com/api/internal/shared/passwordpolicy"
+	"uuuaigc.com/api/internal/version"
+	"uuuaigc.com/api/internal/web"
 
 	"github.com/gin-gonic/gin"
 )
@@ -36,6 +38,9 @@ const (
 )
 
 func main() {
+	// Install once, before any clients or SDK background workers start.
+	http.DefaultTransport = egress.Guard(http.DefaultTransport)
+
 	// admin 子命令短路：./<服务程序> admin <subcommand>
 	// 在 banner / web 提示 / migrate / default admin / app.Run 之前处理，
 	// 避免运维操作时打印一堆无关日志。

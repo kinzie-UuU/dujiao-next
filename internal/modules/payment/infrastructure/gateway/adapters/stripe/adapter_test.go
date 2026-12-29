@@ -7,12 +7,12 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
-	"github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/stripe"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
+	"uuuaigc.com/api/internal/modules/payment/infrastructure/gateway/stripe"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/shopspring/decimal"
 )

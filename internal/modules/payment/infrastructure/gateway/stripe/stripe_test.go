@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func TestParseAndValidateConfig(t *testing.T) {

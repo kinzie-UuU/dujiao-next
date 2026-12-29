@@ -4,12 +4,12 @@ import (
 	"errors"
 	"time"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	memberlevelcontract "github.com/dujiao-next/internal/modules/memberlevel/contract"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	memberlevelcontract "uuuaigc.com/api/internal/modules/memberlevel/contract"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // UserStore persists only the user fields owned by member-level progression.

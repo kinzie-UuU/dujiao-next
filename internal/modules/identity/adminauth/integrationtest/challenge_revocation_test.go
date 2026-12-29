@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/config"
-	admincontract "github.com/dujiao-next/internal/modules/identity/admin/contract"
-	adminauthapp "github.com/dujiao-next/internal/modules/identity/adminauth/application"
+	"uuuaigc.com/api/internal/config"
+	admincontract "uuuaigc.com/api/internal/modules/identity/admin/contract"
+	adminauthapp "uuuaigc.com/api/internal/modules/identity/adminauth/application"
 )
 
 func TestPasswordResetRevokesPendingAdminChallenge(t *testing.T) {

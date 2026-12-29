@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dujiao-next/internal/constants"
-	settingsstorefront "github.com/dujiao-next/internal/modules/settings/schema/storefront"
+	"uuuaigc.com/api/internal/constants"
+	settingsstorefront "uuuaigc.com/api/internal/modules/settings/schema/storefront"
 )
 
 func thresholdValueByAlertType(setting settingsstorefront.DashboardAlertSetting, alertType string) int64 {

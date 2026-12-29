@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/dujiao-next/internal/crypto"
+	"uuuaigc.com/api/internal/crypto"
 )
 
 var (

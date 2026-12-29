@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dujiao-next/internal/constants"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/constants"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 )
 
 type fangfangTestTransport func(*http.Request) (*http.Response, error)

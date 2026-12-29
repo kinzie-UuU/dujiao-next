@@ -1,8 +1,8 @@
 package mappingreader
 
 import (
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	procurementcontract "github.com/dujiao-next/internal/modules/procurement/contract"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	procurementcontract "uuuaigc.com/api/internal/modules/procurement/contract"
 )
 
 type ProductSource interface {

@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 )
 
 func TestSnapshotUsesPersistedBindingWithoutStoringSecret(t *testing.T) {

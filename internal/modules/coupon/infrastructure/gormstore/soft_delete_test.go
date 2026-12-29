@@ -5,14 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	couponcontract "github.com/dujiao-next/internal/modules/coupon/contract"
-	coupondomain "github.com/dujiao-next/internal/modules/coupon/domain"
-	"github.com/dujiao-next/internal/modules/coupon/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
+	couponcontract "uuuaigc.com/api/internal/modules/coupon/contract"
+	coupondomain "uuuaigc.com/api/internal/modules/coupon/domain"
+	"uuuaigc.com/api/internal/modules/coupon/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func newCouponStoreTestDB(t *testing.T) *gorm.DB {

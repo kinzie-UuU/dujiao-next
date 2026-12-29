@@ -3,11 +3,11 @@ package app
 import (
 	"errors"
 
-	"github.com/dujiao-next/internal/app/container"
-	"github.com/dujiao-next/internal/app/httpserver"
-	"github.com/dujiao-next/internal/app/jobs"
-	jobconsumer "github.com/dujiao-next/internal/app/jobs/consumer"
-	"github.com/dujiao-next/internal/config"
+	"uuuaigc.com/api/internal/app/container"
+	"uuuaigc.com/api/internal/app/httpserver"
+	"uuuaigc.com/api/internal/app/jobs"
+	jobconsumer "uuuaigc.com/api/internal/app/jobs/consumer"
+	"uuuaigc.com/api/internal/config"
 )
 
 // BuildRunner 构建服务运行器

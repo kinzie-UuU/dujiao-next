@@ -4,10 +4,10 @@ import (
 	"strings"
 	"time"
 
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	_ "github.com/dujiao-next/internal/securestore/serializer"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	_ "uuuaigc.com/api/internal/securestore/serializer"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 const PayloadPreviewMaxLines = 100

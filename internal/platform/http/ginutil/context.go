@@ -1,7 +1,7 @@
 package ginutil
 
 import (
-	"github.com/dujiao-next/internal/platform/http/response"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

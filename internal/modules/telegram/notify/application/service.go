@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/dujiao-next/internal/config"
-	notifycontract "github.com/dujiao-next/internal/modules/telegram/notify/contract"
+	"uuuaigc.com/api/internal/config"
+	notifycontract "uuuaigc.com/api/internal/modules/telegram/notify/contract"
 )
 
 // Service 解析通知配置并编排 Telegram 消息发送。

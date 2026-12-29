@@ -3,15 +3,15 @@ package contract
 import (
 	"time"
 
-	affiliatecontract "github.com/dujiao-next/internal/modules/affiliate/contract"
-	cardsecretcontract "github.com/dujiao-next/internal/modules/cardsecret/contract"
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	couponcontract "github.com/dujiao-next/internal/modules/coupon/contract"
-	fulfillmentcontract "github.com/dujiao-next/internal/modules/fulfillment/contract"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
+	affiliatecontract "uuuaigc.com/api/internal/modules/affiliate/contract"
+	cardsecretcontract "uuuaigc.com/api/internal/modules/cardsecret/contract"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	couponcontract "uuuaigc.com/api/internal/modules/coupon/contract"
+	fulfillmentcontract "uuuaigc.com/api/internal/modules/fulfillment/contract"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
 )
 
 // Store 是订单应用层所需的完整持久化端口。

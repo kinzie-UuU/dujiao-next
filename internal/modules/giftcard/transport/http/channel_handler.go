@@ -5,14 +5,14 @@ import (
 	"net/http"
 	"strings"
 
-	giftcardapp "github.com/dujiao-next/internal/modules/giftcard/application"
-	giftcardcontract "github.com/dujiao-next/internal/modules/giftcard/contract"
-	giftcardpresenter "github.com/dujiao-next/internal/modules/giftcard/transport/presenter"
-	telegramauthapp "github.com/dujiao-next/internal/modules/identity/telegramauth/application"
-	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
-	"github.com/dujiao-next/internal/platform/http/channelresponse"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	giftcardapp "uuuaigc.com/api/internal/modules/giftcard/application"
+	giftcardcontract "uuuaigc.com/api/internal/modules/giftcard/contract"
+	giftcardpresenter "uuuaigc.com/api/internal/modules/giftcard/transport/presenter"
+	telegramauthapp "uuuaigc.com/api/internal/modules/identity/telegramauth/application"
+	userauthapp "uuuaigc.com/api/internal/modules/identity/userauth/application"
+	"uuuaigc.com/api/internal/platform/http/channelresponse"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

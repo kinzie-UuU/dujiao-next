@@ -6,17 +6,17 @@ import (
 	"errors"
 	"time"
 
-	backupservice "github.com/dujiao-next/internal/modules/procurement/backupservice"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
+	backupservice "uuuaigc.com/api/internal/modules/procurement/backupservice"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	procurementstore "github.com/dujiao-next/internal/modules/procurement/infrastructure/gormstore"
-	receiptstore "github.com/dujiao-next/internal/modules/procurement/receipts/infrastructure/gormstore"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	procurementstore "uuuaigc.com/api/internal/modules/procurement/infrastructure/gormstore"
+	receiptstore "uuuaigc.com/api/internal/modules/procurement/receipts/infrastructure/gormstore"
 )
 
 var errReceipt = errors.New("backup receipt invalid or unavailable")

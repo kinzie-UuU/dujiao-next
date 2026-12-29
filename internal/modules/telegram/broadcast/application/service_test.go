@@ -5,11 +5,11 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dujiao-next/internal/constants"
-	broadcastcontract "github.com/dujiao-next/internal/modules/telegram/broadcast/contract"
-	broadcastdomain "github.com/dujiao-next/internal/modules/telegram/broadcast/domain"
-	notifycontract "github.com/dujiao-next/internal/modules/telegram/notify/contract"
-	"github.com/dujiao-next/internal/shared/jsonslice"
+	"uuuaigc.com/api/internal/constants"
+	broadcastcontract "uuuaigc.com/api/internal/modules/telegram/broadcast/contract"
+	broadcastdomain "uuuaigc.com/api/internal/modules/telegram/broadcast/domain"
+	notifycontract "uuuaigc.com/api/internal/modules/telegram/notify/contract"
+	"uuuaigc.com/api/internal/shared/jsonslice"
 )
 
 type broadcastStoreStub struct {

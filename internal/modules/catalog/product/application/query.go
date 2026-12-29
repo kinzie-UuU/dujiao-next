@@ -5,13 +5,13 @@ import (
 	"strings"
 	"time"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
 
-	cardsecretcontract "github.com/dujiao-next/internal/modules/cardsecret/contract"
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	reseller "github.com/dujiao-next/internal/modules/reseller/contract"
+	cardsecretcontract "uuuaigc.com/api/internal/modules/cardsecret/contract"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	reseller "uuuaigc.com/api/internal/modules/reseller/contract"
 )
 
 // ProductRepository 是读取应用服务所需的最小商品持久化端口。

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/version"
+	"uuuaigc.com/api/internal/version"
 )
 
 // Deployment 当前进程的部署形态
@@ -149,7 +149,7 @@ func Detect() Capability {
 }
 
 // ExecutablePath 返回当前可执行文件解析软链后的绝对路径。
-// 必须解析软链：常见部署会用 /usr/local/bin/dujiao-next -> /opt/dujiao-next/dujiao-next，
+// 必须解析软链：常见部署会用 /usr/local/bin/uuuaigc -> /opt/uuuaigc/uuuaigc，
 // 直接替换软链会把链接本身变成普通文件。
 func ExecutablePath() (string, error) {
 	exe, err := os.Executable()
@@ -206,10 +206,10 @@ const systemctlTimeout = 2 * time.Second
 
 // systemdUnit 从 cgroup 路径解析当前进程所属的 systemd service 名。
 //
-//	cgroup v2: "0::/system.slice/dujiao-next.service"
-//	cgroup v1: "1:name=systemd:/system.slice/dujiao-next.service"
+//	cgroup v2: "0::/system.slice/uuuaigc.service"
+//	cgroup v1: "1:name=systemd:/system.slice/uuuaigc.service"
 //
-// 用 cgroup 而不是猜固定名字：unit 名由用户自己定，文档里叫 dujiao-next.service，
+// 用 cgroup 而不是猜固定名字：unit 名由用户自己定，文档里叫 uuuaigc.service，
 // 实际部署可能是任意名称。
 func systemdUnit() string {
 	data, err := os.ReadFile("/proc/self/cgroup")
@@ -346,7 +346,7 @@ func dirWritable(dir string) bool {
 //
 //	{{ProjectName}}_{{.Tag}}_{{title .Os}}_{{x86_64|i386|其它原样}}
 //
-// 例：dujiao-next_v1.5.0_Linux_x86_64.tar.gz
+// 例：uuuaigc_v1.5.0_Linux_x86_64.tar.gz
 func PlatformAssetSuffix() string {
 	osPart := strings.ToUpper(runtime.GOOS[:1]) + runtime.GOOS[1:]
 

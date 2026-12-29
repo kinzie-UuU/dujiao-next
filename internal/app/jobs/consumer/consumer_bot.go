@@ -12,10 +12,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/logger"
-	channelclientapp "github.com/dujiao-next/internal/modules/channelclient/application"
-	"github.com/dujiao-next/internal/queue"
-	"github.com/dujiao-next/internal/upstream"
+	"uuuaigc.com/api/internal/logger"
+	channelclientapp "uuuaigc.com/api/internal/modules/channelclient/application"
+	"uuuaigc.com/api/internal/queue"
+	"uuuaigc.com/api/internal/shared/egress"
+	"uuuaigc.com/api/internal/upstream"
 
 	"github.com/hibiken/asynq"
 )
@@ -101,7 +102,10 @@ func (c *Consumer) handleBotNotify(_ context.Context, task *asynq.Task) error {
 	req.Header.Set("Dujiao-Next-Channel-Timestamp", strconv.FormatInt(timestamp, 10))
 	req.Header.Set("Dujiao-Next-Channel-Signature", signature)
 
-	httpClient := &http.Client{Timeout: 10 * time.Second}
+	if egress.BlockedURL(requestURL) {
+		return asynq.SkipRetry
+	}
+	httpClient := &http.Client{Timeout: 10 * time.Second, CheckRedirect: egress.NoRedirect}
 	resp, err := httpClient.Do(req)
 	if err != nil {
 		logger.Warnw("worker_bot_notify_request_failed",

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/crypto"
+	"uuuaigc.com/api/internal/crypto"
 )
 
 func TestPrepareTOTPEnableRejectsExpiredPendingBeforeSideEffects(t *testing.T) {

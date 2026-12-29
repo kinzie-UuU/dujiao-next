@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/modules/notification/contract"
-	"github.com/dujiao-next/internal/modules/notification/domain"
-	"github.com/dujiao-next/internal/modules/notification/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/modules/notification/contract"
+	"uuuaigc.com/api/internal/modules/notification/domain"
+	"uuuaigc.com/api/internal/modules/notification/infrastructure/gormstore"
 
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"

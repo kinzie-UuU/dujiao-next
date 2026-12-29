@@ -1,11 +1,11 @@
 package integrationtest
 
 import (
-	"github.com/dujiao-next/internal/config"
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	resellermodule "github.com/dujiao-next/internal/modules/reseller/application"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
-	resellergormstore "github.com/dujiao-next/internal/modules/reseller/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/config"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	resellermodule "uuuaigc.com/api/internal/modules/reseller/application"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
+	resellergormstore "uuuaigc.com/api/internal/modules/reseller/infrastructure/gormstore"
 )
 
 // These aliases keep the integration scenarios concise while ensuring every

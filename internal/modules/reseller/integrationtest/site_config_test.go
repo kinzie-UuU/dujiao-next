@@ -6,12 +6,12 @@ import (
 	"strings"
 	"testing"
 
-	resellergormstore "github.com/dujiao-next/internal/modules/reseller/infrastructure/gormstore"
+	resellergormstore "uuuaigc.com/api/internal/modules/reseller/infrastructure/gormstore"
 
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
-	auditlogdomain "github.com/dujiao-next/internal/modules/auditlog/domain"
-	resellermodule "github.com/dujiao-next/internal/modules/reseller/application"
+	auditlogdomain "uuuaigc.com/api/internal/modules/auditlog/domain"
+	resellermodule "uuuaigc.com/api/internal/modules/reseller/application"
 
 	"github.com/gin-gonic/gin"
 )

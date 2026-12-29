@@ -1,8 +1,8 @@
 package asyncqueue
 
 import (
-	"github.com/dujiao-next/internal/modules/notification/contract"
-	"github.com/dujiao-next/internal/queue"
+	"uuuaigc.com/api/internal/modules/notification/contract"
+	"uuuaigc.com/api/internal/queue"
 
 	"github.com/hibiken/asynq"
 )

@@ -6,12 +6,12 @@ import (
 	"fmt"
 	"time"
 
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // 上游商品状态相关哨兵错误（adapter 层归一化）
@@ -187,8 +187,8 @@ func NewAdapter(conn *siteconnectiondomain.Connection, uploadsDir string) (Adapt
 		return newFangfangAdapter(conn)
 	case constants.ConnectionProtocolNewzoe:
 		return newNewzoeAdapter(conn)
-	case constants.ConnectionProtocolDujiaoNext:
-		return NewDujiaoNextAdapter(conn, uploadsDir), nil
+	case constants.ConnectionProtocolUUUAIGC, constants.ConnectionProtocolLegacy:
+		return NewUUUAIGCAdapter(conn, uploadsDir), nil
 	default:
 		return nil, fmt.Errorf("unsupported protocol: %s", conn.Protocol)
 	}

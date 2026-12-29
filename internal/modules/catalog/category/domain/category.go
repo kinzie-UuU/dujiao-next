@@ -3,7 +3,7 @@ package categorydomain
 import (
 	"time"
 
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // Category 分类表

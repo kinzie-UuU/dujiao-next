@@ -1,9 +1,9 @@
 package walletbootstrap
 
 import (
-	"github.com/dujiao-next/internal/app/container"
-	channeluserwiring "github.com/dujiao-next/internal/bootstrap/channeluser"
-	wallettransport "github.com/dujiao-next/internal/modules/wallet/transport/http"
+	"uuuaigc.com/api/internal/app/container"
+	channeluserwiring "uuuaigc.com/api/internal/bootstrap/channeluser"
+	wallettransport "uuuaigc.com/api/internal/modules/wallet/transport/http"
 )
 
 type Handlers struct {

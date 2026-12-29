@@ -2,14 +2,14 @@ package gormstore
 
 import (
 	"errors"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
 
-	"github.com/dujiao-next/internal/constants"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"uuuaigc.com/api/internal/constants"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
 )
 
 var errDenied = errors.New("backup procurement claim denied")

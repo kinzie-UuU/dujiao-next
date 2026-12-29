@@ -3,7 +3,7 @@ package memberlevelhttp
 import (
 	"testing"
 
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func TestResolveLocalizedJSONPrefersLocaleThenDefault(t *testing.T) {

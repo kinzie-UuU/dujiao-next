@@ -3,7 +3,7 @@ package domain
 import (
 	"time"
 
-	_ "github.com/dujiao-next/internal/securestore/serializer"
+	_ "uuuaigc.com/api/internal/securestore/serializer"
 )
 
 const (

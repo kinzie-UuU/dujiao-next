@@ -4,14 +4,14 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
 
-	"github.com/dujiao-next/internal/constants"
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	"uuuaigc.com/api/internal/constants"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
 	"github.com/gin-gonic/gin"
 )

@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func TestUpdateOrderSettingNormalized(t *testing.T) {
@@ -122,7 +122,7 @@ func TestUpdateSiteSettingNormalized(t *testing.T) {
 					"en-US": "  About Us  ",
 				},
 				"subtitle": map[string]interface{}{
-					"zh-CN": "  欢迎来到独角工作室  ",
+					"zh-CN": "  欢迎来到 UuUAiGC 工作室  ",
 				},
 			},
 			"introduction": map[string]interface{}{

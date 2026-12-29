@@ -5,23 +5,23 @@ import (
 	"testing"
 	"time"
 
-	affiliateapp "github.com/dujiao-next/internal/modules/affiliate/application"
-	affiliatecontract "github.com/dujiao-next/internal/modules/affiliate/contract"
-	affiliatedomain "github.com/dujiao-next/internal/modules/affiliate/domain"
-	affiliategormstore "github.com/dujiao-next/internal/modules/affiliate/infrastructure/gormstore"
+	affiliateapp "uuuaigc.com/api/internal/modules/affiliate/application"
+	affiliatecontract "uuuaigc.com/api/internal/modules/affiliate/contract"
+	affiliatedomain "uuuaigc.com/api/internal/modules/affiliate/domain"
+	affiliategormstore "uuuaigc.com/api/internal/modules/affiliate/infrastructure/gormstore"
 
-	userstore "github.com/dujiao-next/internal/modules/identity/user/infrastructure/gormstore"
+	userstore "uuuaigc.com/api/internal/modules/identity/user/infrastructure/gormstore"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	"github.com/dujiao-next/internal/testkit/memorysettings"
+	"uuuaigc.com/api/internal/testkit/memorysettings"
 
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
 
-	"github.com/dujiao-next/internal/constants"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func TestResolveOrderAffiliateSnapshotPreferLatestVisitorClick(t *testing.T) {

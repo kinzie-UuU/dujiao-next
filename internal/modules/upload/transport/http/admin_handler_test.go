@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	contentapp "github.com/dujiao-next/internal/modules/content/application"
-	contentdomain "github.com/dujiao-next/internal/modules/content/domain"
-	uploadcontract "github.com/dujiao-next/internal/modules/upload/contract"
-	"github.com/dujiao-next/internal/platform/http/response"
+	contentapp "uuuaigc.com/api/internal/modules/content/application"
+	contentdomain "uuuaigc.com/api/internal/modules/content/domain"
+	uploadcontract "uuuaigc.com/api/internal/modules/upload/contract"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

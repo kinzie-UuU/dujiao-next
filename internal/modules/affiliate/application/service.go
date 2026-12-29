@@ -3,8 +3,8 @@ package application
 import (
 	"time"
 
-	affiliatecontract "github.com/dujiao-next/internal/modules/affiliate/contract"
-	usercontract "github.com/dujiao-next/internal/modules/identity/user/contract"
+	affiliatecontract "uuuaigc.com/api/internal/modules/affiliate/contract"
+	usercontract "uuuaigc.com/api/internal/modules/identity/user/contract"
 )
 
 const (

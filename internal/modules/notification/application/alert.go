@@ -5,14 +5,14 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/dujiao-next/internal/cache"
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/cache"
+	"uuuaigc.com/api/internal/constants"
 
-	"github.com/dujiao-next/internal/logger"
-	dashboard "github.com/dujiao-next/internal/modules/dashboard/contract"
-	"github.com/dujiao-next/internal/modules/notification/application/format"
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
-	"github.com/dujiao-next/internal/queue"
+	"uuuaigc.com/api/internal/logger"
+	dashboard "uuuaigc.com/api/internal/modules/dashboard/contract"
+	"uuuaigc.com/api/internal/modules/notification/application/format"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
+	"uuuaigc.com/api/internal/queue"
 )
 
 func (s *Service) dispatchExceptionAlertCheck(ctx context.Context, setting settingsmessaging.NotificationCenterSetting, payload queue.NotificationDispatchPayload) error {

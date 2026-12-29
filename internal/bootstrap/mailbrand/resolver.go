@@ -5,10 +5,10 @@ import (
 	"net/mail"
 	"strings"
 
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	"github.com/dujiao-next/internal/shared/mailbrand"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	"uuuaigc.com/api/internal/shared/mailbrand"
 )
 
 type mainBrandReader interface {

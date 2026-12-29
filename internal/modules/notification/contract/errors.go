@@ -3,7 +3,7 @@ package contract
 import (
 	"errors"
 
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
 )
 
 var (

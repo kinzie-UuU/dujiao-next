@@ -2,17 +2,17 @@ package gormstore
 
 import (
 	"fmt"
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
 	"testing"
 	"time"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	memberlevelcontract "github.com/dujiao-next/internal/modules/memberlevel/contract"
-	memberleveldomain "github.com/dujiao-next/internal/modules/memberlevel/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	memberlevelcontract "uuuaigc.com/api/internal/modules/memberlevel/contract"
+	memberleveldomain "uuuaigc.com/api/internal/modules/memberlevel/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func newMemberLevelStoreTestDB(t *testing.T) *gorm.DB {

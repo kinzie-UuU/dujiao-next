@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	userauthapp "uuuaigc.com/api/internal/modules/identity/userauth/application"
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"

@@ -5,7 +5,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // User 用户表

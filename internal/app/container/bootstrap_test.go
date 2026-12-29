@@ -3,7 +3,7 @@ package container
 import (
 	"testing"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func TestNewPaymentProviderRegistryRegistersEveryAdapter(t *testing.T) {

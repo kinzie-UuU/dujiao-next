@@ -3,7 +3,7 @@ package admincontract
 import (
 	"time"
 
-	admindomain "github.com/dujiao-next/internal/modules/identity/admin/domain"
+	admindomain "uuuaigc.com/api/internal/modules/identity/admin/domain"
 )
 
 type Store interface {

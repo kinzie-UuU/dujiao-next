@@ -4,9 +4,9 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/dujiao-next/internal/constants"
-	settingsvalue "github.com/dujiao-next/internal/modules/settings/schema/value"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	settingsvalue "uuuaigc.com/api/internal/modules/settings/schema/value"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 var ErrOrderEmailTemplateConfigInvalid = errors.New("order email template config invalid")

@@ -6,15 +6,15 @@ import (
 	"strings"
 	"time"
 
-	affiliatedomain "github.com/dujiao-next/internal/modules/affiliate/domain"
+	affiliatedomain "uuuaigc.com/api/internal/modules/affiliate/domain"
 
-	affiliateapp "github.com/dujiao-next/internal/modules/affiliate/application"
-	telegramauthapp "github.com/dujiao-next/internal/modules/identity/telegramauth/application"
-	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
-	"github.com/dujiao-next/internal/platform/http/channelresponse"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	affiliateapp "uuuaigc.com/api/internal/modules/affiliate/application"
+	telegramauthapp "uuuaigc.com/api/internal/modules/identity/telegramauth/application"
+	userauthapp "uuuaigc.com/api/internal/modules/identity/userauth/application"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
+	"uuuaigc.com/api/internal/platform/http/channelresponse"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 	"github.com/shopspring/decimal"

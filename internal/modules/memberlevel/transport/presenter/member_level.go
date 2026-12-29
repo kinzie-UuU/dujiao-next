@@ -1,6 +1,6 @@
 package presenter
 
-import "github.com/dujiao-next/internal/shared/jsonmap"
+import "uuuaigc.com/api/internal/shared/jsonmap"
 
 // MemberLevel 是公开会员等级响应。
 type MemberLevel struct {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/dujiao-next/internal/logger"
+	"uuuaigc.com/api/internal/logger"
 
 	"github.com/gin-gonic/gin"
 )

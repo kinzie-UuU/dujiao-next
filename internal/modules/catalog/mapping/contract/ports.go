@@ -4,11 +4,11 @@ import (
 	"context"
 	"time"
 
-	categoryapp "github.com/dujiao-next/internal/modules/catalog/category/application"
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	"github.com/dujiao-next/internal/upstream"
+	categoryapp "uuuaigc.com/api/internal/modules/catalog/category/application"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 // ConnectionProvider 隔离连接读取与上游协议适配器构造。

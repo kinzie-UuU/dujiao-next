@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 )
 
 func TestDisplayNameRules(t *testing.T) {

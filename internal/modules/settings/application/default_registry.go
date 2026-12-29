@@ -1,12 +1,12 @@
 package settingsapp
 
 import (
-	"github.com/dujiao-next/internal/constants"
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
-	settingsstorefront "github.com/dujiao-next/internal/modules/settings/schema/storefront"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
+	settingsstorefront "uuuaigc.com/api/internal/modules/settings/schema/storefront"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // defaultSettingRegistry 显式登记通用 Update API 支持的归一化策略。

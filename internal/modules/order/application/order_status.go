@@ -4,10 +4,10 @@ import (
 	"strings"
 	"time"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
+	"uuuaigc.com/api/internal/constants"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
 )
 
 // SyncParentStatus 汇总父订单状态并写入

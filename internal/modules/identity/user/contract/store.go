@@ -3,7 +3,7 @@ package usercontract
 import (
 	"time"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
 	"github.com/shopspring/decimal"
 )

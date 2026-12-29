@@ -5,11 +5,11 @@ import (
 	"errors"
 	"strings"
 
-	broadcastapp "github.com/dujiao-next/internal/modules/telegram/broadcast/application"
-	broadcastdomain "github.com/dujiao-next/internal/modules/telegram/broadcast/domain"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	broadcastapp "uuuaigc.com/api/internal/modules/telegram/broadcast/application"
+	broadcastdomain "uuuaigc.com/api/internal/modules/telegram/broadcast/domain"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 
 	"github.com/gin-gonic/gin"
 )

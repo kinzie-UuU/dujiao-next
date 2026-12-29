@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dujiao-next/internal/authz"
+	"uuuaigc.com/api/internal/authz"
 
 	"github.com/casbin/casbin/v3/util"
 )

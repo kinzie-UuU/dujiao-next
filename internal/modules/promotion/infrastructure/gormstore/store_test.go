@@ -5,14 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	promotioncontract "github.com/dujiao-next/internal/modules/promotion/contract"
-	promotiondomain "github.com/dujiao-next/internal/modules/promotion/domain"
-	"github.com/dujiao-next/internal/modules/promotion/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
+	promotioncontract "uuuaigc.com/api/internal/modules/promotion/contract"
+	promotiondomain "uuuaigc.com/api/internal/modules/promotion/domain"
+	"uuuaigc.com/api/internal/modules/promotion/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func setupPromotionRepositoryTest(t *testing.T) (*gormstore.Store, *gorm.DB) {

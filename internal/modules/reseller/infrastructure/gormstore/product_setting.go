@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
-	"github.com/dujiao-next/internal/persistence/gormutil"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
+	"uuuaigc.com/api/internal/persistence/gormutil"
 
 	"gorm.io/gorm"
 )

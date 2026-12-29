@@ -5,20 +5,20 @@ import (
 	"fmt"
 	"time"
 
-	paymentapp "github.com/dujiao-next/internal/modules/payment/application"
+	paymentapp "uuuaigc.com/api/internal/modules/payment/application"
 
-	orderapp "github.com/dujiao-next/internal/modules/order/application"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderapp "uuuaigc.com/api/internal/modules/order/application"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/app/container"
-	productapplication "github.com/dujiao-next/internal/modules/catalog/product/application"
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	"github.com/dujiao-next/internal/modules/catalog/product/manualform"
-	upstreamtransport "github.com/dujiao-next/internal/modules/upstreamapi/transport/http"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/app/container"
+	productapplication "uuuaigc.com/api/internal/modules/catalog/product/application"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	"uuuaigc.com/api/internal/modules/catalog/product/manualform"
+	upstreamtransport "uuuaigc.com/api/internal/modules/upstreamapi/transport/http"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // NewHandler connects application services to the upstream HTTP

@@ -10,19 +10,20 @@ import (
 	"strings"
 	"time"
 
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
+	"uuuaigc.com/api/internal/shared/egress"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
-	"github.com/dujiao-next/internal/shared/outboundctx"
-	"github.com/dujiao-next/internal/shared/serial"
+	"uuuaigc.com/api/internal/constants"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
+	"uuuaigc.com/api/internal/shared/outboundctx"
+	"uuuaigc.com/api/internal/shared/serial"
 
 	"github.com/shopspring/decimal"
 )
@@ -191,6 +192,10 @@ func (s *PaymentService) applyProviderPayment(input CreatePaymentInput, order *o
 	result, err := p.CreatePayment(gatewayCtx, channel.ConfigJSON, createInput)
 	if err != nil {
 		return mapProviderErrorToService(err)
+	}
+
+	if egress.BlockedURL(result.RedirectURL) || egress.BlockedURL(result.QRCodeURL) {
+		return ErrPaymentChannelConfigInvalid
 	}
 
 	// 把 result 写回 payment 字段

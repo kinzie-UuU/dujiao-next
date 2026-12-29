@@ -5,9 +5,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dujiao-next/internal/config"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
-	notifycontract "github.com/dujiao-next/internal/modules/telegram/notify/contract"
+	"uuuaigc.com/api/internal/config"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
+	notifycontract "uuuaigc.com/api/internal/modules/telegram/notify/contract"
 )
 
 type settingReaderStub struct {

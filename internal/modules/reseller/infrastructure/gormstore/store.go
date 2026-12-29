@@ -3,9 +3,9 @@ package gormstore
 import (
 	"errors"
 
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
 	"gorm.io/gorm"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 )
 
 // Store is the single GORM implementation of all reseller persistence ports.
