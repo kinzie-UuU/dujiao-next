@@ -28,8 +28,7 @@ func TestDetectBlocksSourceBuild(t *testing.T) {
 	}
 }
 
-// TestDetectReleaseBuild release 产物在非容器环境下应当放行，
-// 并带上平台归档名与可执行文件路径。
+// Releases are managed externally. Local recovery must remain available.
 func TestDetectReleaseBuild(t *testing.T) {
 	if InContainer() {
 		t.Skip("running inside a container; self-update is intentionally blocked there")
@@ -40,14 +39,14 @@ func TestDetectReleaseBuild(t *testing.T) {
 	t.Cleanup(func() { version.BuildType = restore })
 
 	c := Detect()
-	if !c.CanUpdate {
-		t.Fatalf("release build should be updatable, blocked by %q", c.BlockReason)
+	if c.CanUpdate || c.BlockReason != BlockManagedRelease {
+		t.Fatalf("release must not self-update: %+v", c)
 	}
 	if c.ExecPath == "" {
-		t.Error("ExecPath should be populated when update is allowed")
+		t.Error("local rollback requires an executable path")
 	}
-	if c.AssetName != PlatformAssetSuffix() {
-		t.Errorf("AssetName = %q, want %q", c.AssetName, PlatformAssetSuffix())
+	if c.AssetName != "" {
+		t.Errorf("must not advertise an update asset: %q", c.AssetName)
 	}
 	if c.Deployment != DeploymentBinary {
 		t.Errorf("Deployment = %q, want binary", c.Deployment)

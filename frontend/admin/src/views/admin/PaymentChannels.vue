@@ -84,7 +84,6 @@ const providerTypeLabel = (value?: string) => {
     bepusdt: t('admin.paymentChannels.providerTypes.bepusdt'),
     epusdt: t('admin.paymentChannels.providerTypes.epusdt'),
     okpay: t('admin.paymentChannels.providerTypes.okpay'),
-    dujiaopay: t('admin.paymentChannels.providerTypes.dujiaopay'),
     tokenpay: t('admin.paymentChannels.providerTypes.tokenpay'),
   }
   return map[value || ''] || value || '-'
@@ -153,14 +152,6 @@ const resolveChannelTypeDisplay = (channel: AdminPaymentChannel) => {
   if (channel.provider_type === 'okpay') {
     const coin = resolveOkpayConfiguredCoin(channel.config_json)
     return coin || channelTypeLabel(channel.channel_type)
-  }
-  if (channel.provider_type === 'dujiaopay') {
-    const orderMode = String(channel.config_json?.order_mode || '').trim()
-    if (orderMode === 'cashier' || channel.channel_type === 'dujiaopay') {
-      return t('admin.paymentChannels.channelTypes.dujiaopayCashier')
-    }
-    const tokenID = String(channel.config_json?.token_id || channel.channel_type || '').trim()
-    return channelTypeLabel(tokenID)
   }
   return channelTypeLabel(channel.channel_type)
 }
@@ -266,14 +257,6 @@ watch(
             <SelectContent>
               <SelectItem value="__all__">{{ t('admin.paymentChannels.filterProviderAll') }}</SelectItem>
               <SelectItem value="official">{{ t('admin.paymentChannels.providerTypes.official') }}</SelectItem>
-              <SelectItem value="dujiaopay">
-                <span class="flex w-full items-center justify-between gap-2">
-                  <span>{{ t('admin.paymentChannels.providerTypes.dujiaopay') }}</span>
-                  <span class="shrink-0 rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-emerald-600 dark:text-emerald-400">
-                    {{ t('admin.paymentChannels.providerOfficialCertified') }}
-                  </span>
-                </span>
-              </SelectItem>
               <SelectItem value="epay">{{ t('admin.paymentChannels.providerTypes.epay') }}</SelectItem>
               <SelectItem value="bepusdt">{{ t('admin.paymentChannels.providerTypes.bepusdt') }}</SelectItem>
               <SelectItem value="epusdt">{{ t('admin.paymentChannels.providerTypes.epusdt') }}</SelectItem>

@@ -37,10 +37,7 @@ export function useLogin() {
   const telegramMiniAppStore = useTelegramMiniAppStore()
   const { t } = useI18n()
 
-  const brandSiteName = computed(() => {
-    const siteName = String(appStore.config?.brand?.site_name || '').trim()
-    return siteName !== '' ? siteName : 'Dujiao-Next'
-  })
+  const brandSiteName = computed(() => appStore.brand.siteName)
 
   const email = ref('')
   const password = ref('')
@@ -112,7 +109,7 @@ export function useLogin() {
   ))
   const telegramMiniAppEntryLink = computed(() => buildTelegramMiniAppEntryLink(telegramBotUsername.value, telegramMiniAppURL.value))
   const showTelegramMiniAppEntry = computed(() => !isTelegramMiniApp.value && telegramMiniAppEntryLink.value !== '')
-  const telegramCallbackName = '__dujiaoUserTelegramLogin'
+  const telegramCallbackName = '__uuuaigcUserTelegramLogin'
   const miniAppLoginAttempted = ref(false)
   const attemptingMiniAppLogin = ref(false)
 

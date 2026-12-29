@@ -87,80 +87,6 @@ func (s *PaymentService) HandlePaypalWebhook(input WebhookCallbackInput) (*payme
 	)
 }
 
-// HandleDujiaoPayWebhook 处理 DujiaoPay webhook。
-//
-// DujiaoPay 的 channel_type 是 token_id（tron-usdt/base-usdc 等），同一个 webhook
-// 入口不能预先知道 token_id。channel_id 缺失时按 provider_type 拉取所有启用渠道，
-// 用 webhook_secret 逐个验签；只有签名匹配的渠道才会进入落库流程。
-func (s *PaymentService) HandleDujiaoPayWebhook(input WebhookCallbackInput) (*paymentdomain.Payment, string, error) {
-	log := paymentLogger(
-		"provider", constants.PaymentProviderDujiaoPay,
-		"channel_id", input.ChannelID,
-		"body_size", len(input.Body),
-	)
-
-	if input.ChannelID == 0 {
-		candidates, _, err := s.channelRepo.List(paymentcontract.ChannelListFilter{
-			ProviderType: constants.PaymentProviderDujiaoPay,
-			ActiveOnly:   true,
-		})
-		if err != nil {
-			log.Errorw("payment_webhook_candidates_list_failed", "error", err)
-			return nil, "", ErrPaymentUpdateFailed
-		}
-		if len(candidates) == 0 {
-			log.Warnw("payment_webhook_no_candidate_channel")
-			return nil, "", ErrPaymentChannelNotFound
-		}
-
-		var lastErr error
-		for i := range candidates {
-			channel := candidates[i]
-			result, err := s.tryParseWebhookWithChannel(&channel, input)
-			if err != nil {
-				log.Debugw("payment_webhook_candidate_parse_failed",
-					"candidate_channel_id", channel.ID,
-					"channel_type", channel.ChannelType,
-					"error", err,
-				)
-				lastErr = err
-				continue
-			}
-			log.Infow("payment_webhook_candidate_matched", "candidate_channel_id", channel.ID, "channel_type", channel.ChannelType)
-			return s.commitVerifiedWebhook(&channel, result, log)
-		}
-		if lastErr == nil {
-			lastErr = ErrPaymentProviderNotSupported
-		}
-		log.Warnw("payment_webhook_all_candidates_failed", "candidate_count", len(candidates), "last_error", lastErr)
-		return nil, "", lastErr
-	}
-
-	channel, err := s.channelRepo.GetByID(input.ChannelID)
-	if err != nil {
-		log.Errorw("payment_webhook_channel_fetch_failed", "error", err)
-		return nil, "", ErrPaymentUpdateFailed
-	}
-	if channel == nil {
-		log.Warnw("payment_webhook_channel_not_found")
-		return nil, "", ErrPaymentChannelNotFound
-	}
-	if strings.ToLower(strings.TrimSpace(channel.ProviderType)) != constants.PaymentProviderDujiaoPay {
-		log.Warnw("payment_webhook_provider_mismatch",
-			"provider_type", channel.ProviderType,
-			"channel_type", channel.ChannelType,
-		)
-		return nil, "", ErrPaymentProviderNotSupported
-	}
-
-	result, err := s.tryParseWebhookWithChannel(channel, input)
-	if err != nil {
-		log.Warnw("payment_webhook_parse_failed", "error", err)
-		return nil, "", err
-	}
-	return s.commitVerifiedWebhook(channel, result, log)
-}
-
 // handleWebhookViaRegistry 通过 Registry 路由 webhook 解析。
 //
 // channel_id 在 URL query 缺失时:
@@ -337,22 +263,6 @@ func (s *PaymentService) commitVerifiedWebhook(
 	if result.Payload != nil {
 		payload = result.Payload
 	}
-	verifiedLegacyCurrency := ""
-	if channel.ProviderType == constants.PaymentProviderDujiaoPay &&
-		result.Status == constants.PaymentStatusSuccess &&
-		payment.Status != constants.PaymentStatusSuccess &&
-		!strings.EqualFold(strings.TrimSpace(payment.Currency), strings.TrimSpace(result.Currency)) {
-		if _, hasSnapshot := payment.ProviderPayload[paymentcontract.GatewayPayloadFiatCurrencySent]; !hasSnapshot {
-			verifiedLegacyCurrency = strings.ToUpper(strings.TrimSpace(result.Currency))
-			log.Warnw(
-				"payment_webhook_legacy_dujiaopay_currency_adoption",
-				"payment_id", payment.ID,
-				"stored_currency", payment.Currency,
-				"verified_currency", verifiedLegacyCurrency,
-			)
-		}
-	}
-
 	callbackInput := PaymentCallbackInput{
 		PaymentID:   payment.ID,
 		OrderNo:     result.OrderNo,
@@ -363,8 +273,6 @@ func (s *PaymentService) commitVerifiedWebhook(
 		Currency:    strings.ToUpper(strings.TrimSpace(result.Currency)),
 		PaidAt:      result.PaidAt,
 		Payload:     payload,
-
-		verifiedLegacyDujiaoPayCurrency: verifiedLegacyCurrency,
 	}
 
 	updated, err := s.HandleCallback(callbackInput)

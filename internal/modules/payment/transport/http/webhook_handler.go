@@ -31,7 +31,6 @@ type WebhookCallbackInput struct {
 type PaymentWebhookService interface {
 	HandlePaypalWebhook(input WebhookCallbackInput) (*paymentdomain.Payment, string, error)
 	HandleStripeWebhook(input WebhookCallbackInput) (*paymentdomain.Payment, string, error)
-	HandleDujiaoPayWebhook(input WebhookCallbackInput) (*paymentdomain.Payment, string, error)
 }
 
 // ExceptionAlerter 支付异常告警入队端口。
@@ -46,11 +45,6 @@ type PaypalWebhookQuery struct {
 
 // StripeWebhookQuery Stripe webhook 查询参数。
 type StripeWebhookQuery struct {
-	ChannelID uint `form:"channel_id"`
-}
-
-// DujiaoPayWebhookQuery DujiaoPay webhook 查询参数。
-type DujiaoPayWebhookQuery struct {
 	ChannelID uint `form:"channel_id"`
 }
 
@@ -154,50 +148,6 @@ func (h *WebhookHandler) StripeWebhook(c *gin.Context) {
 		return
 	}
 	respondWebhookSuccess(c, log, "stripe_webhook", query.ChannelID, eventType, payment)
-}
-
-// DujiaoPayWebhook DujiaoPay webhook 回调。
-func (h *WebhookHandler) DujiaoPayWebhook(c *gin.Context) {
-	log := ginutil.RequestLog(c)
-	var query DujiaoPayWebhookQuery
-	_ = c.ShouldBindQuery(&query)
-
-	body, err := readWebhookBody(c)
-	if err != nil {
-		log.Warnw("dujiaopay_webhook_body_read_failed", "channel_id", query.ChannelID, "error", err)
-		ginutil.RespondError(c, response.CodeBadRequest, "error.bad_request", err)
-		return
-	}
-	log.Infow("dujiaopay_webhook_received",
-		"channel_id", query.ChannelID,
-		"client_ip", c.ClientIP(),
-		"body_size", len(body),
-		"dujiaopay_webhook_id", strings.TrimSpace(c.GetHeader("DJP-Webhook-ID")),
-		"dujiaopay_webhook_timestamp", strings.TrimSpace(c.GetHeader("DJP-Webhook-Timestamp")),
-	)
-
-	payment, eventType, err := h.webhooks.HandleDujiaoPayWebhook(WebhookCallbackInput{
-		ChannelID: query.ChannelID,
-		Headers:   collectRequestHeaders(c),
-		Body:      body,
-		Context:   c.Request.Context(),
-	})
-	if err != nil {
-		log.Warnw("dujiaopay_webhook_handle_failed",
-			"channel_id", query.ChannelID,
-			"event_type", eventType,
-			"error", err,
-		)
-		h.enqueuePaymentExceptionAlert(c, jsonmap.JSON{
-			"alert_type":  "dujiaopay_webhook_handle_failed",
-			"alert_level": "error",
-			"message":     strings.TrimSpace(err.Error()),
-			"provider":    constants.PaymentProviderDujiaoPay,
-		})
-		respondPaymentCallbackError(c, err)
-		return
-	}
-	respondWebhookSuccess(c, log, "dujiaopay_webhook", query.ChannelID, eventType, payment)
 }
 
 func readWebhookBody(c *gin.Context) ([]byte, error) {

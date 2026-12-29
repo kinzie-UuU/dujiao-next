@@ -33,14 +33,13 @@ func TestUpdateOrderSettingNormalized(t *testing.T) {
 	}
 }
 
-func TestUpdateCallbackRoutesSettingIncludesDujiaoPayWebhook(t *testing.T) {
+func TestUpdateCallbackRoutesSettingFiltersUnknownAndDuplicatePaths(t *testing.T) {
 	repo := newMockSettingRepo()
 	svc := NewService(repo)
 
 	result, err := svc.Update(constants.SettingKeyCallbackRoutesConfig, map[string]interface{}{
 		constants.SettingFieldPaymentCallback:  " /api/custom/payment ",
-		constants.SettingFieldDujiaoPayWebhook: " /api/custom/dujiaopay?ignored=1 ",
-		constants.SettingFieldPaypalWebhook:    " /api/custom/paypal/ ",
+		constants.SettingFieldPaypalWebhook:    " /api/custom/paypal/?ignored=1 ",
 		constants.SettingFieldStripeWebhook:    " /api/custom/paypal ",
 		constants.SettingFieldUpstreamCallback: " /api/v1/upstream/custom ",
 		"unexpected_field_should_be_dropped":   "/api/custom/extra",
@@ -51,9 +50,6 @@ func TestUpdateCallbackRoutesSettingIncludesDujiaoPayWebhook(t *testing.T) {
 
 	if result[constants.SettingFieldPaymentCallback] != "/api/custom/payment" {
 		t.Fatalf("payment_callback = %v", result[constants.SettingFieldPaymentCallback])
-	}
-	if result[constants.SettingFieldDujiaoPayWebhook] != "/api/custom/dujiaopay" {
-		t.Fatalf("dujiaopay_webhook = %v", result[constants.SettingFieldDujiaoPayWebhook])
 	}
 	if result[constants.SettingFieldPaypalWebhook] != "/api/custom/paypal" {
 		t.Fatalf("paypal_webhook = %v", result[constants.SettingFieldPaypalWebhook])

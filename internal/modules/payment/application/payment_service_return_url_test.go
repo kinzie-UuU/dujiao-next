@@ -72,7 +72,7 @@ func TestTenantReturnPathReusesConfiguredPath(t *testing.T) {
 		t.Fatalf("want /checkout/result?from=gateway got %q", got)
 	}
 
-	// stripe/dujiaopay 使用 success_url
+	// stripe 使用 success_url
 	channel = &paymentdomain.PaymentChannel{ConfigJSON: jsonmap.JSON{"success_url": "https://main.example.com/pay/success"}}
 	if got := tenantReturnPath(channel); got != "/pay/success" {
 		t.Fatalf("want /pay/success got %q", got)

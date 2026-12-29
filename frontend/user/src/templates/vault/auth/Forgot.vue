@@ -10,7 +10,7 @@
 
       <Card class="p-7 shadow-[var(--shadow-lg)] sm:p-9">
         <div class="mb-7 text-center">
-          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">{{ brandSiteName }}</p>
+          <p class="text-[11px] font-bold tracking-[0.2em] text-primary">{{ brandSiteName }}</p>
           <h1 class="mt-3 text-3xl font-extrabold">{{ t('auth.forgot.title') }}</h1>
           <p class="mt-2 text-sm text-muted-foreground">{{ t('auth.forgot.subtitle') }}</p>
         </div>

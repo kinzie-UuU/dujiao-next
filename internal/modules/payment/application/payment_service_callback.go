@@ -29,11 +29,6 @@ type PaymentCallbackInput struct {
 	Currency    string
 	PaidAt      *time.Time
 	Payload     jsonmap.JSON
-
-	// verifiedLegacyDujiaoPayCurrency 只能由已验签的 DujiaoPay webhook 入口设置。
-	// 它允许升级前创建且没有法币快照标记的在途支付采纳网关签名币种；
-	// 普通调用方无法开启该兼容分支。
-	verifiedLegacyDujiaoPayCurrency string
 }
 
 func (s *PaymentService) HandleCallback(input PaymentCallbackInput) (*paymentdomain.Payment, error) {
@@ -145,8 +140,7 @@ func validateCallbackPaymentFacts(payment *paymentdomain.Payment, businessOrderN
 		}
 	}
 	if currency != "" &&
-		!strings.EqualFold(currency, strings.TrimSpace(payment.Currency)) &&
-		!canAdoptVerifiedLegacyDujiaoPayCurrency(payment, status, input) {
+		!strings.EqualFold(currency, strings.TrimSpace(payment.Currency)) {
 		return ErrPaymentCurrencyMismatch
 	}
 	if !input.Amount.Decimal.IsZero() && input.Amount.Decimal.Cmp(payment.Amount.Decimal) != 0 {
@@ -155,46 +149,8 @@ func validateCallbackPaymentFacts(payment *paymentdomain.Payment, businessOrderN
 	return nil
 }
 
-// canAdoptVerifiedLegacyDujiaoPayCurrency 只接受已经通过 DujiaoPay webhook
-// 验签入口标记的升级前支付。新版支付带有创建时法币快照，仍执行严格币种一致性校验。
-func canAdoptVerifiedLegacyDujiaoPayCurrency(payment *paymentdomain.Payment, status string, input PaymentCallbackInput) bool {
-	if payment == nil ||
-		payment.ProviderType != constants.PaymentProviderDujiaoPay ||
-		payment.Status == constants.PaymentStatusSuccess ||
-		status != constants.PaymentStatusSuccess {
-		return false
-	}
-	verifiedCurrency := strings.ToUpper(strings.TrimSpace(input.verifiedLegacyDujiaoPayCurrency))
-	callbackCurrency := strings.ToUpper(strings.TrimSpace(input.Currency))
-	if verifiedCurrency == "" || verifiedCurrency != callbackCurrency {
-		return false
-	}
-	if !input.Amount.Decimal.IsPositive() || input.Amount.Decimal.Cmp(payment.Amount.Decimal) != 0 {
-		return false
-	}
-	if payment.ProviderPayload != nil {
-		if _, hasSnapshot := payment.ProviderPayload[paymentcontract.GatewayPayloadFiatCurrencySent]; hasSnapshot {
-			return false
-		}
-	}
-	return true
-}
-
-func adoptVerifiedLegacyDujiaoPayCurrency(payment *paymentdomain.Payment, status string, input PaymentCallbackInput) bool {
-	if !canAdoptVerifiedLegacyDujiaoPayCurrency(payment, status, input) {
-		return false
-	}
-	currency := strings.ToUpper(strings.TrimSpace(input.verifiedLegacyDujiaoPayCurrency))
-	payment.Currency = currency
-	if payment.ProviderPayload == nil {
-		payment.ProviderPayload = jsonmap.JSON{}
-	}
-	payment.ProviderPayload[paymentcontract.GatewayPayloadFiatCurrencySent] = currency
-	return true
-}
-
 func updateCallbackMetaWithRepo(repo paymentcontract.Store, payment *paymentdomain.Payment, status string, input PaymentCallbackInput) (*paymentdomain.Payment, error) {
-	updated := adoptVerifiedLegacyDujiaoPayCurrency(payment, status, input)
+	updated := false
 	if input.ProviderRef != "" && payment.ProviderRef == "" {
 		payment.ProviderRef = input.ProviderRef
 		updated = true
@@ -249,7 +205,6 @@ func (s *PaymentService) applyPaymentUpdate(payment *paymentdomain.Payment, orde
 		if err := verifyManualCapture(paymentRepo, lockedPayment, status, input); err != nil {
 			return err
 		}
-		adoptVerifiedLegacyDujiaoPayCurrency(lockedPayment, status, input)
 		returnVal = lockedPayment
 		processedOrder = lockedOrder
 

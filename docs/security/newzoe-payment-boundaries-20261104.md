@@ -75,5 +75,5 @@ Final `go test ./...` passed. The first run caught architecture file-count limit
 for the new test files; tests were consolidated into existing suite files, and
 both architecture checks and the full suite then passed without raising limits.
 Additional callback URL construction/transport failure regressions pass under
-race detection. Unused dujiaopay/wechatpay gateway non-2xx errors also omit raw
+race detection. Unused gateway non-2xx errors also omit raw
 response bodies, with their existing gateway suites passing.

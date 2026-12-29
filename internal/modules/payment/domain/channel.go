@@ -1,8 +1,11 @@
 package domain
 
 import (
+	"slices"
+	"strings"
 	"time"
 
+	"github.com/dujiao-next/internal/constants"
 	"github.com/dujiao-next/internal/shared/jsonmap"
 	"github.com/dujiao-next/internal/shared/jsonslice"
 	"github.com/dujiao-next/internal/shared/money"
@@ -35,4 +38,23 @@ type PaymentChannel struct {
 // TableName 指定表名
 func (PaymentChannel) TableName() string {
 	return "payment_channels"
+}
+
+// SupportedChannelProviders lists gateways with active adapters and the two local payment methods.
+func SupportedChannelProviders() []string {
+	return []string{
+		constants.PaymentProviderOfficial, constants.PaymentProviderEpay,
+		constants.PaymentProviderEpusdt, constants.PaymentProviderBepusdt,
+		constants.PaymentProviderOkpay, constants.PaymentProviderTokenpay,
+		constants.PaymentProviderWallet, constants.PaymentProviderManualQR,
+	}
+}
+
+func (c PaymentChannel) Supported() bool {
+	return slices.Contains(SupportedChannelProviders(), strings.ToLower(strings.TrimSpace(c.ProviderType)))
+}
+
+// AcceptsPayments rejects stale channel records before any new payment is written.
+func (c PaymentChannel) AcceptsPayments() bool {
+	return c.IsActive && c.Supported()
 }

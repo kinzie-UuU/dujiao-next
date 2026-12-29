@@ -2,20 +2,15 @@ package application
 
 import (
 	"context"
-	"crypto/hmac"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"go.uber.org/zap"
-	"strconv"
 	"sync"
 	"testing"
 	"time"
 
 	alipayadapter "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/adapters/alipay"
 	bepusdtadapter "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/adapters/bepusdt"
-	dujiaopayadapter "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/adapters/dujiaopay"
 	epayadapter "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/adapters/epay"
 	epusdtadapter "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/adapters/epusdt"
 	okpayadapter "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/adapters/okpay"
@@ -104,7 +99,6 @@ func setupPaymentServiceWalletTest(t *testing.T) (*PaymentService, *gorm.DB) {
 	reg.Register(constants.PaymentProviderEpay, "", epayadapter.NewEpayAdapter())
 	reg.Register(constants.PaymentProviderEpusdt, "", epusdtadapter.NewEpusdtAdapter())
 	reg.Register(constants.PaymentProviderBepusdt, "", bepusdtadapter.NewBepusdtAdapter())
-	reg.Register(constants.PaymentProviderDujiaoPay, "", dujiaopayadapter.NewDujiaoPayAdapter())
 	reg.Register(constants.PaymentProviderTokenpay, "", tokenpayadapter.NewTokenpayAdapter())
 	reg.Register(constants.PaymentProviderOkpay, "", okpayadapter.NewOkpayAdapter())
 
@@ -621,257 +615,6 @@ func TestWalletRechargeCallbackReloadFailureKeepsNotificationContext(t *testing.
 	}
 	if !progressor.rechargeAmount.Equal(recharge.Amount.Decimal) {
 		t.Fatalf("fallback recharge amount = %s, want %s", progressor.rechargeAmount, recharge.Amount.String())
-	}
-}
-
-func TestHandleDujiaoPayWebhookAppliesVerifiedWalletRecharge(t *testing.T) {
-	svc, db := setupPaymentServiceWalletTest(t)
-	channel, payment, recharge := createDujiaoPayWalletWebhookFixture(t, db)
-
-	body := []byte(fmt.Sprintf(
-		`{"event_id":"evt-wallet-paid","event_type":"order.paid","event_version":"v1","created_at":"2026-07-27T00:00:00Z","data":{"order_id":%q,"merchant_order_id":%q,"fiat_currency":"CNY","fiat_amount":"88.00","tx_id":"0xwallet","paid_at":"2026-07-27T00:00:01Z"}}`,
-		payment.ProviderRef,
-		recharge.RechargeNo,
-	))
-	headers := signDujiaoPayWebhook(body, "test-dujiaopay-webhook-secret")
-
-	updated, status, err := svc.HandleDujiaoPayWebhook(WebhookCallbackInput{
-		ChannelID: channel.ID,
-		Headers:   headers,
-		Body:      body,
-		Context:   context.Background(),
-	})
-	if err != nil {
-		t.Fatalf("HandleDujiaoPayWebhook failed: %v", err)
-	}
-	if status != constants.PaymentStatusSuccess || updated == nil || updated.Status != constants.PaymentStatusSuccess {
-		t.Fatalf("webhook result status=%q payment=%+v", status, updated)
-	}
-	assertWalletRechargeSuccessState(t, db, payment.ID, recharge.ID, recharge.UserID, recharge.Amount.Decimal)
-}
-
-func TestHandleDujiaoPayWebhookMarksOrderPaid(t *testing.T) {
-	svc, db := setupPaymentServiceWalletTest(t)
-	channel := createDujiaoPayChannelFixture(t, db)
-	now := time.Now()
-	order := &orderdomain.Order{
-		OrderNo:          fmt.Sprintf("DJ-DUJIAOPAY-%d", now.UnixNano()),
-		UserID:           1,
-		Status:           constants.OrderStatusPendingPayment,
-		Currency:         "CNY",
-		OriginalAmount:   money.FromDecimal(decimal.NewFromInt(88)),
-		TotalAmount:      money.FromDecimal(decimal.NewFromInt(88)),
-		OnlinePaidAmount: money.FromDecimal(decimal.NewFromInt(88)),
-		CreatedAt:        now,
-		UpdatedAt:        now,
-	}
-	if err := db.Create(order).Error; err != nil {
-		t.Fatalf("create order failed: %v", err)
-	}
-	payment := &paymentdomain.Payment{
-		OrderID:         order.ID,
-		ChannelID:       channel.ID,
-		ProviderType:    constants.PaymentProviderDujiaoPay,
-		ChannelType:     channel.ChannelType,
-		InteractionMode: constants.PaymentInteractionRedirect,
-		Amount:          money.FromDecimal(decimal.NewFromInt(88)),
-		Currency:        "CNY",
-		Status:          constants.PaymentStatusPending,
-		GatewayOrderNo:  fmt.Sprintf("PAY-DUJIAOPAY-%d", now.UnixNano()),
-		ProviderRef:     fmt.Sprintf("do_order_%d", now.UnixNano()),
-		CreatedAt:       now,
-		UpdatedAt:       now,
-	}
-	if err := db.Create(payment).Error; err != nil {
-		t.Fatalf("create payment failed: %v", err)
-	}
-
-	body := []byte(fmt.Sprintf(
-		`{"event_id":"evt-order-paid","event_type":"order.paid","event_version":"v1","created_at":"2026-07-27T00:00:00Z","data":{"order_id":%q,"merchant_order_id":%q,"fiat_currency":"CNY","fiat_amount":"88.00","tx_id":"0xorder"}}`,
-		payment.ProviderRef,
-		payment.GatewayOrderNo,
-	))
-	updated, status, err := svc.HandleDujiaoPayWebhook(WebhookCallbackInput{
-		ChannelID: channel.ID,
-		Headers:   signDujiaoPayWebhook(body, "test-dujiaopay-webhook-secret"),
-		Body:      body,
-		Context:   context.Background(),
-	})
-	if err != nil {
-		t.Fatalf("HandleDujiaoPayWebhook failed: %v", err)
-	}
-	if status != constants.PaymentStatusSuccess || updated == nil || updated.Status != constants.PaymentStatusSuccess {
-		t.Fatalf("webhook result status=%q payment=%+v", status, updated)
-	}
-	var storedOrder orderdomain.Order
-	if err := db.First(&storedOrder, order.ID).Error; err != nil {
-		t.Fatalf("reload order failed: %v", err)
-	}
-	if storedOrder.Status != constants.OrderStatusPaid || storedOrder.PaidAt == nil {
-		t.Fatalf("DujiaoPay webhook did not mark order paid: %+v", storedOrder)
-	}
-}
-
-func TestHandleDujiaoPayWebhookRejectsMismatchedMerchantOrderID(t *testing.T) {
-	svc, db := setupPaymentServiceWalletTest(t)
-	channel, payment, recharge := createDujiaoPayWalletWebhookFixture(t, db)
-
-	body := []byte(fmt.Sprintf(
-		`{"event_id":"evt-wallet-mismatch","event_type":"order.paid","event_version":"v1","created_at":"2026-07-27T00:00:00Z","data":{"order_id":%q,"merchant_order_id":"WRONG-MERCHANT-ORDER","fiat_currency":"CNY","fiat_amount":"88.00","tx_id":"0xmismatch"}}`,
-		payment.ProviderRef,
-	))
-	headers := signDujiaoPayWebhook(body, "test-dujiaopay-webhook-secret")
-
-	if _, _, err := svc.HandleDujiaoPayWebhook(WebhookCallbackInput{
-		ChannelID: channel.ID,
-		Headers:   headers,
-		Body:      body,
-		Context:   context.Background(),
-	}); err != ErrPaymentInvalid {
-		t.Fatalf("mismatched merchant order error = %v, want ErrPaymentInvalid", err)
-	}
-
-	var storedRecharge walletdomain.RechargeOrder
-	if err := db.First(&storedRecharge, recharge.ID).Error; err != nil {
-		t.Fatalf("reload recharge failed: %v", err)
-	}
-	if storedRecharge.Status != constants.WalletRechargeStatusPending {
-		t.Fatalf("mismatched webhook changed recharge status to %s", storedRecharge.Status)
-	}
-}
-
-func TestHandleDujiaoPayWebhookAdoptsSignedCurrencyForLegacyPendingPayment(t *testing.T) {
-	svc, db := setupPaymentServiceWalletTest(t)
-	channel, payment, recharge := createDujiaoPayWalletWebhookFixture(t, db)
-	channel.ConfigJSON["fiat_currency"] = "USD"
-	if err := db.Model(channel).Update("config_json", channel.ConfigJSON).Error; err != nil {
-		t.Fatalf("update channel fiat currency: %v", err)
-	}
-
-	body := []byte(fmt.Sprintf(
-		`{"event_id":"evt-wallet-legacy-currency","event_type":"order.paid","event_version":"v1","created_at":"2026-07-27T00:00:00Z","data":{"order_id":%q,"merchant_order_id":%q,"fiat_currency":"USD","fiat_amount":"88.00","tx_id":"0xlegacycurrency"}}`,
-		payment.ProviderRef,
-		recharge.RechargeNo,
-	))
-	updated, status, err := svc.HandleDujiaoPayWebhook(WebhookCallbackInput{
-		ChannelID: channel.ID,
-		Headers:   signDujiaoPayWebhook(body, "test-dujiaopay-webhook-secret"),
-		Body:      body,
-		Context:   context.Background(),
-	})
-	if err != nil {
-		t.Fatalf("legacy DujiaoPay webhook failed: %v", err)
-	}
-	if status != constants.PaymentStatusSuccess || updated == nil || updated.Currency != "USD" {
-		t.Fatalf("legacy webhook status=%q payment=%+v", status, updated)
-	}
-
-	var stored paymentdomain.Payment
-	if err := db.First(&stored, payment.ID).Error; err != nil {
-		t.Fatalf("reload payment: %v", err)
-	}
-	if stored.Currency != "USD" {
-		t.Fatalf("stored currency = %q, want signed legacy currency USD", stored.Currency)
-	}
-	if got := stored.ProviderPayload[paymentcontract.GatewayPayloadFiatCurrencySent]; got != "USD" {
-		t.Fatalf("stored fiat currency snapshot = %#v, want USD", got)
-	}
-}
-
-func TestHandleDujiaoPayWebhookKeepsStrictCurrencyCheckForSnapshottedPayment(t *testing.T) {
-	svc, db := setupPaymentServiceWalletTest(t)
-	channel, payment, recharge := createDujiaoPayWalletWebhookFixture(t, db)
-	payment.ProviderPayload = jsonmap.JSON{
-		paymentcontract.GatewayPayloadFiatCurrencySent: "CNY",
-	}
-	if err := db.Model(payment).Update("provider_payload", payment.ProviderPayload).Error; err != nil {
-		t.Fatalf("store payment fiat currency snapshot: %v", err)
-	}
-
-	body := []byte(fmt.Sprintf(
-		`{"event_id":"evt-wallet-strict-currency","event_type":"order.paid","event_version":"v1","created_at":"2026-07-27T00:00:00Z","data":{"order_id":%q,"merchant_order_id":%q,"fiat_currency":"USD","fiat_amount":"88.00","tx_id":"0xstrictcurrency"}}`,
-		payment.ProviderRef,
-		recharge.RechargeNo,
-	))
-	if _, _, err := svc.HandleDujiaoPayWebhook(WebhookCallbackInput{
-		ChannelID: channel.ID,
-		Headers:   signDujiaoPayWebhook(body, "test-dujiaopay-webhook-secret"),
-		Body:      body,
-		Context:   context.Background(),
-	}); err != ErrPaymentCurrencyMismatch {
-		t.Fatalf("snapshotted currency mismatch error = %v, want ErrPaymentCurrencyMismatch", err)
-	}
-
-	var stored paymentdomain.Payment
-	if err := db.First(&stored, payment.ID).Error; err != nil {
-		t.Fatalf("reload payment: %v", err)
-	}
-	if stored.Status != constants.PaymentStatusPending || stored.Currency != "CNY" {
-		t.Fatalf("strict mismatch changed payment: %+v", stored)
-	}
-}
-
-func createDujiaoPayWalletWebhookFixture(t *testing.T, db *gorm.DB) (*paymentdomain.PaymentChannel, *paymentdomain.Payment, *walletdomain.RechargeOrder) {
-	t.Helper()
-	channel := createDujiaoPayChannelFixture(t, db)
-	now := time.Now()
-	payment, recharge := createWalletRechargeFixture(t, db, constants.PaymentStatusPending, constants.WalletRechargeStatusPending)
-	providerRef := fmt.Sprintf("do_wallet_%d", now.UnixNano())
-	if err := db.Model(payment).Updates(map[string]interface{}{
-		"channel_id":       channel.ID,
-		"provider_type":    constants.PaymentProviderDujiaoPay,
-		"channel_type":     channel.ChannelType,
-		"interaction_mode": constants.PaymentInteractionRedirect,
-		"gateway_order_no": recharge.RechargeNo,
-		"provider_ref":     providerRef,
-	}).Error; err != nil {
-		t.Fatalf("update DujiaoPay payment fixture failed: %v", err)
-	}
-	payment.ChannelID = channel.ID
-	payment.ProviderType = constants.PaymentProviderDujiaoPay
-	payment.ChannelType = channel.ChannelType
-	payment.InteractionMode = constants.PaymentInteractionRedirect
-	payment.GatewayOrderNo = recharge.RechargeNo
-	payment.ProviderRef = providerRef
-	return channel, payment, recharge
-}
-
-func createDujiaoPayChannelFixture(t *testing.T, db *gorm.DB) *paymentdomain.PaymentChannel {
-	t.Helper()
-	now := time.Now()
-	channel := &paymentdomain.PaymentChannel{
-		Name:            "DujiaoPay test",
-		ProviderType:    constants.PaymentProviderDujiaoPay,
-		ChannelType:     "tron-usdt",
-		InteractionMode: constants.PaymentInteractionRedirect,
-		ConfigJSON: jsonmap.JSON{
-			"api_base_url":   "https://pay.example.test",
-			"api_key_id":     "test-key",
-			"api_secret":     "test-api-secret",
-			"webhook_secret": "test-dujiaopay-webhook-secret",
-			"order_mode":     constants.PaymentDujiaoPayOrderModeTransaction,
-			"chain":          "tron",
-			"token_id":       "tron-usdt",
-			"fiat_currency":  "CNY",
-		},
-		IsActive:  true,
-		CreatedAt: now,
-		UpdatedAt: now,
-	}
-	if err := db.Create(channel).Error; err != nil {
-		t.Fatalf("create DujiaoPay channel failed: %v", err)
-	}
-	return channel
-}
-
-func signDujiaoPayWebhook(body []byte, secret string) map[string]string {
-	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
-	mac := hmac.New(sha256.New, []byte(secret))
-	_, _ = mac.Write([]byte(timestamp + "."))
-	_, _ = mac.Write(body)
-	return map[string]string{
-		"DJP-Webhook-Timestamp": timestamp,
-		"DJP-Webhook-Signature": hex.EncodeToString(mac.Sum(nil)),
 	}
 }
 
@@ -1801,4 +1544,69 @@ func TestManualPaymentImmediatelyUnlocksGPTRewardAndRefundClawsBack(t *testing.T
 			}
 		})
 	}
+}
+
+func TestRetiredGatewayExcludedBeforeAnyPaymentWrites(t *testing.T) {
+	svc, db := setupPaymentServiceWalletTest(t)
+	retired := paymentdomain.PaymentChannel{Name: "Legacy", ProviderType: " unsupported ", ChannelType: "unknown", IsActive: true}
+	if !errors.Is(svc.ValidateChannel(&retired), ErrPaymentProviderNotSupported) {
+		t.Fatal("allowed new channel")
+	}
+	if err := db.Create(&retired).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !errors.Is(svc.ValidateChannel(&retired), ErrPaymentProviderNotSupported) {
+		t.Fatal("allowed reactivation")
+	}
+	active := paymentdomain.PaymentChannel{Name: "Supported", ProviderType: constants.PaymentProviderOfficial, ChannelType: constants.PaymentChannelTypeStripe, IsActive: true}
+	if err := db.Create(&active).Error; err != nil {
+		t.Fatal(err)
+	}
+	channels, count, err := svc.ListChannels(paymentcontract.ChannelListFilter{ActiveOnly: true, Page: 1, PageSize: 10})
+	if err != nil || count != 1 || len(channels) != 1 || channels[0].ID != active.ID {
+		t.Fatalf("active channels: count %d, err %v", count, err)
+	}
+	if ch, err := svc.GetChannel(retired.ID); !errors.Is(err, ErrPaymentChannelNotFound) || ch != nil {
+		t.Fatal("unsupported channel should be hidden")
+	}
+	all, count, err := svc.ListChannels(paymentcontract.ChannelListFilter{Page: 1, PageSize: 10})
+	if err != nil || count != 1 || len(all) != 1 || all[0].ID != active.ID {
+		t.Fatalf("unsupported channel exposed in admin catalog: %v", err)
+	}
+	amount := money.FromDecimal(decimal.NewFromInt(10))
+	order := orderdomain.Order{OrderNo: "retired-gateway-example", Status: constants.OrderStatusPendingPayment, Currency: "CNY", TotalAmount: amount, OriginalAmount: amount}
+	if err := db.Create(&order).Error; err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.CreatePayment(CreatePaymentInput{OrderID: order.ID, ChannelID: retired.ID}); !errors.Is(err, ErrPaymentChannelInactive) {
+		t.Fatalf("order: %v", err)
+	}
+	if _, err := svc.CreateWalletRechargePayment(CreateWalletRechargePaymentInput{UserID: 1, ChannelID: retired.ID, Amount: amount}); !errors.Is(err, ErrPaymentChannelInactive) {
+		t.Fatalf("recharge: %v", err)
+	}
+	for _, model := range []interface{}{&paymentdomain.Payment{}, &walletdomain.RechargeOrder{}} {
+		var count int64
+		if err := db.Model(model).Count(&count).Error; err != nil || count != 0 {
+			t.Fatalf("unexpected payment writes for %T", model)
+		}
+	}
+}
+
+func TestRechargeCallbackRejectsCurrencyChangeWithoutSnapshot(t *testing.T) {
+	svc, db := setupPaymentServiceWalletTest(t)
+	payment, recharge := createWalletRechargeFixture(t, db, constants.PaymentStatusPending, constants.WalletRechargeStatusPending)
+	valid := buildWalletRechargeCallbackInput(payment, recharge, constants.PaymentStatusSuccess, payment.ProviderRef)
+	invalid := valid
+	invalid.Currency = "USD"
+	if _, err := svc.HandleCallback(invalid); !errors.Is(err, ErrPaymentCurrencyMismatch) {
+		t.Fatalf("unexpected mismatch result: %v", err)
+	}
+	var unchanged paymentdomain.Payment
+	if err := db.First(&unchanged, payment.ID).Error; err != nil || unchanged.Status != constants.PaymentStatusPending || unchanged.Currency != payment.Currency {
+		t.Fatalf("invalid callback changed payment: %v", err)
+	}
+	if _, err := svc.HandleCallback(valid); err != nil {
+		t.Fatal(err)
+	}
+	assertWalletRechargeSuccessState(t, db, payment.ID, recharge.ID, recharge.UserID, recharge.Amount.Decimal)
 }

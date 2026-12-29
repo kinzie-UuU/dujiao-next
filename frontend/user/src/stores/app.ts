@@ -3,6 +3,8 @@ import { computed, ref } from 'vue'
 import { configAPI } from '../api'
 import { applyCustomScripts } from '../utils/customScripts'
 import { getImageUrl } from '../utils/image'
+import { isLegacySiteUrl, resolveStorefrontBrand, resolveStoreTitle } from '../utils/storefrontBrand'
+import wordmark from '../assets/uuuaigc-logo.svg'
 import { getLocalizedText } from '../utils/resellerSiteConfig'
 import { detectLocale, setI18nLocale } from '../i18n'
 import { useHead } from '@unhead/vue'
@@ -15,10 +17,9 @@ export const useAppStore = defineStore('app', () => {
     const loading = ref(false)
     // 服务器与客户端的时间偏移量（毫秒），serverTime = clientTime + offset
     const serverTimeOffset = ref(0)
-    const siteIconHref = computed(() => {
-        const siteIcon = String(config.value?.brand?.site_icon || '').trim()
-        return siteIcon ? getImageUrl(siteIcon) : '/dj.svg'
-    })
+    const brand = computed(() => resolveStorefrontBrand(config.value?.brand))
+    const brandLogo = computed(() => brand.value.useWordmark ? wordmark : getImageUrl(brand.value.logo))
+    const siteIconHref = computed(() => brand.value.icon ? getImageUrl(brand.value.icon) : '/favicon.png')
     const isResellerTenant = computed(() => {
         return String(config.value?.tenant?.mode || '').trim().toLowerCase() === 'reseller'
     })
@@ -41,9 +42,7 @@ export const useAppStore = defineStore('app', () => {
             const seo = config.value?.seo
             const lang = locale.value
             const localized = getLocalizedText(seo?.title, lang)
-            if (localized) return String(localized).trim() || undefined
-            const siteName = String(config.value?.brand?.site_name || '').trim()
-            return siteName || undefined
+            return resolveStoreTitle(localized, brand.value.siteName)
         },
         link: () => [{ key: 'favicon', rel: 'icon', href: siteIconHref.value }],
         meta: () => {
@@ -80,7 +79,18 @@ export const useAppStore = defineStore('app', () => {
         try {
             const requestTime = Date.now()
             const response = await configAPI.get()
-            config.value = response.data.data
+            const data = response.data.data
+            if (data) {
+                const display = { ...data }
+                if (isLegacySiteUrl(data.brand?.site_url)) display.brand = { ...data.brand, site_url: '' }
+                if (isLegacySiteUrl(data.contact?.telegram)) display.contact = { ...data.contact, telegram: '' }
+                if (Array.isArray(data.footer_links)) {
+                    display.footer_links = data.footer_links.filter((link: { url?: string }) => !isLegacySiteUrl(link?.url))
+                }
+                config.value = display
+            } else {
+                config.value = data
+            }
             // 计算服务器与客户端的时间偏移量
             if (config.value?.server_time) {
                 const responseTime = Date.now()
@@ -90,15 +100,6 @@ export const useAppStore = defineStore('app', () => {
             }
             applySEO()
             applyCustomScripts(config.value?.scripts)
-            // Print version to console
-            if (config.value?.app_version) {
-                console.log(
-                    '%c Version %c ' + config.value.app_version + ' %c',
-                    'background:#34c759;color:#fff;padding:2px 6px;border-radius:4px 0 0 4px;font-weight:bold;',
-                    'background:#1d1d1f;color:#f5f5f7;padding:2px 6px;border-radius:0 4px 4px 0;',
-                    'background:transparent;',
-                )
-            }
         } catch (error) {
             console.error('Failed to load config:', error)
         } finally {
@@ -115,6 +116,8 @@ export const useAppStore = defineStore('app', () => {
     return {
         locale,
         config,
+        brand,
+        brandLogo,
         loading,
         serverTimeOffset,
         isResellerTenant,

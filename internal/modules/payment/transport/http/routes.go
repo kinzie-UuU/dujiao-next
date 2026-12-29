@@ -64,7 +64,6 @@ func RegisterWebhookRoutes(api gin.IRoutes, handler *WebhookHandler) {
 	if api == nil || handler == nil {
 		panic("payment webhook routes: required dependency is nil")
 	}
-	api.POST("/payments/webhook/dujiaopay", handler.DujiaoPayWebhook)
 	api.POST("/payments/webhook/paypal", handler.PaypalWebhook)
 	api.POST("/payments/webhook/stripe", handler.StripeWebhook)
 }

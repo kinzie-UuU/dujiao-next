@@ -10,10 +10,7 @@ export function useNotFound() {
   const router = useRouter()
   const appStore = useAppStore()
 
-  const brandSiteName = computed(() => {
-    const siteName = String(appStore.config?.brand?.site_name || '').trim()
-    return siteName !== '' ? siteName : 'Dujiao-Next'
-  })
+  const brandSiteName = computed(() => appStore.brand.siteName)
 
   const goBack = () => {
     if (window.history.length > 1) {

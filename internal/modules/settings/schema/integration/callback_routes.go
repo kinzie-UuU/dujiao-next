@@ -11,7 +11,6 @@ import (
 // CallbackRoutesSetting 回调路由配置
 type CallbackRoutesSetting struct {
 	PaymentCallback  string
-	DujiaoPayWebhook string
 	PaypalWebhook    string
 	StripeWebhook    string
 	UpstreamCallback string
@@ -19,7 +18,7 @@ type CallbackRoutesSetting struct {
 
 // HasCustomRoutes 返回是否设置了任何自定义回调路由
 func (s *CallbackRoutesSetting) HasCustomRoutes() bool {
-	return s.PaymentCallback != "" || s.DujiaoPayWebhook != "" || s.PaypalWebhook != "" ||
+	return s.PaymentCallback != "" || s.PaypalWebhook != "" ||
 		s.StripeWebhook != "" || s.UpstreamCallback != ""
 }
 
@@ -27,7 +26,6 @@ func (s *CallbackRoutesSetting) HasCustomRoutes() bool {
 func DecodeCallbackRoutesSetting(value jsonmap.JSON) CallbackRoutesSetting {
 	return CallbackRoutesSetting{
 		PaymentCallback:  normalizeCallbackRoutePath(settingsvalue.ReadString(value, constants.SettingFieldPaymentCallback, "")),
-		DujiaoPayWebhook: normalizeCallbackRoutePath(settingsvalue.ReadString(value, constants.SettingFieldDujiaoPayWebhook, "")),
 		PaypalWebhook:    normalizeCallbackRoutePath(settingsvalue.ReadString(value, constants.SettingFieldPaypalWebhook, "")),
 		StripeWebhook:    normalizeCallbackRoutePath(settingsvalue.ReadString(value, constants.SettingFieldStripeWebhook, "")),
 		UpstreamCallback: normalizeCallbackRoutePath(settingsvalue.ReadString(value, constants.SettingFieldUpstreamCallback, "")),
@@ -38,7 +36,6 @@ func DecodeCallbackRoutesSetting(value jsonmap.JSON) CallbackRoutesSetting {
 func EncodeCallbackRoutesSetting(s CallbackRoutesSetting) jsonmap.JSON {
 	return jsonmap.JSON{
 		constants.SettingFieldPaymentCallback:  s.PaymentCallback,
-		constants.SettingFieldDujiaoPayWebhook: s.DujiaoPayWebhook,
 		constants.SettingFieldPaypalWebhook:    s.PaypalWebhook,
 		constants.SettingFieldStripeWebhook:    s.StripeWebhook,
 		constants.SettingFieldUpstreamCallback: s.UpstreamCallback,
@@ -101,7 +98,6 @@ func deduplicateCallbackRoutes(s *CallbackRoutesSetting) {
 	seen := make(map[string]bool, 4)
 	fields := []*string{
 		&s.PaymentCallback,
-		&s.DujiaoPayWebhook,
 		&s.PaypalWebhook,
 		&s.StripeWebhook,
 		&s.UpstreamCallback,

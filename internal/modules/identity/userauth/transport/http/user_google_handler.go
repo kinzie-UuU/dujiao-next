@@ -24,8 +24,8 @@ import (
 const (
 	maxGoogleCredentialRequestBodyBytes = 64 << 10
 
-	googleRedirectIntentCookieName  = "__Host-dujiao_google_state"
-	googleRedirectHandoffCookieName = "__Host-dujiao_google_handoff"
+	googleRedirectIntentCookieName  = "__Host-uuuaigc_google_state"
+	googleRedirectHandoffCookieName = "__Host-uuuaigc_google_handoff"
 
 	googleRedirectFlowLogin = "login"
 	googleRedirectFlowBind  = "bind"

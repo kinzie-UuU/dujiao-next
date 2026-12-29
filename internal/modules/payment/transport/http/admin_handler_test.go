@@ -168,9 +168,9 @@ func TestUpdatePaymentChannelPreservesRedactedSecrets(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	catalog := &fakeAdminChannelCatalog{channel: &paymentdomain.PaymentChannel{
 		ID:           1,
-		Name:         "DujiaoPay",
-		ProviderType: "dujiaopay",
-		ChannelType:  "dujiaopay",
+		Name:         "Stripe",
+		ProviderType: "official",
+		ChannelType:  "stripe",
 		ConfigJSON: jsonmap.JSON{
 			"api_base_url":   "https://old.example",
 			"api_secret":     "api-secret-value",

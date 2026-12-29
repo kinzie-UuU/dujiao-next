@@ -6,6 +6,7 @@ import (
 	"github.com/dujiao-next/internal/cache"
 	"github.com/dujiao-next/internal/constants"
 	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
+	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
 	ginutil "github.com/dujiao-next/internal/platform/http/ginutil"
 	"github.com/dujiao-next/internal/platform/http/response"
 	"github.com/dujiao-next/internal/shared/jsonmap"
@@ -51,6 +52,10 @@ func (h *AdminHandler) Get(c *gin.Context) {
 		return
 	}
 
+	if key == constants.SettingKeyCallbackRoutesConfig {
+		// Persisted settings may contain obsolete fields from an earlier deployment.
+		value = settingsintegration.NormalizeCallbackRoutesSettingJSON(value)
+	}
 	response.Success(c, value)
 }
 

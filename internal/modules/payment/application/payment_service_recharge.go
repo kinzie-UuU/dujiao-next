@@ -59,7 +59,7 @@ func (s *PaymentService) CreateWalletRechargePayment(input CreateWalletRechargeP
 	if channel == nil {
 		return nil, ErrPaymentChannelNotFound
 	}
-	if !channel.IsActive {
+	if !channel.AcceptsPayments() {
 		return nil, ErrPaymentChannelInactive
 	}
 	if s.userRepo == nil {

@@ -28,7 +28,6 @@ func (info CryptoWalletInfo) HasAny() bool {
 // 字段名按各 provider 原生响应：
 //   - bepusdt:   data.token            (地址)  / data.actual_amount
 //   - epusdt:    data.receive_address  (地址)  / data.actual_amount
-//   - dujiaopay: pay_address           (地址)  / payable_amount / chain / token_id
 //   - tokenpay:  暂不支持（包未解析地址），保留扩展位
 func ExtractCryptoWalletInfo(providerType, interactionMode string, payload jsonmap.JSON) CryptoWalletInfo {
 	if strings.ToLower(strings.TrimSpace(interactionMode)) != constants.PaymentInteractionQR {
@@ -48,25 +47,6 @@ func ExtractCryptoWalletInfo(providerType, interactionMode string, payload jsonm
 			Address:     readPayloadString(payload, "data", "receive_address"),
 			ChainAmount: readPayloadString(payload, "data", "actual_amount"),
 		}
-	case constants.PaymentProviderDujiaoPay:
-		return CryptoWalletInfo{
-			Address: firstPayloadString(
-				readPayloadString(payload, "pay_address"),
-				readPayloadString(payload, "data", "pay_address"),
-			),
-			ChainAmount: firstPayloadString(
-				readPayloadString(payload, "payable_amount"),
-				readPayloadString(payload, "data", "payable_amount"),
-			),
-			Chain: firstPayloadString(
-				readPayloadString(payload, "chain"),
-				readPayloadString(payload, "data", "chain"),
-			),
-			TokenID: firstPayloadString(
-				readPayloadString(payload, "token_id"),
-				readPayloadString(payload, "data", "token_id"),
-			),
-		}
 	default:
 		return CryptoWalletInfo{}
 	}
@@ -76,15 +56,6 @@ func ExtractCryptoWalletInfo(providerType, interactionMode string, payload jsonm
 func ExtractUSDTWalletInfo(providerType, interactionMode string, payload jsonmap.JSON) (address, chainAmount string) {
 	info := ExtractCryptoWalletInfo(providerType, interactionMode, payload)
 	return info.Address, info.ChainAmount
-}
-
-func firstPayloadString(values ...string) string {
-	for _, value := range values {
-		if value != "" {
-			return value
-		}
-	}
-	return ""
 }
 
 // readPayloadString 沿 keys 路径在 payload 内取字符串值，支持 string / json.Number / 数值（fmt 转换）。

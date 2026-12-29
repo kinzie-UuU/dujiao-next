@@ -5,12 +5,14 @@
     :style="{ transitionDuration: 'var(--ui-duration-normal)' }">
     <div class="container mx-auto px-4 flex items-center justify-between gap-4">
       <!-- Logo -->
-      <router-link to="/" class="theme-wordmark group relative" :title="brandSiteName">
+      <router-link to="/" class="group relative min-w-0" :class="{ 'theme-wordmark': !appStore.brand.useWordmark }"
+        :title="brandSiteName" :aria-label="brandSiteName + ' ' + t('nav.home')">
         <img
           v-if="brandLogo"
           :src="brandLogo"
           :alt="brandSiteName"
-          class="h-8 max-w-[180px] object-contain"
+          class="max-w-full object-contain"
+          :class="appStore.brand.useWordmark ? 'h-[42px] dark:invert' : 'h-8 max-w-[180px]'"
         />
         <span v-else class="theme-wordmark-text">{{ brandSiteName }}</span>
       </router-link>
@@ -210,7 +212,6 @@ import { useAppStore } from '../stores/app'
 import { useCartStore } from '../stores/cart'
 import { useUserAuthStore } from '../stores/userAuth'
 import { useTheme } from '../utils/theme'
-import { getImageUrl } from '../utils/image'
 import { useNavConfig } from '../composables/useNavConfig'
 import {
   Sun, Moon, ShoppingCart, ClipboardList, LogIn, User, LogOut, Languages,
@@ -250,15 +251,9 @@ const currentLocale = computed(() => {
 
 const cartCount = computed(() => cartStore.totalItems)
 
-const brandSiteName = computed(() => {
-  const text = String(appStore.config?.brand?.site_name || '').trim()
-  return text !== '' ? text : 'Dujiao-Next'
-})
+const brandSiteName = computed(() => appStore.brand.siteName)
 
-const brandLogo = computed(() => {
-  const raw = String(appStore.config?.brand?.site_logo || '').trim()
-  return raw ? getImageUrl(raw) : ''
-})
+const brandLogo = computed(() => appStore.brandLogo)
 
 const toggleMobileMenu = () => {
   showMobileMenu.value = !showMobileMenu.value

@@ -108,7 +108,6 @@ func (s *PaymentService) applyWalletRechargePaymentUpdate(payment *paymentdomain
 		if err := verifyManualCapture(paymentRepo, lockedPayment, status, input); err != nil {
 			return err
 		}
-		adoptVerifiedLegacyDujiaoPayCurrency(lockedPayment, status, input)
 		paymentVal = lockedPayment
 		if lockedPayment.Status == constants.PaymentStatusSuccess {
 			_, err := updateCallbackMetaWithRepo(paymentRepo, lockedPayment, constants.PaymentStatusSuccess, input)

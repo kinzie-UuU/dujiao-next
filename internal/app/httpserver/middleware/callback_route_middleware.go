@@ -18,7 +18,6 @@ import (
 // defaultCallbackPaths 默认回调路径集合，用于在配置自定义路由后屏蔽默认路径
 var defaultCallbackPaths = map[string]bool{
 	constants.DefaultPaymentCallbackPath:  true,
-	constants.DefaultDujiaoPayWebhookPath: true,
 	constants.DefaultPaypalWebhookPath:    true,
 	constants.DefaultStripeWebhookPath:    true,
 	constants.DefaultUpstreamCallbackPath: true,
@@ -66,12 +65,6 @@ func CallbackRouteMiddleware(
 				c.Abort()
 				return
 			}
-		case routes.DujiaoPayWebhook:
-			if routes.DujiaoPayWebhook != "" && method == http.MethodPost && webhookHandler != nil {
-				webhookHandler.DujiaoPayWebhook(c)
-				c.Abort()
-				return
-			}
 		case routes.PaypalWebhook:
 			if routes.PaypalWebhook != "" && method == http.MethodPost && webhookHandler != nil {
 				webhookHandler.PaypalWebhook(c)
@@ -98,8 +91,6 @@ func CallbackRouteMiddleware(
 			switch path {
 			case constants.DefaultPaymentCallbackPath:
 				shouldBlock = routes.PaymentCallback != ""
-			case constants.DefaultDujiaoPayWebhookPath:
-				shouldBlock = routes.DujiaoPayWebhook != ""
 			case constants.DefaultPaypalWebhookPath:
 				shouldBlock = routes.PaypalWebhook != ""
 			case constants.DefaultStripeWebhookPath:
@@ -129,7 +120,7 @@ func CustomCallbackRateLimitMiddleware(settingService interface {
 			if routes := settingService.GetCallbackRoutesCached(); routes != nil {
 				matches := routes.PaymentCallback != "" && path == routes.PaymentCallback
 				if method == http.MethodPost {
-					matches = matches || (routes.DujiaoPayWebhook != "" && path == routes.DujiaoPayWebhook) ||
+					matches = matches ||
 						(routes.PaypalWebhook != "" && path == routes.PaypalWebhook) ||
 						(routes.StripeWebhook != "" && path == routes.StripeWebhook) ||
 						(routes.UpstreamCallback != "" && path == routes.UpstreamCallback)

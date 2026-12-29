@@ -60,7 +60,7 @@ func (r *ChannelStore) ListByIDs(ids []uint) ([]paymentdomain.PaymentChannel, er
 		return []paymentdomain.PaymentChannel{}, nil
 	}
 	var channels []paymentdomain.PaymentChannel
-	if err := r.db.Where("id IN ? AND deleted_at IS NULL", ids).Find(&channels).Error; err != nil {
+	if err := r.db.Where("id IN ? AND deleted_at IS NULL AND LOWER(TRIM(provider_type)) IN ?", ids, paymentdomain.SupportedChannelProviders()).Find(&channels).Error; err != nil {
 		return nil, err
 	}
 	return channels, nil
@@ -68,7 +68,7 @@ func (r *ChannelStore) ListByIDs(ids []uint) ([]paymentdomain.PaymentChannel, er
 
 // List 支付渠道列表
 func (r *ChannelStore) List(filter paymentcontract.ChannelListFilter) ([]paymentdomain.PaymentChannel, int64, error) {
-	query := r.db.Model(&paymentdomain.PaymentChannel{}).Where("deleted_at IS NULL")
+	query := r.db.Model(&paymentdomain.PaymentChannel{}).Where("deleted_at IS NULL AND LOWER(TRIM(provider_type)) IN ?", paymentdomain.SupportedChannelProviders())
 
 	if filter.ProviderType != "" {
 		query = query.Where("provider_type = ?", filter.ProviderType)

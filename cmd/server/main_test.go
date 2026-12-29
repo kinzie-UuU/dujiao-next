@@ -3,7 +3,6 @@ package main
 import (
 	"reflect"
 	"regexp"
-	"slices"
 	"strings"
 	"testing"
 
@@ -24,30 +23,12 @@ func bannerLinks(banner string) []string {
 	return links
 }
 
-func TestWriteStartupBannerOmitsRetiredFrontendRepositories(t *testing.T) {
+func TestWriteStartupBannerIsLocal(t *testing.T) {
 	var output strings.Builder
 	writeStartupBanner(&output)
-
 	banner := output.String()
-	for _, removed := range []string{
-		"https://github.com/dujiao-next/user",
-		"https://github.com/dujiao-next/admin",
-	} {
-		if strings.Contains(banner, removed) {
-			t.Errorf("startup banner still contains retired repository: %s", removed)
-		}
-	}
-
-	// 用整 token 相等比较：组织地址是主仓地址的前缀，子串匹配挡不住"只剩主仓"的退化。
-	links := bannerLinks(banner)
-	for _, retained := range []string{
-		"https://github.com/dujiao-next",
-		"https://github.com/dujiao-next/dujiao-next",
-		"https://dujiao-next.com",
-	} {
-		if !slices.Contains(links, retained) {
-			t.Errorf("startup banner is missing retained repository: %s (got %v)", retained, links)
-		}
+	if !strings.Contains(banner, "UuUAiGC") || strings.Contains(strings.ToLower(banner), "dujiao") || len(bannerLinks(banner)) != 0 {
+		t.Fatalf("unexpected startup banner: %q", banner)
 	}
 }
 

@@ -1,11 +1,13 @@
-import { getImageUrl } from './image'
+import { adminUrl } from './adminBase'
+import { getImageUrl, isLegacySiteUrl } from './image'
 
 const SITE_ICON_LINK_ID = 'site-favicon'
-const DEFAULT_SITE_ICON = '/dj.svg'
+const DEFAULT_SITE_ICON = adminUrl('/favicon.png')
 
 export function resolveSiteIconHref(value: unknown): string {
   const icon = String(value || '').trim()
-  return icon ? getImageUrl(icon) : DEFAULT_SITE_ICON
+  if (!icon || /(?:^|\/)dj\.svg(?:[?#]|$)/i.test(icon) || isLegacySiteUrl(icon)) return DEFAULT_SITE_ICON
+  return getImageUrl(icon)
 }
 
 export function applySiteIcon(value: unknown) {

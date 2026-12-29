@@ -16,11 +16,12 @@ import (
 )
 
 type adminSettingsStub struct {
+	value       jsonmap.JSON
 	updateCalls int
 }
 
 func (s *adminSettingsStub) GetByKey(string) (jsonmap.JSON, error) {
-	return nil, nil
+	return s.value, nil
 }
 
 func (s *adminSettingsStub) UpdateWithEffects(string, map[string]interface{}) (settingsapp.UpdateResult, error) {
@@ -92,5 +93,18 @@ func TestSMTPAuditSnapshotExcludesCredentialsAndContent(t *testing.T) {
 	}
 	if fields["port"] != 587 || fields["enabled"] != true {
 		t.Fatal("missing allowlisted setting fields")
+	}
+}
+
+func TestAdminCallbackRoutesHideObsoleteFields(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	stub := &adminSettingsStub{value: jsonmap.JSON{"retired_webhook": "/api/obsolete", constants.SettingFieldStripeWebhook: "/api/custom/stripe"}}
+	recorder := httptest.NewRecorder()
+	ctx, _ := gin.CreateTestContext(recorder)
+	ctx.Request = httptest.NewRequest(http.MethodGet, "/api/v1/admin/settings?key="+constants.SettingKeyCallbackRoutesConfig, nil)
+	NewAdminHandler(stub).Get(ctx)
+	body := recorder.Body.String()
+	if !strings.Contains(body, "/api/custom/stripe") || strings.Contains(body, "retired_webhook") || strings.Contains(body, "/api/obsolete") || stub.updateCalls != 0 {
+		t.Fatalf("unsupported callback routes must be hidden without changing storage: %s", body)
 	}
 }
