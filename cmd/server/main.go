@@ -184,15 +184,6 @@ func main() {
 	}); err != nil {
 		stdLog.Fatalf("服务运行失败: %v", err)
 	}
-
-	// 后台一键升级触发的重启也是走 SIGTERM 优雅关闭，走到这里说明已经收尾干净。
-	// 但 systemd 把 exit 0 当作 clean exit，官方 unit 的 Restart=on-failure 不会拉起，
-	// 服务就此下线。因此这种退出必须换成非零码，让 on-failure / always 都能重新拉起。
-	// systemctl stop / Ctrl-C 不会设置这个标记，仍然正常退 0。
-	if selfupdate.RestartRequested() {
-		stdLog.Printf("自更新重启：以退出码 %d 退出，等待 systemd 拉起新二进制", selfupdate.RestartExitCode)
-		os.Exit(selfupdate.RestartExitCode)
-	}
 }
 
 // printUpdateStateRecoveryHint 在「检测到升级现场、但状态写不下去」时给出可执行的出路。
