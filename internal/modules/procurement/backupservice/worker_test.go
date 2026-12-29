@@ -15,6 +15,7 @@ type mockStore struct {
 	saveErr, deliveryErr error
 	result               *upstream.FangfangPurchaseResult
 	purchaseErr          error
+	preflightSaveErr     error
 	unbound              bool
 	calls                []string
 }
@@ -52,6 +53,10 @@ func (s *mockStore) SaveReceipt(_ context.Context, _ Attempt, _ int, _ []byte) e
 func (s *mockStore) MarkUncertain(context.Context, Attempt) error {
 	s.calls = append(s.calls, "uncertain")
 	return nil
+}
+func (s *mockStore) MarkPreflightRejected(context.Context, Attempt) error {
+	s.calls = append(s.calls, "preflight_rejected")
+	return s.preflightSaveErr
 }
 func (s *mockStore) DeliverSaved(context.Context, Attempt) error {
 	s.calls = append(s.calls, "deliver")
@@ -134,5 +139,24 @@ func TestWorkerDefersWhenResumeSubmittedErrors(t *testing.T) {
 	}
 	if !reflect.DeepEqual(s.calls, []string{"resume"}) {
 		t.Fatalf("must not fall through to Begin: %v", s.calls)
+	}
+}
+
+func TestWorkerSeparatesPreflightFailureFromUnknownPurchase(t *testing.T) {
+	for _, kind := range []string{"rejected", "invalid_request"} {
+		s := &mockStore{started: true, purchaseErr: &upstream.FangfangPurchaseError{Kind: kind}}
+		err := (Worker{Store: s}).Run(context.Background(), 1)
+		if !errors.Is(err, ErrPreflightRejected) || !reflect.DeepEqual(s.calls, []string{"resume", "begin", "purchase", "preflight_rejected"}) {
+			t.Fatalf("wrong classification: %v %v", s.calls, err)
+		}
+	}
+	s := &mockStore{started: true, purchaseErr: &upstream.FangfangPurchaseError{Kind: "rejected"}, preflightSaveErr: errors.New("db unavailable")}
+	if err := (Worker{Store: s}).Run(context.Background(), 1); !errors.Is(err, ErrReconcile) || !reflect.DeepEqual(s.calls, []string{"resume", "begin", "purchase", "preflight_rejected", "uncertain"}) {
+		t.Fatalf("failed durable proof must remain fenced: %v %v", s.calls, err)
+	}
+	// A receipt means a response exists; a contradictory error must never downgrade it.
+	s = &mockStore{started: true, result: &upstream.FangfangPurchaseResult{HTTPStatus: 500, RawResponse: []byte("private")}, purchaseErr: &upstream.FangfangPurchaseError{Kind: "rejected"}}
+	if err := (Worker{Store: s}).Run(context.Background(), 1); !errors.Is(err, ErrReconcile) || !reflect.DeepEqual(s.calls, []string{"resume", "begin", "purchase", "save", "uncertain"}) {
+		t.Fatalf("receipt lost or downgraded: %v %v", s.calls, err)
 	}
 }

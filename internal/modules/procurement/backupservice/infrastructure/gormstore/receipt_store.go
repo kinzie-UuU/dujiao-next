@@ -7,6 +7,7 @@ import (
 
 	backupservice "github.com/dujiao-next/internal/modules/procurement/backupservice"
 	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
+	claimstore "github.com/dujiao-next/internal/modules/procurement/backupstate/infrastructure/gormstore"
 	procurementstore "github.com/dujiao-next/internal/modules/procurement/receipts/infrastructure/gormstore"
 	"gorm.io/gorm"
 )
@@ -62,6 +63,15 @@ func (s *ReceiptStore) ResumeSubmitted(ctx context.Context, claimID uint) (backu
 		}
 		return backupservice.Attempt{}, false, err
 	}
+	if claim.State == backupstate.Claimed || claim.State == backupstate.Submitted {
+		allowed, err := newDeliveryOrder(s.DB.WithContext(ctx), claim.LocalOrderID)
+		if err != nil {
+			return backupservice.Attempt{}, false, err
+		}
+		if !allowed {
+			return backupservice.Attempt{}, false, backupservice.ErrDenied
+		}
+	}
 	if claim.State != backupstate.Submitted {
 		return backupservice.Attempt{}, false, nil
 	}
@@ -102,6 +112,13 @@ func (s *ReceiptStore) MarkUncertain(ctx context.Context, attempt backupservice.
 	return nil
 }
 
+func (s *ReceiptStore) MarkPreflightRejected(ctx context.Context, attempt backupservice.Attempt) error {
+	if s == nil || s.DB == nil || attempt.ClaimID == 0 {
+		return errors.New("backup claim controller unavailable")
+	}
+	return claimstore.MarkPreflightRejected(ctx, s.DB, attempt.ClaimID, attempt.AttemptHash)
+}
+
 func (s *ReceiptStore) DeliverSaved(ctx context.Context, attempt backupservice.Attempt) error {
 	if s == nil || s.DB == nil || s.Controller == nil || attempt.ClaimID == 0 {
 		return errors.New("backup delivery controller unavailable")
@@ -111,6 +128,9 @@ func (s *ReceiptStore) DeliverSaved(ctx context.Context, attempt backupservice.A
 		return errors.New("backup saved receipt unavailable")
 	}
 	if err := s.Controller.Deliver(ctx, attempt, status, raw); err != nil {
+		if errors.Is(err, backupservice.ErrReconcile) {
+			return backupservice.ErrReconcile
+		}
 		return errors.New("backup saved delivery failed")
 	}
 	return nil

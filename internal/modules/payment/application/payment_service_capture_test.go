@@ -1059,7 +1059,7 @@ type gmailPaidRecorder struct{ ids []uint }
 func (r *gmailPaidRecorder) OnOrderPaid(id uint) error { r.ids = append(r.ids, id); return nil }
 
 func TestGmailDispatchAfterManualConfirmationAndCallback(t *testing.T) {
-	for _, pin := range [][2]uint{{51, 86}, {41, 74}} {
+	for _, pin := range [][2]uint{{51, 86}, {9053, 9090}, {41, 74}} {
 		for _, manual := range []bool{true, false} {
 			for _, child := range []bool{true, false} {
 				t.Run(fmt.Sprintf("product_%d_manual_%t_child_%t", pin[0], manual, child), func(t *testing.T) {
@@ -1120,7 +1120,7 @@ func TestBackupDispatchPinsExcludeCrossProductSKUs(t *testing.T) {
 	for _, tc := range []struct {
 		product, sku uint
 		want         bool
-	}{{51, 86, true}, {50, 85, true}, {41, 74, true}, {51, 74, false}, {41, 86, false}} {
+	}{{51, 86, true}, {9053, 9090, true}, {50, 85, true}, {41, 74, true}, {51, 74, false}, {41, 86, false}, {51, 9090, false}, {9053, 86, false}} {
 		got := isFangFangBackupPinOrder(&orderdomain.Order{Items: []orderdomain.OrderItem{{ProductID: tc.product, SKUID: tc.sku}}})
 		if got != tc.want {
 			t.Fatalf("pin %d/%d=%v", tc.product, tc.sku, got)

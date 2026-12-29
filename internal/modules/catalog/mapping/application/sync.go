@@ -301,6 +301,16 @@ func (s *Service) markUpstreamUnavailable(mapping *mappingdomain.Mapping, status
 // SyncAllStock 同步所有活跃映射的库存（供定时任务调用）
 // 使用 Redis 锁防止任务重叠执行，并发调用上游 API 提升吞吐量
 func (s *Service) SyncAllStock(cfg settingsintegration.UpstreamSyncConfig) error {
+	// Reviewed Fang Fang accounts use separate bindings, so they must not depend on
+	// the presence or success of conventional mappings.
+	var gmailErr error
+	if _, ok := s.readOnlyBindings.(mappingcontract.GmailStockRepository); ok {
+		// Always attempt every reviewed identity; one failure cannot hide another.
+		for _, productID := range []uint{productdomain.GmailProductID, productdomain.GmailVIPProductID, productdomain.PlusProductID} {
+			_, err := s.syncGmailStock(productID)
+			gmailErr = errors.Join(gmailErr, err)
+		}
+	}
 	ctx := context.Background()
 	const lockKey = "upstream:sync_stock_running"
 
@@ -319,7 +329,7 @@ func (s *Service) SyncAllStock(cfg settingsintegration.UpstreamSyncConfig) error
 		return err
 	}
 	if len(mappings) == 0 {
-		return nil
+		return gmailErr
 	}
 
 	// ── 按连接分组 ──
@@ -350,7 +360,7 @@ func (s *Service) SyncAllStock(cfg settingsintegration.UpstreamSyncConfig) error
 		}(connID, connMappings)
 	}
 	wg.Wait()
-	return errors.Join(errs...)
+	return errors.Join(append(errs, gmailErr)...)
 }
 
 // EnsureUpstreamStockForOrder 下单前对上游履约 SKU 进行库存兜底校验。
@@ -363,8 +373,11 @@ func (s *Service) SyncAllStock(cfg settingsintegration.UpstreamSyncConfig) error
 //     · 同步失败 → 返回 nil（容忍上游抖动，让缓存继续兜底）
 //     · 同步后仍 < requiredQty → 返回 mappingcontract.ErrUpstreamStockInsufficient
 //
-// 后台 "pre_order_stock_check_enabled" 关闭时整个方法直接返回 nil。
+// 后台 "pre_order_stock_check_enabled" 仅控制普通映射；审核过的 Gmail 和 Plus 成品始终实时检查。
 func (s *Service) EnsureUpstreamStockForOrder(localSKUID uint, requiredQty int) error {
+	if policy, ok := productdomain.GmailStockPolicyForSKU(localSKUID); ok {
+		return s.ensureGmailStock(policy.ProductID, requiredQty)
+	}
 	if s == nil || s.skuMappings == nil || localSKUID == 0 || requiredQty <= 0 {
 		return nil
 	}
@@ -762,4 +775,81 @@ func (s *Service) syncProductFromData(mapping *mappingdomain.Mapping, conn *site
 	mapping.UpstreamStatus = mappingdomain.UpstreamStatusActive
 	mapping.LastSyncedAt = now
 	_ = s.mappings.Update(mapping)
+}
+
+// SyncGmailStock is also called by the regular stock job, even when there are
+// no conventional mappings. A failed read closes availability until a good read.
+func (s *Service) SyncGmailStock() (int, error) {
+	return s.syncGmailStock(productdomain.GmailProductID)
+}
+
+func (s *Service) syncGmailStock(productID uint) (int, error) {
+	policy, ok := productdomain.GmailStockPolicyForProduct(productID)
+	if !ok {
+		return 0, mappingcontract.ErrReadOnlyBindingInvalid
+	}
+	if s == nil {
+		return 0, mappingcontract.ErrUpstreamStockInsufficient
+	}
+	store, ok := s.readOnlyBindings.(mappingcontract.GmailStockRepository)
+	if !ok {
+		return 0, mappingcontract.ErrUpstreamStockInsufficient
+	}
+	binding, err := store.GetGmailStockBinding(productID)
+	if err != nil {
+		return 0, err
+	}
+	if binding == nil {
+		return 0, nil
+	}
+	if binding.LocalProductID != policy.ProductID || binding.LocalSKUID != policy.SKUID || binding.UpstreamProductID != policy.UpstreamID || binding.UpstreamSKUCode != policy.SupplierProductID || binding.ConnectionID != 4 || binding.Currency != "USD" {
+		return 0, mappingcontract.ErrReadOnlyBindingInvalid
+	}
+	started := time.Now().UTC()
+	closeStock := func(reason string) (int, error) {
+		_, err := store.PublishGmailStock(*binding, 0, binding.UpstreamPrice, started, time.Time{})
+		if err != nil {
+			return 0, err
+		}
+		// Only the stock job needs the failure category. Order checks still
+		// return the generic out-of-stock result, without supplier details.
+		return 0, fmt.Errorf("product %d: %s: %w", productID, reason, mappingcontract.ErrUpstreamStockInsufficient)
+	}
+	if s.connections == nil {
+		return closeStock("connection unavailable")
+	}
+	conn, err := s.connections.GetByID(binding.ConnectionID)
+	if err != nil || conn == nil || conn.DeletedAt != nil || conn.Status != constants.ConnectionStatusActive || conn.Protocol != constants.ConnectionProtocolFangfang || conn.BaseURL != "https://canboso.com" {
+		return closeStock("connection unavailable")
+	}
+	adapter, err := s.connections.GetAdapter(conn)
+	if err != nil || adapter == nil {
+		return closeStock("adapter unavailable")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	p, err := adapter.GetProduct(ctx, binding.UpstreamProductID)
+	if err != nil {
+		return closeStock("catalog read failed")
+	}
+	if p == nil || !p.IsActive || p.ID != policy.UpstreamID || p.Currency != "USD" || len(p.SKUs) != 1 {
+		return closeStock("invalid product")
+	}
+	sku := p.SKUs[0]
+	price, err := decimal.NewFromString(sku.PriceAmount)
+	if err != nil || !price.IsPositive() || price.GreaterThan(decimal.RequireFromString(policy.MaxUSD)) {
+		return closeStock("price outside policy")
+	}
+	if sku.ID != policy.UpstreamID || sku.SKUCode != policy.SupplierProductID || !sku.IsActive || sku.StockQuantity < 0 {
+		return closeStock("invalid SKU")
+	}
+	return store.PublishGmailStock(*binding, sku.StockQuantity, price.String(), started, conn.UpdatedAt)
+}
+
+func (s *Service) ensureGmailStock(productID uint, requiredQty int) error {
+	remaining, err := s.syncGmailStock(productID)
+	if err != nil || requiredQty <= 0 || remaining < requiredQty {
+		return mappingcontract.ErrUpstreamStockInsufficient
+	}
+	return nil
 }

@@ -138,6 +138,10 @@ type UpstreamFulfillment struct {
 
 // UpstreamOrderDetail 上游订单详情
 type UpstreamOrderDetail struct {
+	// Present only for normalized deliveries that require matching the original purchase.
+	DeliverySKUID    uint `json:"-"`
+	DeliveryQuantity int  `json:"-"`
+
 	OrderID        uint                 `json:"order_id"`
 	OrderNo        string               `json:"order_no"`
 	Status         string               `json:"status"`

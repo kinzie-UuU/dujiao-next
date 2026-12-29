@@ -27,7 +27,7 @@ func TestBoundBeginRejectsDriftAndReplay(t *testing.T) {
 	if err := db.Create(&conn).Error; err != nil {
 		t.Fatal(err)
 	}
-	if err := db.Create(&mappingdomain.ReadOnlyBinding{ConnectionID: 4, LocalProductID: in.productID, LocalSKUID: in.skuID, UpstreamProductID: 2, UpstreamSKUCode: "6a4b4d7d1827db4ca39bb8be", Currency: "USD"}).Error; err != nil {
+	if err := db.Create(&mappingdomain.ReadOnlyBinding{ConnectionID: 4, LocalProductID: in.productID, LocalSKUID: in.skuID, UpstreamProductID: backupstate.UpstreamPlusStableID, UpstreamSKUCode: backupstate.UpstreamPlusProductID, Currency: "USD", CreatedAt: time.Date(2025, 8, 12, 4, 0, 0, 0, time.UTC)}).Error; err != nil {
 		t.Fatal(err)
 	}
 	if err := prepareSnapshot(db, c.ID, time.Now()); err != nil {

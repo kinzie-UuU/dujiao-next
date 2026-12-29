@@ -6,6 +6,7 @@ import (
 	"errors"
 	"time"
 
+	backupservice "github.com/dujiao-next/internal/modules/procurement/backupservice"
 	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
 
 	"github.com/dujiao-next/internal/config"
@@ -19,7 +20,7 @@ import (
 )
 
 var errReceipt = errors.New("backup receipt invalid or unavailable")
-var errDeliveryPolicy = errors.New("backup delivery contract not verified")
+var errDeliveryPolicy = backupservice.ErrReconcile
 
 // lockClaimOrder uses the same parent-then-child locking order as refunds and
 // procurement submissions. SQLite needs an explicit write before reading.
@@ -52,7 +53,9 @@ func lockClaimOrder(tx *gorm.DB, id uint) (*backupstate.Claim, *orderdomain.Orde
 	if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&c, id).Error; err != nil {
 		return nil, nil, nil, err
 	}
-	if c.LocalOrderID != order.ID {
+	// A historical claim, including an already saved receipt, cannot be
+	// advanced by a callback, queued task or delivery-only recovery.
+	if root.DeliveryVersion != 1 || order.DeliveryVersion != 1 || c.LocalOrderID != order.ID {
 		return nil, nil, nil, errReceipt
 	}
 	return &c, &root, &order, nil
@@ -83,15 +86,21 @@ func deliverReceipt(db *gorm.DB, id uint, attemptHash string) error {
 		}
 		// The historical misbound Plus purchase is not a Gmail fulfillment.
 		// Keep its immutable receipt for reconciliation without delivering it to this order.
-		if c.Product == backupstate.Plus && (c.ProductID == backupstate.LocalGmailProductID || c.SKUID == backupstate.LocalGmailSKUID) {
+		if c.Product == backupstate.Plus && (c.ProductID != backupstate.LocalPlusProductID || c.SKUID != backupstate.LocalPlusSKUID) {
 			return errDeliveryPolicy
 		}
 		raw, status, err := receiptstore.ReadPurchaseReceipt(context.Background(), tx, "backup_claim", c.ID, attemptHash)
-		if err != nil || status != 200 || len(raw) == 0 {
+		if err != nil {
 			return errReceipt
+		}
+		if status != 200 || len(raw) == 0 {
+			return errDeliveryPolicy
 		}
 		var snap purchaseSnapshot
 		if json.Unmarshal([]byte(c.SnapshotJSON), &snap) != nil || snap.Version != 1 || snap.ClaimID != c.ID || snap.Quantity != 1 {
+			return errDeliveryPolicy
+		}
+		if c.Product == backupstate.GmailVIP && (c.ProductID != backupstate.LocalGmailVIPProductID || c.SKUID != backupstate.LocalGmailVIPSKUID || snap.LocalProductID != c.ProductID || snap.LocalSKUID != c.SKUID || snap.UpstreamProductID != backupstate.UpstreamGmailVIPProductID) {
 			return errDeliveryPolicy
 		}
 		payload, err := parseVerifiedDeliveryPayload(c.Product, snap.UpstreamProductID, snap.Quantity, snap.PreflightMaxUSD, raw)

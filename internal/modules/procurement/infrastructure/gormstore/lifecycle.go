@@ -95,7 +95,8 @@ func (s *Store) NewLifecycle(
 func (l *Lifecycle) CompleteUpstreamDelivery(order *procurementdomain.Order, fulfillment *procurementcontract.Fulfillment, now time.Time) (bool, error) {
 	stale := errors.New("delivery state changed")
 	err := l.db.Transaction(func(tx *gorm.DB) error {
-		local := tx.Model(&lifecycleOrderRecord{}).Where("id = ? AND status IN ?", order.LocalOrderID, []string{constants.OrderStatusPaid, constants.OrderStatusFulfilling}).Updates(map[string]interface{}{"status": constants.OrderStatusDelivered, "updated_at": now})
+		local := tx.Model(&lifecycleOrderRecord{}).Where("delivery_version = 1 AND deleted_at IS NULL AND (parent_id IS NULL OR EXISTS (SELECT 1 FROM orders p WHERE p.id = orders.parent_id AND p.delivery_version = 1 AND p.deleted_at IS NULL))").
+			Where("id = ? AND status IN ?", order.LocalOrderID, []string{constants.OrderStatusPaid, constants.OrderStatusFulfilling}).Updates(map[string]interface{}{"status": constants.OrderStatusDelivered, "updated_at": now})
 		if local.Error != nil {
 			return local.Error
 		}

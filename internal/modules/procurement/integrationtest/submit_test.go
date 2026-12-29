@@ -280,7 +280,12 @@ func TestNewZoePaidProcurementLifecycle(t *testing.T) {
 				var submits int
 				status := "pending"
 				deliveryItem := "SAMPLE-CREDENTIAL"
-				if sku == 3 {
+				switch sku {
+				case 21, 22, 39:
+					deliveryItem = "one@example.invalid | https://generator.email/one@example.invalid"
+				case 40:
+					deliveryItem = "one@example.invalid|synthetic-password|synthetic-mail|synthetic-key"
+				case 3, 16, 35, 36, 37, 38:
 					deliveryItem = "https://example.invalid/codex/one-use-test"
 				}
 				if sku == 34 {
@@ -315,7 +320,7 @@ func TestNewZoePaidProcurementLifecycle(t *testing.T) {
 
 						body = `{"order":{"id":"NZ-A0001","status":"processing","payment_received":true,"amount":"5.00","currency":"CNY","quantity":1}}`
 					case "GET /api/v1/orders/NZ-A0001":
-						body = fmt.Sprintf(`{"order":{"id":"NZ-A0001","status":%q,"payment_received":true,"amount":"5.00","currency":"CNY","quantity":1}}`, status)
+						body = fmt.Sprintf(`{"order":{"id":"NZ-A0001","status":%q,"payment_received":true,"fulfilled":true,"product":{"id":%d},"amount":"5.00","currency":"CNY","quantity":1}}`, status, sku)
 					case "GET /api/v1/orders/NZ-A0001/delivery":
 						body = fmt.Sprintf(`{"delivery":{"available":true,"status":"completed","type":"automatic","items":[%q],"content":%q}}`, deliveryItem, deliveryItem)
 					default:
@@ -365,7 +370,7 @@ func TestNewZoePaidProcurementLifecycle(t *testing.T) {
 				if submits != 1 {
 					t.Fatalf("got %d submissions", submits)
 				}
-				// Existing receipt-bearing version-0 rows keep their polling lifecycle.
+				// Missing submission evidence must never authorize a delivery.
 				if legacy {
 					if err := db.Model(&ProcurementOrder{}).Where("id = ?", proc.ID).Updates(map[string]interface{}{"submission_version": 0, "submitted_at": nil, "submission_request_sha256": "", "submission_connection_sha256": ""}).Error; err != nil {
 						t.Fatal(err)
@@ -390,14 +395,21 @@ func TestNewZoePaidProcurementLifecycle(t *testing.T) {
 				if err := db.Where("order_id = ?", order.ID).Find(&results).Error; err != nil {
 					t.Fatal(err)
 				}
-				if len(results) != 1 || results[0].Payload != deliveryItem {
-					t.Fatalf("unexpected fulfillment: %#v", results)
-				}
-				var delivered orderdomain.Order
-				if err := db.First(&delivered, order.ID).Error; err != nil || delivered.Status != constants.OrderStatusDelivered {
-					t.Fatalf("not delivered: %s %v", delivered.Status, err)
-				}
+				if legacy {
+					current, err = svc.GetByLocalOrderNo(order.OrderNo)
+					if err != nil || current.Status != constants.ProcurementStatusUncertain || len(results) != 0 || submits != 1 {
+						t.Fatal("unverified submission was not held")
+					}
+				} else {
+					if len(results) != 1 || results[0].Payload != deliveryItem {
+						t.Fatalf("unexpected fulfillment: %#v", results)
+					}
+					var delivered orderdomain.Order
+					if err := db.First(&delivered, order.ID).Error; err != nil || delivered.Status != constants.OrderStatusDelivered {
+						t.Fatalf("not delivered: %s %v", delivered.Status, err)
+					}
 
+				}
 				late := createProcTestOrder(t, db, "LATE-TEST", constants.OrderStatusPaid, constants.FulfillmentTypeUpstream)
 				lateProc := createTestProcurementOrder(t, db, conn.ID, late.ID, late.OrderNo, "failed")
 				if err := db.Model(lateProc).Update("created_at", time.Now().Add(-24*time.Hour)).Error; err != nil {

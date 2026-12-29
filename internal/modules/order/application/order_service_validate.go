@@ -195,6 +195,27 @@ func (s *OrderService) buildOrderResult(input orderCreateParams) (*orderBuildRes
 		if fulfillmentType != constants.FulfillmentTypeManual && fulfillmentType != constants.FulfillmentTypeAuto && fulfillmentType != constants.FulfillmentTypeUpstream {
 			return nil, ErrFulfillmentInvalid
 		}
+		// Gmail keeps manual stock for storefront compatibility, but its supplier
+		// must be checked before an order (and before the order transaction).
+		policy, gmailProduct := productdomain.GmailStockPolicyForProduct(product.ID)
+		_, gmailSKU := productdomain.GmailStockPolicyForSKU(sku.ID)
+		if gmailProduct || gmailSKU {
+			if !gmailProduct || sku.ID != policy.SKUID || sku.ProductID != policy.ProductID || product.Slug != policy.Slug || fulfillmentType != constants.FulfillmentTypeManual {
+				return nil, ErrManualStockInsufficient
+			}
+			if s.productMappingService == nil {
+				return nil, ErrManualStockInsufficient
+			}
+			if err := s.productMappingService.EnsureUpstreamStockForOrder(sku.ID, item.Quantity); err != nil {
+				return nil, ErrManualStockInsufficient
+			}
+			// The fresh supplier read updated stock; the earlier SKU is stale.
+			var refreshErr error
+			sku, refreshErr = s.productSKURepo.GetByID(sku.ID)
+			if refreshErr != nil || sku == nil || !sku.IsActive {
+				return nil, ErrManualStockInsufficient
+			}
+		}
 		if fulfillmentType == constants.FulfillmentTypeManual &&
 			productdomain.ShouldEnforceManualSKUStock(product, sku) &&
 			productdomain.ManualSKUAvailable(sku) < item.Quantity {

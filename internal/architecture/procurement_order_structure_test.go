@@ -58,13 +58,13 @@ func TestProcurementUsesCompleteVerticalLayout(t *testing.T) {
 
 	expected := map[string][]string{
 		"service.go": {"NewService"},
-		"create.go":  {"CreateForOrder", "createProcurementForSingleOrder", "enqueuePending", "hasUpstreamItems", "RetryPendingSubmissions"},
+		"create.go":  {"deliveryOrder", "CreateForOrder", "createProcurementForSingleOrder", "enqueuePending", "hasUpstreamItems", "RetryPendingSubmissions"},
 		"submit.go": {
 			"SubmitToUpstream", "markProcurementError", "rejectProcurement",
-			"rollbackLocalOrderOnProcurementFailure", "notifyProcurementFailure", "markSubmissionUncertain",
+			"rollbackLocalOrderOnProcurementFailure", "notifyProcurementFailure", "markSubmissionUncertain", "submissionRequest",
 		},
 		"callback.go": {"HandleUpstreamCallback", "isUpstreamTransitionAllowed"},
-		"poll.go":     {"PollUpstreamStatus", "requeuePoll", "SyncAcceptedOrders", "mapProcurementUpstreamStatus", "deliverSubmissionReceipt"},
+		"poll.go":     {"PollUpstreamStatus", "requeuePoll", "SyncAcceptedOrders", "mapProcurementUpstreamStatus", "deliverSubmissionReceipt", "lookupDelivery"},
 		"query.go": {
 			"GetByID", "GetByLocalOrderNo", "List", "StatsByStatus", "FillParentOrderNo", "fillParentOrderNos",
 			"applyProcurementLocalRefundedAmountFallback", "shouldSyncUpstreamRefundStatus",

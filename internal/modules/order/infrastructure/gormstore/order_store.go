@@ -63,6 +63,9 @@ func (r *Store) Create(order *orderdomain.Order, items []orderdomain.OrderItem) 
 		}
 		order.GuestPassword = r.hashGuestCredential(order.GuestEmail, order.GuestPassword)
 	}
+	if order != nil {
+		order.DeliveryVersion = 1
+	}
 	if err := r.db.Create(order).Error; err != nil {
 		return err
 	}

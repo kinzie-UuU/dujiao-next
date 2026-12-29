@@ -74,12 +74,13 @@ func setupProcurementTestDB(t *testing.T) *gorm.DB {
 func createProcTestOrder(t *testing.T, db *gorm.DB, orderNo, status, fulfillmentType string) *orderdomain.Order {
 	t.Helper()
 	order := &orderdomain.Order{
-		OrderNo:        orderNo,
-		UserID:         1,
-		Status:         status,
-		Currency:       "CNY",
-		OriginalAmount: money.FromDecimal(decimal.NewFromInt(100)),
-		TotalAmount:    money.FromDecimal(decimal.NewFromInt(100)),
+		DeliveryVersion: 1,
+		OrderNo:         orderNo,
+		UserID:          1,
+		Status:          status,
+		Currency:        "CNY",
+		OriginalAmount:  money.FromDecimal(decimal.NewFromInt(100)),
+		TotalAmount:     money.FromDecimal(decimal.NewFromInt(100)),
 	}
 	if err := db.Create(order).Error; err != nil {
 		t.Fatalf("create order failed: %v", err)

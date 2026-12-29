@@ -213,6 +213,8 @@ type newzoeOrderResponse struct {
 		ID, Status, Amount, Currency string
 		Quantity                     int
 		PaymentReceived              bool `json:"payment_received"`
+		Product                      json.RawMessage
+		Fulfilled                    bool
 	}
 }
 
@@ -244,6 +246,12 @@ func (a *newzoeAdapter) CreateOrder(ctx context.Context, input CreateUpstreamOrd
 }
 
 func (a *newzoeAdapter) GetOrderByNumber(ctx context.Context, orderNo string) (*UpstreamOrderDetail, error) {
+	return a.readOrder(ctx, orderNo, false)
+}
+
+// Reconciliation can display legacy receipts. Only the purchase path may
+// authorize delivery, and requires a product, quantity and usable material.
+func (a *newzoeAdapter) readOrder(ctx context.Context, orderNo string, forDelivery bool) (*UpstreamOrderDetail, error) {
 	if !newzoeOrderNumber.MatchString(orderNo) {
 		return nil, errors.New("invalid Newzoe order number")
 	}
@@ -254,7 +262,7 @@ func (a *newzoeAdapter) GetOrderByNumber(ctx context.Context, orderNo string) (*
 	}
 	order := result.Order
 	if order.ID != orderNo {
-		return nil, errors.New("Newzoe order number mismatch")
+		return nil, ErrInvalidDelivery
 	}
 	detail := &UpstreamOrderDetail{OrderNo: order.ID, Amount: order.Amount, Currency: order.Currency, Status: constants.OrderStatusFulfilling}
 	switch order.Status {
@@ -265,7 +273,7 @@ func (a *newzoeAdapter) GetOrderByNumber(ctx context.Context, orderNo string) (*
 		return detail, nil
 	case "completed":
 		if !order.PaymentReceived {
-			return nil, errors.New("Newzoe completed order lacks payment confirmation")
+			return nil, ErrInvalidDelivery
 		}
 	default:
 		return nil, errors.New("unknown Newzoe order status")
@@ -275,6 +283,7 @@ func (a *newzoeAdapter) GetOrderByNumber(ctx context.Context, orderNo string) (*
 			Available    bool
 			Status, Type string
 			Items        []string
+			Content      json.RawMessage
 		}
 	}
 	if err := a.request(ctx, http.MethodGet, path+"/delivery", nil, "", &delivered); err != nil {
@@ -284,12 +293,31 @@ func (a *newzoeAdapter) GetOrderByNumber(ctx context.Context, orderNo string) (*
 	if !d.Available {
 		return detail, nil
 	}
-	if d.Status != "completed" || d.Type != "automatic" || order.Quantity < 1 || len(d.Items) != order.Quantity {
-		return nil, errors.New("incomplete Newzoe delivery")
+	if d.Status != "completed" || d.Type != "automatic" || order.Quantity < 1 {
+		return nil, ErrInvalidDelivery
+	}
+	var product struct{ ID uint }
+	validProduct := order.Fulfilled && json.Unmarshal(order.Product, &product) == nil && product.ID != 0
+	if len(d.Items) != order.Quantity || (len(d.Items) > 0 && strings.HasPrefix(strings.TrimSpace(d.Items[0]), "You can use "+museInbox)) {
+		var content string
+		if !validProduct || (product.ID != 21 && product.ID != 22) || json.Unmarshal(d.Content, &content) != nil {
+			return nil, ErrInvalidDelivery
+		}
+		accounts, ok := museAccounts(d.Items, content, order.Quantity)
+		if !ok {
+			return nil, ErrInvalidDelivery
+		}
+		d.Items = accounts
+	} else if forDelivery && (!validProduct || !validDeliveryItems(product.ID, d.Items, d.Content)) {
+		return nil, ErrInvalidDelivery
+	}
+	if validProduct {
+		detail.DeliverySKUID = product.ID
+		detail.DeliveryQuantity = order.Quantity
 	}
 	for _, item := range d.Items {
 		if strings.TrimSpace(item) == "" {
-			return nil, errors.New("empty Newzoe delivery item")
+			return nil, ErrInvalidDelivery
 		}
 	}
 	detail.Status = constants.OrderStatusDelivered

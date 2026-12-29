@@ -439,6 +439,8 @@ export interface AdminPaymentChannel {
 
 // --- Payment ---
 export interface AdminPayment {
+  settlement_amount?: string
+  settlement_currency?: string
   exception_code?: string
   id: number
   payment_no: string
@@ -591,6 +593,9 @@ export interface AdminProductMapping {
 
 // --- ProcurementOrder ---
 export interface AdminProcurementOrder {
+  submission_version?: number
+  submitted_at?: string
+  submission_request_sha256?: string
   id: number
   connection_id: number
   local_order_id: number

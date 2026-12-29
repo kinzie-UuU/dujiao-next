@@ -4,6 +4,7 @@ import (
 	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
 	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
 	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	"time"
 )
 
 // ListFilter 是商品映射列表筛选条件。
@@ -104,4 +105,11 @@ type ReadOnlyBindingRepository interface {
 	GetReadOnlyBinding(id uint) (*mappingdomain.ReadOnlyBinding, error)
 	// StoreReadOnlyQuote creates or refreshes a quote, never changes its association.
 	StoreReadOnlyQuote(binding *mappingdomain.ReadOnlyBinding) error
+}
+
+// GmailStockRepository publishes a supplier observation and local availability
+// together. It does not turn other read-only bindings into stock mappings.
+type GmailStockRepository interface {
+	GetGmailStockBinding(productID uint) (*mappingdomain.ReadOnlyBinding, error)
+	PublishGmailStock(expected mappingdomain.ReadOnlyBinding, stock int, price string, startedAt time.Time, connectionUpdatedAt time.Time) (int, error)
 }

@@ -5,6 +5,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -251,4 +252,210 @@ func TestNewzoeFigmaRejectsManualAndRequiredInputs(t *testing.T) {
 			t.Fatalf("unsafe Figma product should be unavailable: %v", err)
 		}
 	}
+}
+
+func TestMuseDeliveryFormat(t *testing.T) {
+	row := func(addr string) string { return addr + " | https://generator.email/" + addr }
+	items := []string{
+		"You can use https://generator.email/inbox6/ with the email address to quickly view the verification code.",
+		"For example: https://generator.email/inbox6/demo@example.com  ",
+		"Replace demo@example.com with the email address you obtained.",
+		row("one@example.com"), row("two@example.com"),
+	}
+	for _, tc := range []struct {
+		name         string
+		product, qty int
+		replace      int
+		value        string
+	}{
+		{"valid", 21, 2, -1, ""},
+		{"valid31B", 22, 2, -1, ""},
+		{"not fulfilled", 21, 2, -1, ""},
+		{"different product", 34, 2, -1, ""},
+		{"missing", 21, 3, -1, ""},
+		{"extra", 21, 1, -1, ""},
+		{"instructions counted", 21, 5, -1, ""},
+		{"changed content", 21, 2, -1, ""},
+		{"unknown instructions", 21, 2, 0, "unknown"},
+		{"different example", 21, 2, 1, "For example: https://generator.email/inbox6/other@example.com"},
+		{"wrong link", 21, 2, 4, "two@example.com | https://generator.email/one@example.com"},
+		{"wrong host", 21, 2, 4, "two@example.com | https://example.org/two@example.com"},
+		{"hidden newline", 21, 2, 4, row("two@example.com") + "\nextra"},
+		{"example reused", 21, 2, 4, row("demo@example.com")},
+		{"duplicate", 21, 2, 4, row("ONE@example.com")},
+		{"invalid email", 21, 2, 4, row("not-an-address")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rows := append([]string(nil), items...)
+			if tc.replace >= 0 {
+				rows[tc.replace] = tc.value
+			}
+			content := strings.Join(rows, "\r\n\r\n")
+			if tc.name == "changed content" {
+				content += "\nextra"
+			}
+			a := testNewzoeClient(t, func(r *http.Request) (*http.Response, error) {
+				if r.Method != "GET" {
+					t.Fatal("unexpected write")
+				}
+				if !strings.HasSuffix(r.URL.Path, "/delivery") {
+					return newzoeTestResponse(200, fmt.Sprintf(`{"ok":true,"data":{"order":{"id":"NZ-A0001","product":{"id":%d},"status":"completed","payment_received":true,"fulfilled":%t,"quantity":%d}}}`, tc.product, tc.name != "not fulfilled", tc.qty)), nil
+				}
+				raw, _ := json.Marshal(rows)
+				return newzoeTestResponse(200, fmt.Sprintf(`{"ok":true,"data":{"delivery":{"available":true,"status":"completed","type":"automatic","items":%s,"content":%q}}}`, raw, content)), nil
+			})
+			detail, err := a.GetOrderByNumber(context.Background(), "NZ-A0001")
+			if tc.name != "valid" && tc.name != "valid31B" {
+				if err == nil || detail != nil || strings.Contains(err.Error(), "@") {
+					t.Fatal("malformed delivery accepted or leaked")
+				}
+				return
+			}
+			if err != nil || detail.DeliverySKUID != uint(tc.product) || detail.DeliveryQuantity != 2 || detail.Fulfillment == nil || detail.Fulfillment.Payload != strings.Join(items[3:], "\n") {
+				t.Fatal("expected only purchased rows")
+			}
+		})
+	}
+}
+
+func TestNewzoeDeliveryUnits(t *testing.T) {
+	for sku := range newzoeProductTerms {
+		if validNewzoeItems(sku, []string{"Please read the delivery instructions first."}) || validNewzoeItems(sku, []string{" "}) {
+			t.Fatalf("instruction accepted for %d", sku)
+		}
+	}
+	for _, tc := range []struct {
+		sku  uint
+		rows []string
+	}{
+		{22, []string{"a@example.com | https://generator.email/a@example.com", "A@example.com | https://generator.email/A@example.com"}},
+		{22, []string{"a@example.com | https://generator.email/b@example.com"}},
+		{39, []string{"a@example.com | https://example.com/mail", "b@example.com | https://example.com/mail"}},
+		{34, []string{"a@example.com----pw----mail", "A@example.com----other----token"}},
+		{40, []string{"a@example.com|pw|api|key\ninstructions"}},
+		{3, []string{"https://example.com/one", "https://EXAMPLE.COM/one"}},
+		{35, []string{"https://example.com/one read this"}},
+		{24, []string{"ABC-123", "abc-123"}},
+	} {
+		if validNewzoeItems(tc.sku, tc.rows) {
+			t.Fatalf("accepted invalid %d delivery", tc.sku)
+		}
+	}
+}
+
+func TestNewzoeMuseLabeledDelivery(t *testing.T) {
+	const title = "Muse AI — Muse - 1 Billion Tokens (NW)"
+	const inbox = "https://tempmail.plus/en/?"
+	row := func(email string) string {
+		return title + " | account: " + email + " | password: Synthetic@pw | " + inbox + email
+	}
+	one, two := row("one@example.org"), row("two@example.org")
+	reused := strings.Replace(two, inbox+"two@example.org", inbox+"one@example.org", 1)
+	legacy := "two@example.org | https://generator.email/two@example.org"
+	for _, tc := range []struct {
+		name    string
+		sku     int
+		items   []string
+		content string
+		want    string
+	}{
+		{"single", 21, []string{one}, one, one},
+		{"multiple", 21, []string{one, two}, "  " + one + "\r\n\r\n" + two + "  \n", one + "\n" + two},
+		{"different sku", 22, []string{one}, one, ""},
+		{"empty content", 21, []string{one}, "", ""},
+		{"different content", 21, []string{one}, two, ""},
+		{"content order", 21, []string{one, two}, two + "\n" + one, ""},
+		{"extra content", 21, []string{one}, one + "\n" + two, ""},
+		{"legacy first", 21, []string{legacy, one}, legacy + "\n" + one, ""},
+		{"legacy last", 21, []string{one, legacy}, one + "\n" + legacy, ""},
+		{"duplicate", 21, []string{one, one}, one + "\n" + one, ""},
+		{"reused link", 21, []string{one, reused}, one + "\n" + reused, ""},
+		{"same mailbox", 21, []string{one, row("ONE@example.org")}, one + "\n" + row("ONE@example.org"), ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			checkMuseLookup(t, tc.sku, tc.items, tc.content, tc.want)
+		})
+	}
+	for _, tc := range []struct{ name, from, to string }{
+		{"unknown title", title, "Muse AI"},
+		{"email as title", title, "other@example.org"},
+		{"invalid email", "one@example.org", "not-a-mailbox"},
+		{"missing account", "account: one@example.org", "account: "},
+		{"missing password", "Synthetic@pw", ""},
+		{"wrong label", "password:", "token:"},
+		{"extra field", "Synthetic@pw", "Synthetic@pw | extra"},
+		{"line break", "Synthetic@pw", "Synthetic\npw"},
+		{"line separator", "Synthetic@pw", "Synthetic\u2028pw"},
+		{"wrong mailbox", inbox + "one@example.org", inbox + "two@example.org"},
+		{"wrong host", inbox, "https://tempmail.plus.example.org/en/?"},
+		{"insecure link", inbox, "http://tempmail.plus/en/?"},
+		{"extra parameter", inbox, inbox + "other=value&"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			item := strings.ReplaceAll(one, tc.from, tc.to)
+			checkMuseLookup(t, 21, []string{item}, item, "")
+		})
+	}
+}
+
+func checkMuseLookup(t *testing.T, sku int, items []string, content, want string) {
+	t.Helper()
+	const path = "/api/v1/orders/NZ-MUSE"
+	calls := 0
+	a := testNewzoeClient(t, func(r *http.Request) (*http.Response, error) {
+		calls++
+		if r.Method != http.MethodGet {
+			t.Fatal("delivery lookup attempted a write")
+		}
+		if calls == 1 && r.URL.Path == path {
+			return newzoeTestResponse(200, fmt.Sprintf(`{"ok":true,"data":{"order":{"id":"NZ-MUSE","product":{"id":%d},"status":"completed","payment_received":true,"fulfilled":true,"quantity":%d}}}`, sku, len(items))), nil
+		}
+		if calls != 2 || r.URL.Path != path+"/delivery" {
+			t.Fatal("unexpected delivery lookup")
+		}
+		rows, _ := json.Marshal(items)
+		full, _ := json.Marshal(content)
+		return newzoeTestResponse(200, fmt.Sprintf(`{"ok":true,"data":{"delivery":{"available":true,"status":"completed","type":"automatic","items":%s,"content":%s}}}`, rows, full)), nil
+	})
+	got, err := LookupDelivery(t.Context(), a, 0, "NZ-MUSE")
+	if calls != 2 {
+		t.Fatal("expected one order lookup and one delivery lookup")
+	}
+	if want == "" {
+		if err != ErrInvalidDelivery || got != nil {
+			t.Fatal("expected invalid receipt to be held without exposing any material")
+		}
+		return
+	}
+	if err != nil || got == nil || got.Status != "delivered" || got.DeliverySKUID != uint(sku) || got.DeliveryQuantity != len(items) || got.Fulfillment == nil || got.Fulfillment.Payload != want {
+		t.Fatal("expected the complete original purchase rows")
+	}
+}
+
+func TestNewzoeBatchContracts(t *testing.T) {
+	for sku, size := range map[int]string{21: "1", 22: "31", 39: "2"} {
+		for _, inbox := range []string{"https://tempmail.plus/en/?", "https://generator.email/"} {
+			item := "Muse AI — Muse - " + size + " Billion Tokens (NW) | account: a@example.org | password: synthetic | " + inbox + "a@example.org"
+			checkMuseLookup(t, sku, []string{item}, item, item)
+			checkMuseLookup(t, 40, []string{item}, item, "")
+			bad := strings.Replace(item, "a@example.org", "b@example.org", 1)
+			checkMuseLookup(t, sku, []string{bad}, bad, "")
+			malformed := "a@example.org | account: bad | password: bad | " + inbox + "a@example.org"
+			checkMuseLookup(t, sku, []string{malformed}, malformed, "")
+		}
+	}
+}
+func TestNewzoeConflictingMaterial(t *testing.T) {
+	for sku, item := range map[int]string{3: "https://example.org/?claim=ok", 35: "https://example.org/link", 34: "a@example.org----pass----key", 40: "a@example.org|pw|mail|key", 24: "ABC-123", 22: "a@example.org | https://generator.email/a@example.org"} {
+		checkMuseLookup(t, sku, []string{item}, item, item)
+		checkMuseLookup(t, sku, []string{item}, item+"\nother", "")
+	}
+}
+func TestNewzoeMailboxLinks(t *testing.T) {
+	for _, link := range []string{"https://tempmail.plus/en/?other@example.org", "https://generator.email/inbox6/other@example.org", "https://tempmail.plus.example.org/en/?a@example.org"} {
+		item := "a@example.org | " + link
+		checkMuseLookup(t, 22, []string{item}, item, "")
+	}
+	item := "a@example.org | https://generator.email/inbox6/a@example.org"
+	checkMuseLookup(t, 22, []string{item}, item, item)
 }

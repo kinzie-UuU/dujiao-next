@@ -7,9 +7,10 @@ package backupstate
 type Product string
 
 const (
-	Muse  Product = "muse"
-	Plus  Product = "plus"
-	Gmail Product = "gmail"
+	Muse     Product = "muse"
+	Plus     Product = "plus"
+	Gmail    Product = "gmail"
+	GmailVIP Product = "gmail_vip"
 )
 
 type Trigger string
@@ -40,6 +41,9 @@ const (
 	Uncertain BackupState = "uncertain"
 	Completed BackupState = "completed"
 	NotSent   BackupState = "not_sent"
+	// PreflightRejected preserves the submitted attempt fence, but records that
+	// the client rejected it before sending a purchase. Never reset or replay it.
+	PreflightRejected BackupState = "preflight_rejected"
 )
 
 // Snapshot must be read under the same locks used for the atomic claim. A
@@ -88,7 +92,7 @@ func Evaluate(s Snapshot) Decision {
 		if s.PrimaryEvidence != NeverSent && s.PrimaryEvidence != NoPurchaseConfirmed && s.PrimaryEvidence != NoPrimary {
 			return RejectPrimary
 		}
-	case Gmail:
+	case Gmail, GmailVIP:
 		if s.Trigger != Automatic {
 			return RejectTrigger
 		}

@@ -253,7 +253,7 @@ func (s *Service) CreateAuto(orderID uint) (*fulfillmentdomain.Fulfillment, erro
 	if order.ParentID == nil && len(order.Children) > 0 {
 		return nil, ErrFulfillmentInvalid
 	}
-	if order.Status != constants.OrderStatusPaid {
+	if order.DeliveryVersion != 1 || order.Status != constants.OrderStatusPaid {
 		return nil, ErrOrderStatusInvalid
 	}
 	if len(order.Items) == 0 {
@@ -269,6 +269,31 @@ func (s *Service) CreateAuto(orderID uint) (*fulfillmentdomain.Fulfillment, erro
 	now := time.Now()
 	var fulfillment *fulfillmentdomain.Fulfillment
 	err = s.orderStore.WithinTransaction(func(tx ordercontract.Transaction) error {
+		// Lock the parent before the child, as in manual fulfillment and refunds.
+		// Queued tasks can outlive a deployment or a cancellation.
+		if order.ParentID != nil {
+			parent, err := tx.Orders().GetByIDForUpdate(*order.ParentID)
+			if err != nil {
+				return err
+			}
+			if parent == nil || parent.DeliveryVersion != 1 || parent.ParentID != nil {
+				return ErrOrderStatusInvalid
+			}
+			switch parent.Status {
+			case constants.OrderStatusPaid, constants.OrderStatusFulfilling, constants.OrderStatusPartiallyDelivered:
+			default:
+				return ErrOrderStatusInvalid
+			}
+		}
+		locked, err := tx.Orders().GetByIDForUpdate(order.ID)
+		if err != nil {
+			return err
+		}
+		if locked == nil || locked.DeliveryVersion != 1 || locked.Status != constants.OrderStatusPaid ||
+			(locked.ParentID == nil) != (order.ParentID == nil) ||
+			(locked.ParentID != nil && *locked.ParentID != *order.ParentID) {
+			return ErrOrderStatusInvalid
+		}
 		if _, found, err := tx.Fulfillments().FindByOrderIDForUpdate(orderID); err != nil {
 			return err
 		} else if found {
@@ -316,6 +341,14 @@ func (s *Service) CreateAuto(orderID uint) (*fulfillmentdomain.Fulfillment, erro
 			secrets = append(secrets, selected...)
 		}
 
+		unique, err := secretRepo.UniqueForDelivery(secrets)
+		if err != nil {
+			return err
+		}
+		if !unique {
+			return ErrCardSecretInsufficient
+		}
+
 		ids := make([]uint, 0, len(secrets))
 		secretLines := make([]string, 0, len(secrets))
 		for _, secret := range secrets {
@@ -344,16 +377,17 @@ func (s *Service) CreateAuto(orderID uint) (*fulfillmentdomain.Fulfillment, erro
 		if err := tx.Fulfillments().Create(fulfillment); err != nil {
 			return ErrFulfillmentCreateFailed
 		}
-		if err := tx.Orders().UpdateFields(orderID, map[string]interface{}{
-			"status":     constants.OrderStatusCompleted,
+		if changed, err := tx.Orders().UpdateStatusIfCurrent(orderID, []string{constants.OrderStatusPaid}, constants.OrderStatusCompleted, map[string]interface{}{
 			"updated_at": now,
-		}); err != nil {
+		}); err != nil || !changed {
 			return ErrOrderUpdateFailed
 		}
 		return nil
 	})
 	if err != nil {
 		switch {
+		case errors.Is(err, ErrOrderStatusInvalid):
+			return nil, ErrOrderStatusInvalid
 		case errors.Is(err, ErrFulfillmentExists):
 			return nil, ErrFulfillmentExists
 		case errors.Is(err, ErrCardSecretInsufficient):

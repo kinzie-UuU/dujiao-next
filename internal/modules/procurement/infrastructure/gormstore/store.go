@@ -306,7 +306,7 @@ func (s *Store) BeginSubmission(id uint, fromStatus, requestSHA256, connectionSH
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&order, proc.LocalOrderID).Error; err != nil {
 			return err
 		}
-		if order.DeletedAt != nil || parent.DeletedAt != nil || (order.Status != constants.OrderStatusPaid && order.Status != constants.OrderStatusFulfilling) || (parent.Status != constants.OrderStatusPaid && parent.Status != constants.OrderStatusFulfilling && parent.Status != constants.OrderStatusPartiallyDelivered && parent.Status != constants.OrderStatusPartiallyRefunded) || order.RefundedAmount.IsPositive() {
+		if order.DeliveryVersion != 1 || parent.DeliveryVersion != 1 || order.DeletedAt != nil || parent.DeletedAt != nil || (order.Status != constants.OrderStatusPaid && order.Status != constants.OrderStatusFulfilling) || (parent.Status != constants.OrderStatusPaid && parent.Status != constants.OrderStatusFulfilling && parent.Status != constants.OrderStatusPartiallyDelivered && parent.Status != constants.OrderStatusPartiallyRefunded) || order.RefundedAmount.IsPositive() {
 			return procurementcontract.ErrStatusInvalid
 		}
 		// The backup reservation shares the root-order lock. Once any backup
@@ -334,9 +334,9 @@ func (s *Store) dispatchable(at time.Time) *gorm.DB {
 		Where("submitted_at IS NULL AND submission_request_sha256 = '' AND submission_connection_sha256 = '' AND upstream_order_id = 0 AND upstream_order_no = ''").
 		Where("(next_retry_at <= ?) OR (next_retry_at IS NULL AND updated_at <= ?)", at, at.Add(-time.Minute)).
 		Where(`EXISTS (SELECT 1 FROM orders o WHERE o.id = procurement_orders.local_order_id AND o.deleted_at IS NULL
-   AND o.status IN ('paid','fulfilling') AND o.refunded_amount = 0
+   AND o.delivery_version = 1 AND o.status IN ('paid','fulfilling') AND o.refunded_amount = 0
    AND (o.parent_id IS NULL OR EXISTS (SELECT 1 FROM orders p WHERE p.id = o.parent_id AND p.deleted_at IS NULL
-     AND p.status IN ('paid','fulfilling','partially_delivered','partially_refunded'))))`)
+     AND p.delivery_version = 1 AND p.status IN ('paid','fulfilling','partially_delivered','partially_refunded'))))`)
 }
 
 func (s *Store) ListDispatchable(at time.Time, limit int) ([]procurementdomain.Order, error) {

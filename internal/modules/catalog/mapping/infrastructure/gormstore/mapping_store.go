@@ -2,6 +2,10 @@ package gormstore
 
 import (
 	"errors"
+	"github.com/dujiao-next/internal/constants"
+	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	"gorm.io/gorm/clause"
 	"time"
 
 	mappingcontract "github.com/dujiao-next/internal/modules/catalog/mapping/contract"
@@ -211,6 +215,9 @@ func (s *ReadOnlyBindingStore) StoreReadOnlyQuote(row *mappingdomain.ReadOnlyBin
 		if old.LocalProductID != row.LocalProductID || old.LocalSKUID != row.LocalSKUID || old.UpstreamProductID != row.UpstreamProductID || old.UpstreamSKUCode != row.UpstreamSKUCode {
 			return mappingcontract.ErrReadOnlyBindingConflict
 		}
+		if old.LocalProductID == productdomain.GmailVIPProductID && (!productdomain.GmailVIP2FAActivatedAt(old.CreatedAt) || row.QuotedAt.Before(old.CreatedAt)) {
+			return mappingcontract.ErrReadOnlyBindingInvalid
+		}
 		row.ID = old.ID
 		row.CreatedAt = old.CreatedAt
 		// The condition is evaluated by the database so a stale concurrent
@@ -220,4 +227,138 @@ func (s *ReadOnlyBindingStore) StoreReadOnlyQuote(row *mappingdomain.ReadOnlyBin
 		}
 		return tx.First(row, old.ID).Error
 	})
+}
+
+var _ mappingcontract.GmailStockRepository = (*ReadOnlyBindingStore)(nil)
+
+func (s *ReadOnlyBindingStore) GetGmailStockBinding(productID uint) (*mappingdomain.ReadOnlyBinding, error) {
+	policy, ok := productdomain.GmailStockPolicyForProduct(productID)
+	if !ok {
+		return nil, mappingcontract.ErrReadOnlyBindingInvalid
+	}
+	var rows []mappingdomain.ReadOnlyBinding
+	if err := s.db.Where("local_product_id = ? OR local_sku_id = ?", policy.ProductID, policy.SKUID).Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	if len(rows) == 0 {
+		return nil, nil
+	}
+	if len(rows) != 1 || !gmailBinding(rows[0]) {
+		return nil, mappingcontract.ErrReadOnlyBindingInvalid
+	}
+	return &rows[0], nil
+}
+
+func gmailBinding(b mappingdomain.ReadOnlyBinding) bool {
+	if b.LocalProductID == productdomain.GmailVIPProductID && !productdomain.GmailVIP2FAActivatedAt(b.CreatedAt) {
+		return false
+	}
+	policy, ok := productdomain.GmailStockPolicyForProduct(b.LocalProductID)
+	return ok && b.LocalSKUID == policy.SKUID && b.UpstreamProductID == policy.UpstreamID && b.UpstreamSKUCode == policy.SupplierProductID && b.Currency == "USD" && b.ConnectionID == 4
+}
+
+func (s *ReadOnlyBindingStore) PublishGmailStock(expected mappingdomain.ReadOnlyBinding, stock int, price string, startedAt time.Time, connectionUpdatedAt time.Time) (int, error) {
+	if !gmailBinding(expected) || stock < 0 || startedAt.IsZero() {
+		return 0, mappingcontract.ErrReadOnlyBindingInvalid
+	}
+	policy, _ := productdomain.GmailStockPolicyForProduct(expected.LocalProductID)
+	remaining := 0
+	err := s.db.Transaction(func(tx *gorm.DB) error {
+		// Acquire SQLite's writer reservation before reading counters. Postgres uses
+		// row locks below. Supplier HTTP has already finished outside this transaction.
+		if tx.Dialector.Name() == "sqlite" {
+			if err := tx.Model(&productdomain.ProductSKU{}).Where("id = ?", policy.SKUID).UpdateColumn("updated_at", gorm.Expr("updated_at")).Error; err != nil {
+				return err
+			}
+		}
+		var current mappingdomain.ReadOnlyBinding
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&current, expected.ID).Error; err != nil {
+			return err
+		}
+		if !gmailBinding(current) || current.LocalProductID != expected.LocalProductID || current.LocalSKUID != expected.LocalSKUID || current.ConnectionID != expected.ConnectionID || current.ID != expected.ID {
+			return mappingcontract.ErrReadOnlyBindingConflict
+		}
+		if policy.ProductID == productdomain.GmailVIPProductID && (!current.CreatedAt.Equal(expected.CreatedAt) || startedAt.Before(current.CreatedAt)) {
+			return mappingcontract.ErrReadOnlyBindingConflict
+		}
+		var bindings int64
+		if err := tx.Model(&mappingdomain.ReadOnlyBinding{}).Where("local_product_id = ? OR local_sku_id = ?", policy.ProductID, policy.SKUID).Count(&bindings).Error; err != nil {
+			return err
+		}
+		if bindings != 1 {
+			return mappingcontract.ErrReadOnlyBindingConflict
+		}
+		var sku productdomain.ProductSKU
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&sku, policy.SKUID).Error; err != nil {
+			return err
+		}
+		var product productdomain.Product
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&product, policy.ProductID).Error; err != nil {
+			return err
+		}
+		if sku.DeletedAt != nil || sku.ProductID != product.ID || product.DeletedAt != nil || product.Slug != policy.Slug || product.FulfillmentType != constants.FulfillmentTypeManual {
+			return mappingcontract.ErrReadOnlyBindingInvalid
+		}
+		var skus int64
+		if err := tx.Model(&productdomain.ProductSKU{}).Where("product_id = ? AND deleted_at IS NULL", product.ID).Count(&skus).Error; err != nil {
+			return err
+		}
+		if skus != 1 {
+			return mappingcontract.ErrReadOnlyBindingConflict
+		}
+		var mappings int64
+		if err := tx.Model(&mappingdomain.Mapping{}).Where("local_product_id = ? AND deleted_at IS NULL", product.ID).Count(&mappings).Error; err != nil {
+			return err
+		}
+		if mappings != 0 {
+			return mappingcontract.ErrReadOnlyBindingConflict
+		}
+		var conn siteconnectiondomain.Connection
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&conn, current.ConnectionID).Error; err != nil {
+			return err
+		}
+		connectionValid := conn.DeletedAt == nil && conn.Status == constants.ConnectionStatusActive && conn.Protocol == constants.ConnectionProtocolFangfang && conn.BaseURL == "https://canboso.com"
+		// An older HTTP response must never replace either a newer quote or the
+		// reservations made after that newer quote was published. A changed
+		// connection must not let this stale response authorize a reservation.
+		if current.QuotedAt.After(time.Now().UTC()) {
+			return mappingcontract.ErrReadOnlyBindingInvalid
+		}
+		if !current.QuotedAt.Before(startedAt) {
+			if product.IsActive && sku.IsActive && connectionValid && conn.UpdatedAt.Equal(connectionUpdatedAt) && time.Since(current.QuotedAt) <= productdomain.GmailStockMaxAge {
+				remaining = sku.ManualStockTotal
+			}
+			return nil
+		}
+		if !connectionValid || time.Since(startedAt) > productdomain.GmailStockMaxAge || startedAt.After(time.Now().UTC()) || (stock > 0 && !conn.UpdatedAt.Equal(connectionUpdatedAt)) {
+			stock = 0
+		}
+		// Paid but undelivered orders are still owed supply. Recent deliveries are
+		// conservatively subtracted too: the catalog read may predate their purchase.
+		var owed int64
+		recentDelivery := "o.updated_at >= ?"
+		if tx.Dialector.Name() == "sqlite" {
+			// Historical rows include +08:00 and UTC strings; lexical comparison
+			// would count old deliveries as new for up to eight hours.
+			recentDelivery = "julianday(o.updated_at) >= julianday(?)"
+		}
+		if err := tx.Table("order_items AS i").Select("COALESCE(SUM(i.quantity), 0)").Joins("JOIN orders AS o ON o.id = i.order_id").Where("i.product_id = ? AND i.sku_id = ? AND i.deleted_at IS NULL AND o.deleted_at IS NULL AND (o.status IN ? OR (o.status = ? AND "+recentDelivery+"))", product.ID, sku.ID, []string{"paid", "fulfilling", "partially_delivered", "partially_refunded"}, "delivered", startedAt).Scan(&owed).Error; err != nil {
+			return err
+		}
+		remaining = stock - sku.ManualStockLocked - int(owed)
+		// An administrative stop must keep local sellable stock at zero, even
+		// while retaining the real supplier quote for later reactivation.
+		if remaining < 0 || !product.IsActive || !sku.IsActive {
+			remaining = 0
+		}
+		now := time.Now().UTC()
+		if err := tx.Model(&mappingdomain.ReadOnlyBinding{}).Where("id = ?", current.ID).Updates(map[string]interface{}{"upstream_stock": stock, "upstream_price": price, "quoted_at": startedAt, "updated_at": now}).Error; err != nil {
+			return err
+		}
+		if err := tx.Model(&productdomain.ProductSKU{}).Where("id = ?", sku.ID).Updates(map[string]interface{}{"manual_stock_total": remaining, "updated_at": now}).Error; err != nil {
+			return err
+		}
+		return tx.Model(&productdomain.Product{}).Where("id = ?", product.ID).Updates(map[string]interface{}{"manual_stock_total": remaining, "updated_at": now}).Error
+	})
+	return remaining, err
 }

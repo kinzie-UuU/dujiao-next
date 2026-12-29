@@ -38,6 +38,20 @@ func TestFangfangPackedGmailPreservesRecoveryTOTPAndNotes(t *testing.T) {
 	}
 }
 
+func TestFangfangGmailRejectsNoncanonicalTOTP(t *testing.T) {
+	for _, bad := range []string{"JBSWY3DPEHPK3PXPA", "JBSWY3DPEHPK3PXPAB"} {
+		for _, account := range []json.RawMessage{
+			packedGmailAccount("test@gmail.com|demo|recovery@example.org|" + bad),
+			json.RawMessage(`{"user":"test@gmail.com","password":"demo","verifyEmail":"` + bad + `"}`),
+			json.RawMessage(`{"user":"test@gmail.com","password":"demo","otherInfo":"` + bad + `"}`),
+		} {
+			if _, _, err := FormatFangfangGmailAccount(account); err == nil {
+				t.Fatal("noncanonical Gmail factor accepted")
+			}
+		}
+	}
+}
+
 func TestFangfangPurchasePackedGmailUsesSharedValidation(t *testing.T) {
 	for _, tc := range []struct {
 		name, product string
@@ -47,7 +61,7 @@ func TestFangfangPurchasePackedGmailUsesSharedValidation(t *testing.T) {
 		{"gmail", FangfangGmailProductID, []json.RawMessage{packedGmailAccount(packedGmailUser)}, true},
 		{"duplicate gmail", FangfangGmailProductID, []json.RawMessage{packedGmailAccount(packedGmailUser), packedGmailAccount(strings.Replace(packedGmailUser, "aged.account", "AGED.ACCOUNT", 1))}, false},
 		{"invalid gmail", FangfangGmailProductID, []json.RawMessage{packedGmailAccount(packedGmailUser + "\n")}, false},
-		{"plus unchanged", "6a4b4d7d1827db4ca39bb8be", []json.RawMessage{packedGmailAccount(packedGmailUser)}, false},
+		{"old plus unchanged", FangfangPlusVIPProductID, []json.RawMessage{packedGmailAccount(packedGmailUser)}, false},
 		{"muse unchanged", "6aeedc6cadf360530f5faf80", []json.RawMessage{packedGmailAccount(packedGmailUser)}, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -73,5 +87,37 @@ func TestFangfangPurchasePackedGmailUsesSharedValidation(t *testing.T) {
 				fangfangRequirePurchaseKind(t, err, "uncertain")
 			}
 		})
+	}
+}
+
+func TestFangfangGmailStructuredReceiptAndConflictingFactors(t *testing.T) {
+	for _, tc := range []struct{ verify, other, want string }{
+		{"JBSWY3DPEHPK3PXP", "备注：首次登录", "----JBSWY3DPEHPK3PXP"},
+		{"recovery@example.net", "Note: first login", "recovery@example.net"},
+		{"recovery@example.net", "", "recovery@example.net"},
+		{"JBSWY3DPEHPK3PXP", "AAAAAAAAAAAAAAAA", ""},
+		{"JBSWY3DPEHPK3PXP", "unknown", ""},
+		{"", "Note: first login", ""},
+	} {
+		raw, _ := json.Marshal(map[string]string{"user": "aged@gmail.com", "password": " pass ", "verifyEmail": tc.verify, "otherInfo": tc.other})
+		got, _, err := FormatFangfangGmailAccount(raw)
+		if tc.want == "" && err == nil || tc.want != "" && (err != nil || got != "aged@gmail.com---- pass ----"+tc.want) {
+			t.Error("incorrect structured Gmail delivery")
+		}
+	}
+	if _, _, err := FormatFangfangGmailAccount(packedGmailAccount("aged@gmail.com|pass|JBSWY3DPEHPK3PXP|AAAAAAAAAAAAAAAA")); err == nil {
+		t.Error("conflicting packed factors accepted")
+	}
+}
+
+func TestFangfangGmailSingleRecoveryField(t *testing.T) {
+	for third, want := range map[string]string{
+		"recovery@example.org": "recovery@example.org", "JBSWY3DPEHPK3PXP": "----JBSWY3DPEHPK3PXP",
+		"": "", "unknown": "", "recovery@example.org|": "",
+	} {
+		got, _, err := FormatFangfangGmailAccount(packedGmailAccount("one@gmail.com|pw|" + third))
+		if want == "" && err == nil || want != "" && (err != nil || got != "one@gmail.com----pw----"+want) {
+			t.Fatal("invalid handling of recovery field")
+		}
 	}
 }

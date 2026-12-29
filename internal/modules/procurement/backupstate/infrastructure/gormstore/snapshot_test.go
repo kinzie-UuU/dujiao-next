@@ -25,7 +25,7 @@ func TestSnapshotUsesPersistedBindingWithoutStoringSecret(t *testing.T) {
 	if err := db.Create(&conn).Error; err != nil {
 		t.Fatal(err)
 	}
-	b := mappingdomain.ReadOnlyBinding{ConnectionID: conn.ID, LocalProductID: in.productID, LocalSKUID: in.skuID, UpstreamProductID: 2, UpstreamSKUCode: "6a4b4d7d1827db4ca39bb8be", Currency: "USD"}
+	b := mappingdomain.ReadOnlyBinding{ConnectionID: conn.ID, LocalProductID: in.productID, LocalSKUID: in.skuID, UpstreamProductID: backupstate.UpstreamPlusStableID, UpstreamSKUCode: backupstate.UpstreamPlusProductID, Currency: "USD", CreatedAt: time.Date(2025, 8, 12, 4, 0, 0, 0, time.UTC)}
 	if err := db.Create(&b).Error; err != nil {
 		t.Fatal(err)
 	}
@@ -43,7 +43,7 @@ func TestSnapshotUsesPersistedBindingWithoutStoringSecret(t *testing.T) {
 	if err := json.Unmarshal([]byte(stored.SnapshotJSON), &snap); err != nil {
 		t.Fatal(err)
 	}
-	if snap.ConnectionID != 4 || snap.UpstreamProductID != b.UpstreamSKUCode || snap.Quantity != 1 || snap.PreflightMaxUSD != "5.29" || snap.IdempotencyKey == "" || !sha256Hex(snap.ConnectionSHA256) {
+	if snap.ConnectionID != 4 || snap.UpstreamProductID != b.UpstreamSKUCode || snap.Quantity != 1 || snap.PreflightMaxUSD != "5.28999999" || snap.IdempotencyKey == "" || !sha256Hex(snap.ConnectionSHA256) {
 		t.Fatalf("invalid snapshot %+v", snap)
 	}
 	if err := prepareSnapshot(db, c.ID, time.Now()); err == nil {

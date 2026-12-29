@@ -66,12 +66,21 @@ func beginBound(ctx context.Context, db *gorm.DB, claimID uint, decrypt func(str
 		if err != nil || !limit.IsPositive() || strings.TrimSpace(snap.PreflightMaxUSD) != snap.PreflightMaxUSD {
 			return denied
 		}
-		if (claim.Product == backupstate.Muse && snap.UpstreamProductID != backupstate.UpstreamMuseProductID) || (claim.Product == backupstate.Plus && snap.UpstreamProductID != backupstate.UpstreamPlusProductID) || (claim.Product == backupstate.Gmail && snap.UpstreamProductID != backupstate.UpstreamGmailProductID) || (claim.Product != backupstate.Muse && claim.Product != backupstate.Plus && claim.Product != backupstate.Gmail) {
+		if (claim.Product == backupstate.Muse && snap.UpstreamProductID != backupstate.UpstreamMuseProductID) || (claim.Product == backupstate.Plus && (snap.ConnectionID != 4 || snap.UpstreamProductID != backupstate.UpstreamPlusProductID || snap.PreflightMaxUSD != backupstate.PlusPreflightMaxUSD)) || (claim.Product == backupstate.Gmail && (snap.UpstreamProductID != backupstate.UpstreamGmailProductID || snap.PreflightMaxUSD != backupstate.GmailPreflightMaxUSD)) || (claim.Product == backupstate.GmailVIP && (snap.ConnectionID != 4 || snap.UpstreamProductID != backupstate.UpstreamGmailVIPProductID || snap.PreflightMaxUSD != backupstate.GmailVIPPreflightMaxUSD)) || (claim.Product != backupstate.Muse && claim.Product != backupstate.Plus && claim.Product != backupstate.Gmail && claim.Product != backupstate.GmailVIP) {
 			return denied
 		}
 		// Rebinding after snapshot creation must invalidate a pending supplier POST.
 		var bindings []mappingdomain.ReadOnlyBinding
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("local_product_id = ? AND local_sku_id = ?", claim.ProductID, claim.SKUID).Find(&bindings).Error; err != nil || len(bindings) != 1 || bindings[0].ConnectionID != snap.ConnectionID || bindings[0].UpstreamSKUCode != snap.UpstreamProductID || bindings[0].Currency != "USD" {
+			return denied
+		}
+		if claim.Product == backupstate.GmailVIP && (bindings[0].ConnectionID != 4 || bindings[0].UpstreamProductID != backupstate.UpstreamGmailVIPStableID) {
+			return denied
+		}
+		if claim.Product == backupstate.Plus && (bindings[0].ConnectionID != 4 || bindings[0].UpstreamProductID != backupstate.UpstreamPlusStableID) {
+			return denied
+		}
+		if (claim.Product == backupstate.Plus || claim.Product == backupstate.GmailVIP) && !backupstate.PaymentAfterBinding(claim.Product, order.PaidAt, order.CreatedAt, bindings[0].CreatedAt) {
 			return denied
 		}
 		if err := policy(tx, claim.ID); err != nil {

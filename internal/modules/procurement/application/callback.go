@@ -20,6 +20,9 @@ func (s *Service) HandleUpstreamCallback(procurementOrderID uint, upstreamStatus
 		return procurementcontract.ErrNotFound
 	}
 
+	if local, err := s.deliveryOrder(procOrder.LocalOrderID); err != nil || local == nil {
+		return err
+	}
 	now := time.Now()
 	upstreamStatus = strings.ToLower(strings.TrimSpace(upstreamStatus))
 
@@ -149,7 +152,7 @@ func isUpstreamTransitionAllowed(current, upstreamStatus string) bool {
 	switch upstreamStatus {
 	case "delivered", "completed", "fulfilled", "canceled":
 		switch current {
-		case constants.ProcurementStatusFulfilled, constants.ProcurementStatusCompleted,
+		case constants.ProcurementStatusUncertain, constants.ProcurementStatusFulfilled, constants.ProcurementStatusCompleted,
 			constants.ProcurementStatusRefunded, constants.ProcurementStatusCanceled:
 			return false
 		}

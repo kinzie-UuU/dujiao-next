@@ -53,7 +53,8 @@ func (r *Reader) UpdateStatusIfCurrent(id uint, fromStatuses []string, status st
 // MapOrder 将订单域的持久化实体收窄为采购上下文快照。
 func MapOrder(order orderdomain.Order) procurementdomain.LocalOrder {
 	result := procurementdomain.LocalOrder{
-		ID: order.ID, OrderNo: order.OrderNo, ParentID: order.ParentID,
+		DeliveryVersion: order.DeliveryVersion,
+		ID:              order.ID, OrderNo: order.OrderNo, ParentID: order.ParentID,
 		UserID: order.UserID, GuestEmail: order.GuestEmail, Status: order.Status,
 		Currency: order.Currency, TotalAmount: order.TotalAmount, RefundedAmount: order.RefundedAmount,
 		Items:    make([]procurementdomain.LocalOrderItem, 0, len(order.Items)),

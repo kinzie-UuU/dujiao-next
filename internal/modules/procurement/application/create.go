@@ -14,14 +14,39 @@ import (
 	"github.com/google/uuid"
 )
 
+// Both the order and its root must have opted in at creation, including
+// when a delayed task addresses a child directly.
+func (s *Service) deliveryOrder(id uint) (*procurementdomain.LocalOrder, error) {
+	order, err := s.orderRepo.GetByID(id)
+	if err != nil {
+		return nil, err
+	}
+	if order == nil {
+		return nil, procurementcontract.ErrOrderNotFound
+	}
+	if order.DeliveryVersion != 1 {
+		return nil, nil
+	}
+	if order.ParentID != nil {
+		parent, err := s.orderRepo.GetByID(*order.ParentID)
+		if err != nil {
+			return nil, err
+		}
+		if parent == nil || parent.DeliveryVersion != 1 {
+			return nil, nil
+		}
+	}
+	return order, nil
+}
+
 // CreateForOrder 为已支付订单创建采购单（上游交付类型）
 func (s *Service) CreateForOrder(orderID uint) error {
-	order, err := s.orderRepo.GetByID(orderID)
+	order, err := s.deliveryOrder(orderID)
 	if err != nil {
 		return fmt.Errorf("load order: %w", err)
 	}
 	if order == nil {
-		return procurementcontract.ErrOrderNotFound
+		return nil
 	}
 
 	// 父订单有子订单：遍历子订单
@@ -29,7 +54,7 @@ func (s *Service) CreateForOrder(orderID uint) error {
 		var childErrors []error
 		for i := range order.Children {
 			child := &order.Children[i]
-			if !s.hasUpstreamItems(child) {
+			if child.DeliveryVersion != 1 || !s.hasUpstreamItems(child) {
 				continue
 			}
 			if err := s.createProcurementForSingleOrder(child); err != nil {

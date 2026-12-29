@@ -30,6 +30,11 @@ func (s *Service) SubmitToUpstream(procurementOrderID uint) error {
 		return procurementcontract.ErrStatusInvalid
 	}
 
+	localOrder, err := s.deliveryOrder(procOrder.LocalOrderID)
+	if err != nil || localOrder == nil {
+		return err
+	}
+
 	// Legacy rows may already have reached a supplier. Do not infer "never sent"
 	// from a missing receipt or retry counter after upgrading.
 	if procOrder.SubmissionVersion != 1 || procOrder.SubmittedAt != nil || procOrder.SubmissionRequestSHA256 != "" {
@@ -47,16 +52,6 @@ func (s *Service) SubmitToUpstream(procurementOrderID uint) error {
 		return nil // 永久性错误，不重试
 	}
 
-	// 加载本地订单获取 SKU 信息
-	localOrder, err := s.orderRepo.GetByID(procOrder.LocalOrderID)
-	if err != nil {
-		s.markProcurementError(procOrder, fmt.Sprintf("load local order failed: %v", err))
-		return fmt.Errorf("load local order: %w", err)
-	}
-	if localOrder == nil {
-		s.rejectProcurement(procOrder, fmt.Sprintf("local order %d not found", procOrder.LocalOrderID))
-		return nil // 永久性错误，不重试
-	}
 	if localOrder.Status != constants.OrderStatusPaid && localOrder.Status != constants.OrderStatusFulfilling {
 		s.rejectProcurement(procOrder, "local order is no longer awaiting fulfillment")
 		return nil
@@ -78,30 +73,11 @@ func (s *Service) SubmitToUpstream(procurementOrderID uint) error {
 		return nil // 永久性错误，不重试
 	}
 
-	// 构建上游请求
-	req := procurementcontract.CreateOrderRequest{
-		ProcurementCreatedAt: procOrder.CreatedAt,
-		SKUID:                upstreamSKUID,
-		Quantity:             item.Quantity,
-		DownstreamOrderNo:    localOrder.OrderNo,
-		TraceID:              procOrder.TraceID,
-		CallbackURL:          connection.CallbackURL(),
-	}
-
-	// 传递人工表单数据（如有）
-	if len(item.ManualFormSubmissionJSON) > 0 {
-		req.ManualFormData = item.ManualFormSubmissionJSON
-	}
-
-	requestBytes, err := json.Marshal(struct {
-		ConnectionID uint
-		Request      procurementcontract.CreateOrderRequest
-	}{procOrder.ConnectionID, req})
+	req, digest, err := submissionRequest(procOrder, localOrder, upstreamSKUID, connection)
 	if err != nil {
 		return err
 	}
-	sum := sha256.Sum256(requestBytes)
-	claimed, err := s.procRepo.BeginSubmission(procOrder.ID, procOrder.Status, hex.EncodeToString(sum[:]), connection.IdentitySHA256(), time.Now())
+	claimed, err := s.procRepo.BeginSubmission(procOrder.ID, procOrder.Status, digest, connection.IdentitySHA256(), time.Now())
 	if err != nil {
 		return err
 	}
@@ -282,4 +258,31 @@ func (s *Service) markSubmissionUncertain(procOrder *procurementdomain.Order, me
 		s.notifyProcurementFailure(procOrder, message)
 	}
 	return nil
+}
+
+func submissionRequest(procOrder *procurementdomain.Order, localOrder *procurementdomain.LocalOrder, upstreamSKUID uint, connection procurementcontract.UpstreamConnection) (procurementcontract.CreateOrderRequest, string, error) {
+	item := localOrder.Items[0]
+	req := procurementcontract.CreateOrderRequest{
+		ProcurementCreatedAt: procOrder.CreatedAt,
+		SKUID:                upstreamSKUID,
+		Quantity:             item.Quantity,
+		DownstreamOrderNo:    localOrder.OrderNo,
+		TraceID:              procOrder.TraceID,
+		CallbackURL:          connection.CallbackURL(),
+	}
+
+	// 传递人工表单数据（如有）
+	if len(item.ManualFormSubmissionJSON) > 0 {
+		req.ManualFormData = item.ManualFormSubmissionJSON
+	}
+
+	requestBytes, err := json.Marshal(struct {
+		ConnectionID uint
+		Request      procurementcontract.CreateOrderRequest
+	}{procOrder.ConnectionID, req})
+	if err != nil {
+		return req, "", err
+	}
+	sum := sha256.Sum256(requestBytes)
+	return req, hex.EncodeToString(sum[:]), nil
 }

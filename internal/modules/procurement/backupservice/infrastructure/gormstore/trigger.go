@@ -19,6 +19,26 @@ type Enqueuer interface {
 	EnqueueBackupProcurementSubmit(payload queue.BackupProcurementSubmitPayload) error
 }
 
+// Check both versions before enqueueing an existing claim or opening a
+// receipt. Claim creation and transition recheck under the order locks.
+func newDeliveryOrder(db *gorm.DB, id uint) (bool, error) {
+	var order orderdomain.Order
+	if err := db.Select("id", "parent_id", "delivery_version").First(&order, id).Error; err != nil {
+		return false, err
+	}
+	if order.DeliveryVersion != 1 {
+		return false, nil
+	}
+	if order.ParentID == nil {
+		return true, nil
+	}
+	var parent orderdomain.Order
+	if err := db.Select("delivery_version").First(&parent, *order.ParentID).Error; err != nil {
+		return false, err
+	}
+	return parent.DeliveryVersion == 1, nil
+}
+
 // PlusTrigger claims a paid Plus order, persists the immutable snapshot, then
 // enqueues the bound worker. It never contacts the supplier itself.
 type PlusTrigger struct {
@@ -53,25 +73,27 @@ func (t *PaidTrigger) OnOrderPaid(orderID uint) error {
 		return nil
 	}
 	item := items[0]
-	var product backupstate.Product
-	switch {
-	case item.ProductID == backupstate.LocalMuseProductID && item.SKUID == backupstate.LocalMuseSKUID:
-		product = backupstate.Muse
-	case item.ProductID == backupstate.LocalGmailProductID && item.SKUID == backupstate.LocalGmailSKUID:
-		product = backupstate.Gmail
-	case item.ProductID == backupstate.LocalPlusProductID && item.SKUID == backupstate.LocalPlusSKUID:
-		eligible, err := plusPaymentAfterBinding(t.DB, orderID)
+	product, ok := backupstate.PaidProductForPin(item.ProductID, item.SKUID)
+	if !ok {
+		return nil
+	}
+	allowed, err := newDeliveryOrder(t.DB, orderID)
+	if err != nil {
+		return errTriggerUnavailable
+	}
+	if !allowed {
+		return nil
+	}
+	if product == backupstate.Plus || product == backupstate.GmailVIP {
+		eligible, err := paymentAfterBinding(t.DB, product, orderID)
 		if err != nil {
 			return errTriggerUnavailable
 		}
 		if !eligible {
 			return nil
 		}
-		product = backupstate.Plus
-	default:
-		return nil
 	}
-	_, err := t.claimSnapshotEnqueue(orderID, product, 0)
+	_, err = t.claimSnapshotEnqueue(orderID, product, 0)
 	return err
 }
 
@@ -86,8 +108,8 @@ func (t *PlusTrigger) claimSnapshotEnqueue(orderID uint, product backupstate.Pro
 	}
 	var claimID uint
 	err := t.DB.Transaction(func(tx *gorm.DB) error {
-		if product == backupstate.Plus {
-			eligible, err := plusPaymentAfterBinding(tx, orderID)
+		if product == backupstate.Plus || product == backupstate.GmailVIP {
+			eligible, err := paymentAfterBinding(tx, product, orderID)
 			if err != nil || !eligible {
 				return errTriggerUnavailable
 			}
@@ -114,6 +136,8 @@ func (t *PlusTrigger) claimSnapshotEnqueue(orderID uint, product backupstate.Pro
 		switch product {
 		case backupstate.Muse:
 			claim, err = claimstore.ClaimMuse(tx, orderID)
+		case backupstate.GmailVIP:
+			claim, err = claimstore.ClaimGmailVIP(tx, orderID)
 		case backupstate.Gmail:
 			claim, err = claimstore.ClaimGmail(tx, orderID)
 		case backupstate.Plus:

@@ -35,6 +35,10 @@ func StructuralPolicy(tx *gorm.DB, claimID uint) error {
 		if c.ProductID != backupstate.LocalMuseProductID || c.SKUID != backupstate.LocalMuseSKUID || snap.LocalProductID != backupstate.LocalMuseProductID || snap.LocalSKUID != backupstate.LocalMuseSKUID || snap.UpstreamProductID != backupstate.UpstreamMuseProductID {
 			return errors.New("backup purchase policy unavailable")
 		}
+	case backupstate.GmailVIP:
+		if c.ProductID != backupstate.LocalGmailVIPProductID || c.SKUID != backupstate.LocalGmailVIPSKUID || snap.LocalProductID != backupstate.LocalGmailVIPProductID || snap.LocalSKUID != backupstate.LocalGmailVIPSKUID || snap.UpstreamProductID != backupstate.UpstreamGmailVIPProductID {
+			return errors.New("backup purchase policy unavailable")
+		}
 	case backupstate.Gmail:
 		if c.ProductID != backupstate.LocalGmailProductID || c.SKUID != backupstate.LocalGmailSKUID || snap.LocalProductID != backupstate.LocalGmailProductID || snap.LocalSKUID != backupstate.LocalGmailSKUID || snap.UpstreamProductID != backupstate.UpstreamGmailProductID {
 			return errors.New("backup purchase policy unavailable")
@@ -43,30 +47,43 @@ func StructuralPolicy(tx *gorm.DB, claimID uint) error {
 		if c.ProductID != backupstate.LocalPlusProductID || c.SKUID != backupstate.LocalPlusSKUID || snap.LocalProductID != backupstate.LocalPlusProductID || snap.LocalSKUID != backupstate.LocalPlusSKUID || snap.UpstreamProductID != backupstate.UpstreamPlusProductID {
 			return errors.New("backup purchase policy unavailable")
 		}
-		eligible, err := plusPaymentAfterBinding(tx, c.LocalOrderID)
+	default:
+		return errors.New("backup purchase policy unavailable")
+	}
+	if c.Product == backupstate.Plus || c.Product == backupstate.GmailVIP {
+		eligible, err := paymentAfterBinding(tx, c.Product, c.LocalOrderID)
 		if err != nil || !eligible {
 			return errors.New("backup purchase policy unavailable")
 		}
-	default:
-		return errors.New("backup purchase policy unavailable")
 	}
 	return nil
 }
 
-// A new Plus binding is the activation boundary. Old paid orders must never
+// A new Plus or Gmail VIP binding is the activation boundary. Old paid orders must never
 // become purchases when callbacks, queued jobs, or recovery are replayed.
 // Receipt recovery bypasses Begin and retains the original submitted purchase.
-func plusPaymentAfterBinding(db *gorm.DB, orderID uint) (bool, error) {
+func paymentAfterBinding(db *gorm.DB, product backupstate.Product, orderID uint) (bool, error) {
+	productID, skuID := uint(backupstate.LocalPlusProductID), uint(backupstate.LocalPlusSKUID)
+	stableID, nativeID := backupstate.UpstreamPlusStableID, backupstate.UpstreamPlusProductID
+	if product == backupstate.GmailVIP {
+		productID, skuID = backupstate.LocalGmailVIPProductID, backupstate.LocalGmailVIPSKUID
+		stableID, nativeID = backupstate.UpstreamGmailVIPStableID, backupstate.UpstreamGmailVIPProductID
+	} else if product != backupstate.Plus {
+		return false, errTriggerUnavailable
+	}
 	var order orderdomain.Order
 	if err := db.First(&order, orderID).Error; err != nil {
 		return false, err
 	}
 	var bindings []mappingdomain.ReadOnlyBinding
-	if err := db.Where("local_product_id = ? AND local_sku_id = ?", backupstate.LocalPlusProductID, backupstate.LocalPlusSKUID).Find(&bindings).Error; err != nil {
+	if err := db.Where("local_product_id = ? AND local_sku_id = ?", productID, skuID).Find(&bindings).Error; err != nil {
 		return false, err
 	}
-	if len(bindings) != 1 || bindings[0].UpstreamProductID != 2 || bindings[0].UpstreamSKUCode != backupstate.UpstreamPlusProductID || bindings[0].CreatedAt.IsZero() || order.PaidAt == nil {
+	if len(bindings) != 1 || bindings[0].ConnectionID != 4 || bindings[0].Currency != "USD" || bindings[0].UpstreamProductID != stableID || bindings[0].UpstreamSKUCode != nativeID {
+		if product == backupstate.GmailVIP {
+			return false, errTriggerUnavailable
+		}
 		return false, nil
 	}
-	return order.PaidAt.After(bindings[0].CreatedAt), nil
+	return backupstate.PaymentAfterBinding(product, order.PaidAt, order.CreatedAt, bindings[0].CreatedAt), nil
 }
