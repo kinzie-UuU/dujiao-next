@@ -3,10 +3,10 @@ package application
 import (
 	"testing"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/shared/money"
-	"github.com/dujiao-next/internal/upstream"
+	"uuuaigc.com/api/internal/shared/money"
+	"uuuaigc.com/api/internal/upstream"
 
 	"github.com/shopspring/decimal"
 )

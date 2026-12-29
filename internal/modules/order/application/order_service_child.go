@@ -5,11 +5,11 @@ import (
 	"strings"
 	"time"
 
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/logger"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/logger"
 )
 
 // cancelOrderWithChildren 取消父订单并级联子订单

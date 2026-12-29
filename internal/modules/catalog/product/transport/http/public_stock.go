@@ -3,12 +3,12 @@ package producthttp
 import (
 	"strings"
 
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	domaincatalog "github.com/dujiao-next/internal/modules/catalog"
+	"uuuaigc.com/api/internal/constants"
+	domaincatalog "uuuaigc.com/api/internal/modules/catalog"
 )
 
 func (h *PublicHandler) decorateProductStock(product *productdomain.Product, item *publicProductView) {

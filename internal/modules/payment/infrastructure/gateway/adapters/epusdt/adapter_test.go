@@ -5,11 +5,11 @@ import (
 	"errors"
 	"testing"
 
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/epusdt"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/modules/payment/infrastructure/gateway/epusdt"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func TestEpusdtAdapter_Type(t *testing.T) {

@@ -19,7 +19,7 @@
         :telegram-enabled="telegramEnabled"
         :telegram-bound="telegramBound"
         :loading-telegram-binding="userProfileStore.loadingTelegramBinding"
-        :avatar-url="userProfileStore.telegramBinding?.avatar_url || ''"
+        :avatar-url="isLegacySiteUrl(userProfileStore.telegramBinding?.avatar_url) ? '' : userProfileStore.telegramBinding?.avatar_url || ''"
         :telegram-display-name="telegramDisplayName"
         :provider-user-id="userProfileStore.telegramBinding?.provider_user_id || '-'"
         :formatted-auth-at="formatDate(userProfileStore.telegramBinding?.auth_at) || '-'"
@@ -44,7 +44,7 @@
         :loading-google-binding="userProfileStore.loadingGoogleBinding"
         :client-id="googleClientID"
         :locale="googleButtonLocale"
-        :avatar-url="userProfileStore.googleBinding?.avatar_url || ''"
+        :avatar-url="isLegacySiteUrl(userProfileStore.googleBinding?.avatar_url) ? '' : userProfileStore.googleBinding?.avatar_url || ''"
         :google-display-name="googleDisplayName"
         :email="userProfileStore.googleBinding?.email || userProfileStore.googleBinding?.username || ''"
         :provider-user-id="userProfileStore.googleBinding?.provider_user_id || '-'"
@@ -112,6 +112,7 @@ import { useTelegramMiniAppStore } from '../../stores/telegramMiniApp'
 import { useUserProfileStore } from '../../stores/userProfile'
 import { useUserAuthStore } from '../../stores/userAuth'
 import { buildTelegramMiniAppEntryLink, isTelegramUrlEnvironment, openTelegramCompatibleLink } from '../../utils/telegramMiniApp'
+import { isLegacySiteUrl } from '../../utils/storefrontBrand'
 import { canUnbindExternalIdentity } from '../../utils/externalIdentity'
 import { detectGoogleIdentityUXMode } from '../../utils/googleIdentity'
 import {
@@ -503,7 +504,7 @@ const startTelegramOidcBind = async () => {
     sessionStorage.setItem('tg_oidc_intent', 'bind')
     const res = await userProfileAPI.telegramOidcBindStart()
     const url = String(res?.data?.data?.auth_url || '')
-    if (!url) {
+    if (!url || isLegacySiteUrl(url)) {
       securityAlert.value = {
         level: 'error',
         message: t('personalCenter.security.telegramOidcBindFailed'),

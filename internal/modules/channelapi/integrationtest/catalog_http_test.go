@@ -8,26 +8,26 @@ import (
 	"testing"
 	"time"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	categoryapp "github.com/dujiao-next/internal/modules/catalog/category/application"
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
+	categoryapp "uuuaigc.com/api/internal/modules/catalog/category/application"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
 
-	productgormstore "github.com/dujiao-next/internal/modules/catalog/product/store/gormstore"
+	productgormstore "uuuaigc.com/api/internal/modules/catalog/product/store/gormstore"
 
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	settingsstore "github.com/dujiao-next/internal/modules/settings/infrastructure/gormstore"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	settingsstore "uuuaigc.com/api/internal/modules/settings/infrastructure/gormstore"
 
-	"github.com/dujiao-next/internal/constants"
-	categorygormstore "github.com/dujiao-next/internal/modules/catalog/category/infrastructure/gormstore"
-	productapplication "github.com/dujiao-next/internal/modules/catalog/product/application"
-	channeltransport "github.com/dujiao-next/internal/modules/channelapi/transport/http"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/gin-gonic/gin"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
+	categorygormstore "uuuaigc.com/api/internal/modules/catalog/category/infrastructure/gormstore"
+	productapplication "uuuaigc.com/api/internal/modules/catalog/product/application"
+	channeltransport "uuuaigc.com/api/internal/modules/channelapi/transport/http"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 type channelCatalogTestResponse struct {

@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	channelclientcontract "github.com/dujiao-next/internal/modules/channelclient/contract"
-	channelclientdomain "github.com/dujiao-next/internal/modules/channelclient/domain"
-	"github.com/dujiao-next/internal/upstream"
+	channelclientcontract "uuuaigc.com/api/internal/modules/channelclient/contract"
+	channelclientdomain "uuuaigc.com/api/internal/modules/channelclient/domain"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 var _ channelclientcontract.Store = (*storeStub)(nil)

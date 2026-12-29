@@ -5,16 +5,16 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/dujiao-next/internal/shared/operationaudit"
+	"uuuaigc.com/api/internal/shared/operationaudit"
 
-	mappingapp "github.com/dujiao-next/internal/modules/catalog/mapping/application"
-	mappingcontract "github.com/dujiao-next/internal/modules/catalog/mapping/contract"
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	siteconnectioncontract "github.com/dujiao-next/internal/modules/siteconnection/contract"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
-	"github.com/dujiao-next/internal/upstream"
+	mappingapp "uuuaigc.com/api/internal/modules/catalog/mapping/application"
+	mappingcontract "uuuaigc.com/api/internal/modules/catalog/mapping/contract"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	siteconnectioncontract "uuuaigc.com/api/internal/modules/siteconnection/contract"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
+	"uuuaigc.com/api/internal/upstream"
 
 	"github.com/gin-gonic/gin"
 )

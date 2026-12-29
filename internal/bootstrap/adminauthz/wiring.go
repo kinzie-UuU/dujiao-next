@@ -1,8 +1,8 @@
 package adminauthzwiring
 
 import (
-	"github.com/dujiao-next/internal/app/container"
-	adminauthztransport "github.com/dujiao-next/internal/modules/identity/adminauthorization/transport/http"
+	"uuuaigc.com/api/internal/app/container"
+	adminauthztransport "uuuaigc.com/api/internal/modules/identity/adminauthorization/transport/http"
 )
 
 func NewHandler(c *container.Container) *adminauthztransport.AdminHandler {

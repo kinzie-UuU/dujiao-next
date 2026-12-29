@@ -6,15 +6,15 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	procurementcontract "github.com/dujiao-next/internal/modules/procurement/contract"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
-	"github.com/dujiao-next/internal/modules/procurement/infrastructure/orderreader"
-	securestoreserializer "github.com/dujiao-next/internal/securestore/serializer"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	procurementcontract "uuuaigc.com/api/internal/modules/procurement/contract"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
+	"uuuaigc.com/api/internal/modules/procurement/infrastructure/orderreader"
+	securestoreserializer "uuuaigc.com/api/internal/securestore/serializer"
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"

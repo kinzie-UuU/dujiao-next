@@ -10,8 +10,9 @@ import (
 	"net"
 	"net/http"
 
-	downstreamcontract "github.com/dujiao-next/internal/modules/downstreamcallback/contract"
-	"github.com/dujiao-next/internal/upstream"
+	downstreamcontract "uuuaigc.com/api/internal/modules/downstreamcallback/contract"
+	"uuuaigc.com/api/internal/shared/egress"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 const signaturePath = "/api/v1/upstream/callback"
@@ -35,6 +36,9 @@ func NewWithHTTPClient(client *http.Client) *Client {
 }
 
 func (c *Client) Send(ctx context.Context, request downstreamcontract.DeliveryRequest) error {
+	if egress.BlockedURL(request.URL) {
+		return egress.ErrBlocked
+	}
 	body, err := json.Marshal(request.Payload)
 	if err != nil {
 		return errors.New("callback payload encoding failed")

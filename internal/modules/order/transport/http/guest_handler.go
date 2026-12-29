@@ -4,12 +4,12 @@ import (
 	"errors"
 	"strings"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	orderpresenter "github.com/dujiao-next/internal/modules/order/transport/presenter"
-	reseller "github.com/dujiao-next/internal/modules/reseller/contract"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	orderpresenter "uuuaigc.com/api/internal/modules/order/transport/presenter"
+	reseller "uuuaigc.com/api/internal/modules/reseller/contract"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

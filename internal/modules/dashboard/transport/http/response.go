@@ -1,6 +1,6 @@
 package dashboardhttp
 
-import dashboardcontract "github.com/dujiao-next/internal/modules/dashboard/contract"
+import dashboardcontract "uuuaigc.com/api/internal/modules/dashboard/contract"
 
 type inventoryAlertResponse struct {
 	ProductID       uint                   `json:"product_id"`

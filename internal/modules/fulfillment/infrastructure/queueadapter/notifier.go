@@ -3,9 +3,9 @@ package queueadapter
 import (
 	"strings"
 
-	fulfillmentapp "github.com/dujiao-next/internal/modules/fulfillment/application"
+	fulfillmentapp "uuuaigc.com/api/internal/modules/fulfillment/application"
 
-	"github.com/dujiao-next/internal/queue"
+	"uuuaigc.com/api/internal/queue"
 )
 
 // BotNotifier 把平台队列适配成交付通知端口。

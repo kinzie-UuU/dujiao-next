@@ -6,11 +6,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/cache"
-	dashboardcontract "github.com/dujiao-next/internal/modules/dashboard/contract"
-	reportingapp "github.com/dujiao-next/internal/modules/reporting/application"
-	reportingdomain "github.com/dujiao-next/internal/modules/reporting/domain"
-	settingsstorefront "github.com/dujiao-next/internal/modules/settings/schema/storefront"
+	"uuuaigc.com/api/internal/cache"
+	dashboardcontract "uuuaigc.com/api/internal/modules/dashboard/contract"
+	reportingapp "uuuaigc.com/api/internal/modules/reporting/application"
+	reportingdomain "uuuaigc.com/api/internal/modules/reporting/domain"
+	settingsstorefront "uuuaigc.com/api/internal/modules/settings/schema/storefront"
 )
 
 const dashboardCacheTTL = 45 * time.Second

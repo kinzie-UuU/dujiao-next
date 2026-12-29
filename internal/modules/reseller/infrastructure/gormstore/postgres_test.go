@@ -7,14 +7,14 @@ import (
 	"testing"
 	"time"
 
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func TestResellerRepositoryPostgresActiveUniqueIndex(t *testing.T) {

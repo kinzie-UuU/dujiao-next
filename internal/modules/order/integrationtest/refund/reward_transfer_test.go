@@ -5,17 +5,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	affiliateapp "github.com/dujiao-next/internal/modules/affiliate/application"
-	affiliatedomain "github.com/dujiao-next/internal/modules/affiliate/domain"
-	affiliatestore "github.com/dujiao-next/internal/modules/affiliate/infrastructure/gormstore"
-	refundapp "github.com/dujiao-next/internal/modules/order/application/refund"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	settingsstore "github.com/dujiao-next/internal/modules/settings/infrastructure/gormstore"
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/internal/constants"
+	affiliateapp "uuuaigc.com/api/internal/modules/affiliate/application"
+	affiliatedomain "uuuaigc.com/api/internal/modules/affiliate/domain"
+	affiliatestore "uuuaigc.com/api/internal/modules/affiliate/infrastructure/gormstore"
+	refundapp "uuuaigc.com/api/internal/modules/order/application/refund"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	settingsstore "uuuaigc.com/api/internal/modules/settings/infrastructure/gormstore"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func TestTransferredRewardRefundBalanceAndLedger(t *testing.T) {

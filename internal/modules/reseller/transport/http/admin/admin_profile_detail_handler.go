@@ -3,14 +3,14 @@ package adminhttp
 import (
 	"errors"
 
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
 
-	resellermodule "github.com/dujiao-next/internal/modules/reseller/contract"
-	dto "github.com/dujiao-next/internal/modules/reseller/transport/http/presenter"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	resellermodule "uuuaigc.com/api/internal/modules/reseller/contract"
+	dto "uuuaigc.com/api/internal/modules/reseller/transport/http/presenter"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

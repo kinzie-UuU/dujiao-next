@@ -3,7 +3,7 @@ package emailverificationcontract
 import (
 	"time"
 
-	emailverificationdomain "github.com/dujiao-next/internal/modules/identity/emailverification/domain"
+	emailverificationdomain "uuuaigc.com/api/internal/modules/identity/emailverification/domain"
 )
 
 type Store interface {

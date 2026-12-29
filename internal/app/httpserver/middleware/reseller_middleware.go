@@ -4,10 +4,10 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/dujiao-next/internal/i18n"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
-	"github.com/dujiao-next/internal/platform/http/response"
 	"github.com/gin-gonic/gin"
+	"uuuaigc.com/api/internal/i18n"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
+	"uuuaigc.com/api/internal/platform/http/response"
 )
 
 type ResellerTenantResolver interface {

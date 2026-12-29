@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"testing"
 
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/shopspring/decimal"
 )

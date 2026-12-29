@@ -2,15 +2,15 @@ package settingshttp
 
 import (
 	"errors"
-	"github.com/dujiao-next/internal/shared/operationaudit"
 	"reflect"
+	"uuuaigc.com/api/internal/shared/operationaudit"
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/dujiao-next/internal/cache"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
-	ginutil "github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	"uuuaigc.com/api/internal/cache"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
+	ginutil "uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 )
 
 // GoogleAuthAdminService 是后台 Google Identity Services 登录设置端口。

@@ -15,3 +15,11 @@ it('does not request vendor images or hide custom store links', () => {
   expect(isLegacySiteUrl('https://example.com/dujiao-next')).toBe(false)
   expect(getImageUrl('https://example.com/logo.svg')).toBe('https://example.com/logo.svg')
 })
+
+it('checks the actual image address including escaped paths and protocol-relative hosts', () => {
+  expect(getImageUrl('HTTPS://CDN.DUJIAOPAY.COM.:443/image.svg')).toBe('')
+  expect(getImageUrl('//%64ujiao-next.com/logo.svg')).toBe('')
+  expect(getImageUrl('https://github.com/dujiao%2Dnext/image.png')).toBe('')
+  expect(getImageUrl('\\dujiao-next.com/logo.png')).toBe('')
+  expect(getImageUrl('https://dujiaopay.com.example.org/logo.svg')).toBe('https://dujiaopay.com.example.org/logo.svg')
+})

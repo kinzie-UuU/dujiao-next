@@ -9,17 +9,17 @@ import (
 	"strings"
 	"testing"
 
-	apicredentialdomain "github.com/dujiao-next/internal/modules/apicredential/domain"
-	cardsecretcontract "github.com/dujiao-next/internal/modules/cardsecret/contract"
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
-	cardsecretstore "github.com/dujiao-next/internal/modules/cardsecret/infrastructure/gormstore"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
-	settingsstore "github.com/dujiao-next/internal/modules/settings/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/securestore"
-	"github.com/dujiao-next/internal/shared/jsonmap"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	apicredentialdomain "uuuaigc.com/api/internal/modules/apicredential/domain"
+	cardsecretcontract "uuuaigc.com/api/internal/modules/cardsecret/contract"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
+	cardsecretstore "uuuaigc.com/api/internal/modules/cardsecret/infrastructure/gormstore"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
+	settingsstore "uuuaigc.com/api/internal/modules/settings/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/securestore"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func TestSensitiveValuesAreEncryptedAndRemainUsable(t *testing.T) {

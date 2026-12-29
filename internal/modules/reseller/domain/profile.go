@@ -3,8 +3,8 @@ package domain
 import (
 	"time"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	"github.com/dujiao-next/internal/shared/money"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // Profile 分销商资料。

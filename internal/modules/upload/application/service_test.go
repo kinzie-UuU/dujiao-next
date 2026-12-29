@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dujiao-next/internal/modules/upload/contract"
+	"uuuaigc.com/api/internal/modules/upload/contract"
 )
 
 type memoryStore struct {

@@ -11,12 +11,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/i18n"
-	notificationcontract "github.com/dujiao-next/internal/modules/notification/contract"
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
-	"github.com/dujiao-next/internal/shared/mailbrand"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/i18n"
+	notificationcontract "uuuaigc.com/api/internal/modules/notification/contract"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
+	"uuuaigc.com/api/internal/shared/mailbrand"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/shopspring/decimal"
 )
@@ -478,7 +478,7 @@ func TestEmailServiceSendOffice365Integration(t *testing.T) {
 		Username: username,
 		Password: password,
 		From:     from,
-		FromName: "Dujiao Next",
+		FromName: "UuUAiGC",
 		UseTLS:   true,
 		UseSSL:   false,
 	})
@@ -554,5 +554,20 @@ func TestIsSMTPAlreadyClosedError(t *testing.T) {
 				t.Fatalf("isSMTPAlreadyClosedError() = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestRetiredSMTPDestinations(t *testing.T) {
+	cfg := &config.EmailConfig{Host: "smtp.dujiao-next.com", Enabled: true, Port: 465, From: "notify@example.test"}
+	svc := New(cfg)
+	if _, _, err := svc.prepareSMTPEnvelope("recipient@example.test", ""); !errors.Is(err, notificationcontract.ErrEmailNotConfigured) {
+		t.Fatalf("relay accepted: %v", err)
+	}
+	cfg.Host = "smtp.example.test"
+	if _, _, err := svc.prepareSMTPEnvelope("user@dujiaopay.com", ""); !errors.Is(err, notificationcontract.ErrInvalidEmail) {
+		t.Fatalf("recipient accepted: %v", err)
+	}
+	if _, _, err := svc.prepareSMTPEnvelope("recipient@example.test", ""); err != nil {
+		t.Fatal(err)
 	}
 }

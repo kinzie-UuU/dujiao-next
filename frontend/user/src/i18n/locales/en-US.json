@@ -1282,6 +1282,7 @@
     },
     "modeQr": "QR payment",
     "modeRedirect": "Redirect payment",
+    "linkUnavailable": "This payment link is unavailable. Refresh the order status before choosing another payment method.",
     "payLinkLabel": "Pay link",
     "openPayLink": "Open payment link",
     "copyPayLink": "Copy pay link",

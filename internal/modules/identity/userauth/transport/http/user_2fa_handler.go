@@ -3,13 +3,13 @@ package userauthhttp
 import (
 	"context"
 	"errors"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
 	"time"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
 
-	"github.com/dujiao-next/internal/constants"
-	userpresenter "github.com/dujiao-next/internal/modules/identity/userauth/transport/presenter"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	"uuuaigc.com/api/internal/constants"
+	userpresenter "uuuaigc.com/api/internal/modules/identity/userauth/transport/presenter"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

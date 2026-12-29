@@ -5,16 +5,16 @@ import (
 	"errors"
 	"strings"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	walletpresenter "github.com/dujiao-next/internal/modules/wallet/transport/presenter"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	walletpresenter "uuuaigc.com/api/internal/modules/wallet/transport/presenter"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/gin-gonic/gin"
 	"github.com/shopspring/decimal"

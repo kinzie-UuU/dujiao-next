@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	downstreamapp "github.com/dujiao-next/internal/modules/downstreamcallback/application"
-	downstreamcontract "github.com/dujiao-next/internal/modules/downstreamcallback/contract"
-	downstreamdomain "github.com/dujiao-next/internal/modules/downstreamcallback/domain"
+	downstreamapp "uuuaigc.com/api/internal/modules/downstreamcallback/application"
+	downstreamcontract "uuuaigc.com/api/internal/modules/downstreamcallback/contract"
+	downstreamdomain "uuuaigc.com/api/internal/modules/downstreamcallback/domain"
 )
 
 type refRepositoryStub struct {

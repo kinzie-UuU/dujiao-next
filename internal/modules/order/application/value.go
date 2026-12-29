@@ -1,11 +1,11 @@
 package application
 
 import (
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func resolveSiteCurrency(settingService *settingsapp.Service) string {

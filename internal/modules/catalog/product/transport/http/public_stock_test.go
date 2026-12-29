@@ -3,9 +3,9 @@ package producthttp
 import (
 	"testing"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func TestDecorateProductStock_AutoSkipsInactiveSKUs(t *testing.T) {

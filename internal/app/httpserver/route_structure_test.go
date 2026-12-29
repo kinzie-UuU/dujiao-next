@@ -11,13 +11,13 @@ import (
 	"net/http/httptest"
 
 	"github.com/alicebob/miniredis/v2"
-	"github.com/dujiao-next/internal/app/container"
-	"github.com/dujiao-next/internal/app/httpserver/middleware"
-	channelhttp "github.com/dujiao-next/internal/modules/channelapi/transport/http"
-	upstreamhttp "github.com/dujiao-next/internal/modules/upstreamapi/transport/http"
-	wallethttp "github.com/dujiao-next/internal/modules/wallet/transport/http"
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
+	"uuuaigc.com/api/internal/app/container"
+	"uuuaigc.com/api/internal/app/httpserver/middleware"
+	channelhttp "uuuaigc.com/api/internal/modules/channelapi/transport/http"
+	upstreamhttp "uuuaigc.com/api/internal/modules/upstreamapi/transport/http"
+	wallethttp "uuuaigc.com/api/internal/modules/wallet/transport/http"
 )
 
 func TestSetupRouterDelegatesRouteDomains(t *testing.T) {

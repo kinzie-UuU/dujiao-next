@@ -3,12 +3,12 @@ package application
 import (
 	"time"
 
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	walletapp "github.com/dujiao-next/internal/modules/wallet/application"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
-	"github.com/dujiao-next/internal/shared/money"
+	walletapp "uuuaigc.com/api/internal/modules/wallet/application"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/shopspring/decimal"
 )

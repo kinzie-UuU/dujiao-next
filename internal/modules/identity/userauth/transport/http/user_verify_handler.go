@@ -5,12 +5,12 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/i18n"
-	captcha "github.com/dujiao-next/internal/modules/captcha/contract"
-	captchahttp "github.com/dujiao-next/internal/modules/captcha/transport/http"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/i18n"
+	captcha "uuuaigc.com/api/internal/modules/captcha/contract"
+	captchahttp "uuuaigc.com/api/internal/modules/captcha/transport/http"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

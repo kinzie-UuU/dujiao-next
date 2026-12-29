@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	channelclientdomain "github.com/dujiao-next/internal/modules/channelclient/domain"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	channelclientdomain "uuuaigc.com/api/internal/modules/channelclient/domain"
 )
 
 func newTestStore(t *testing.T) *Store {

@@ -4,10 +4,10 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 type googleRuntimeSettingStore struct {

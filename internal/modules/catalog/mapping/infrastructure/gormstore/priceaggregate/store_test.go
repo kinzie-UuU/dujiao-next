@@ -7,14 +7,14 @@ import (
 	"testing"
 	"time"
 
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	connectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	connectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func fixture(t *testing.T) (*Store, Input) {

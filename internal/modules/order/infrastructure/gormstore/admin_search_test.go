@@ -5,19 +5,19 @@ import (
 	"testing"
 	"time"
 
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
 
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	usercontract "github.com/dujiao-next/internal/modules/identity/user/contract"
-	userstore "github.com/dujiao-next/internal/modules/identity/user/infrastructure/gormstore"
+	usercontract "uuuaigc.com/api/internal/modules/identity/user/contract"
+	userstore "uuuaigc.com/api/internal/modules/identity/user/infrastructure/gormstore"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
 )
 
 func setupAdminSearchRepositoryTest(t *testing.T) (*userstore.Store, *Store, *gorm.DB) {

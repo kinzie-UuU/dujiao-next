@@ -5,15 +5,15 @@ import (
 	"testing"
 	"time"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
-	resellerstore "github.com/dujiao-next/internal/modules/reseller/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
+	resellerstore "uuuaigc.com/api/internal/modules/reseller/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func openMigrationDB(t *testing.T) *gorm.DB {

@@ -4,17 +4,17 @@ import (
 	"strconv"
 	"testing"
 
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
-	productwrite "github.com/dujiao-next/internal/modules/catalog/product/application/write"
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
+	productwrite "uuuaigc.com/api/internal/modules/catalog/product/application/write"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func TestProductServiceUpdateRejectsDisablingAutoSKUWithCardSecretStock(t *testing.T) {

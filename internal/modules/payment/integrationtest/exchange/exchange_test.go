@@ -5,29 +5,29 @@ import (
 	"testing"
 	"time"
 
-	paymentapp "github.com/dujiao-next/internal/modules/payment/application"
+	paymentapp "uuuaigc.com/api/internal/modules/payment/application"
 
-	paymentgormstore "github.com/dujiao-next/internal/modules/payment/infrastructure/gormstore"
+	paymentgormstore "uuuaigc.com/api/internal/modules/payment/infrastructure/gormstore"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	ordergormstore "github.com/dujiao-next/internal/modules/order/infrastructure/gormstore"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	ordergormstore "uuuaigc.com/api/internal/modules/order/infrastructure/gormstore"
 
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	productgormstore "github.com/dujiao-next/internal/modules/catalog/product/store/gormstore"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	productgormstore "uuuaigc.com/api/internal/modules/catalog/product/store/gormstore"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	walletapp "github.com/dujiao-next/internal/modules/wallet/application"
-	walletgormstore "github.com/dujiao-next/internal/modules/wallet/infrastructure/gormstore"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	walletapp "uuuaigc.com/api/internal/modules/wallet/application"
+	walletgormstore "uuuaigc.com/api/internal/modules/wallet/infrastructure/gormstore"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/platform/database/gormdb"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/platform/database/gormdb"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"

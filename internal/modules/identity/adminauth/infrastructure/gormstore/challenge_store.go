@@ -7,9 +7,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/dujiao-next/internal/modules/identity/adminauth/challenge"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"uuuaigc.com/api/internal/modules/identity/adminauth/challenge"
 )
 
 // ChallengeRecord persists only a hash and short-lived counters, never OTPs or tokens.

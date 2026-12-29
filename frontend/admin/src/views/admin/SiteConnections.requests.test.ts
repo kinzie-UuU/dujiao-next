@@ -44,3 +44,56 @@ it('tests and edits a live supplier without toggling its status', async () => {
     'PUT ' + path + '/14', 'GET ' + path,
   ])
 })
+
+it('creates UuUAiGC connections and preserves the saved protocol on edit', async () => {
+  const path = '/api/v1/admin/site-connections'
+  const writes: Array<[string, string, string]> = []
+  const connections = ['dujiao-next', 'uuuaigc'].map((protocol, i) => ({
+    id: i + 1, protocol, name: 'Store ' + i, base_url: 'https://example.org', api_key: 'fixture',
+  }))
+  vi.stubGlobal('fetch', async (input: string, options: RequestInit) => {
+    const url = new URL(input, 'http://localhost')
+    if (options.method !== 'GET') {
+      writes.push([options.method!, url.pathname, JSON.parse(String(options.body)).protocol])
+    }
+    return Response.json({ status_code: 0, data: options.method === 'GET' ? connections : {} })
+  })
+  const root = document.createElement('div')
+  document.body.append(root)
+  app = createApp(SiteConnections)
+  app.use(i18n)
+  app.mount(root)
+  const open = async (key: string, index = 0) => {
+    const label = i18n.global.t(key)
+    const buttons = Array.from(root.querySelectorAll('button')).filter(item => item.textContent?.trim() === label)
+    buttons[index]!.click()
+    await vi.waitFor(() => expect(document.querySelector('form')).toBeTruthy())
+    return document.querySelector('form')!
+  }
+  const submit = async (form: HTMLFormElement) => {
+    form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))
+    await vi.waitFor(() => expect(document.querySelector('form')).toBeNull())
+  }
+  await vi.waitFor(() => expect(root.textContent).toContain('UuUAiGC API'))
+  expect(root.textContent).not.toContain('dujiao-next')
+  for (const [index, connection] of connections.entries()) {
+    const form = await open('admin.common.edit', index)
+    const trigger = form.querySelector('button[role="combobox"]')!
+    expect(trigger.hasAttribute('disabled')).toBe(true)
+    expect(trigger.textContent).toContain('API')
+    expect(trigger.textContent).not.toContain('dujiao-next')
+    await submit(form)
+    expect(writes[index]).toEqual(['PUT', path + '/' + connection.id, connection.protocol])
+  }
+  const form = await open('siteConnections.createButton')
+  expect(form.querySelector('button[role="combobox"]')?.textContent).toContain('UuUAiGC API')
+  for (const [index, value] of ['Example', 'https://example.org', 'fixture'].entries()) {
+    const input = form.querySelectorAll('input')[index]!
+    input.value = value
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  await nextTick()
+  await submit(form)
+  expect(writes[2]).toEqual(['POST', path, 'uuuaigc'])
+  expect(writes).toHaveLength(3)
+})

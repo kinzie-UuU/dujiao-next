@@ -3,9 +3,9 @@ package application
 import (
 	"context"
 
-	"github.com/dujiao-next/internal/modules/content/contract"
-	"github.com/dujiao-next/internal/modules/content/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/modules/content/contract"
+	"uuuaigc.com/api/internal/modules/content/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // CreatePostCategoryInput 描述文章分类创建和更新所需字段。

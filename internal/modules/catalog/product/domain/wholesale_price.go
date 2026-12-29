@@ -4,7 +4,7 @@ import (
 	"database/sql/driver"
 	"encoding/json"
 
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // WholesalePriceTier 商品批发价阶梯。

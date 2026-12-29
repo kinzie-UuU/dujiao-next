@@ -4,13 +4,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/logger"
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/logger"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // applyParentRefundChildStatusUpdates 根据父订单退款结果统一更新子订单状态。

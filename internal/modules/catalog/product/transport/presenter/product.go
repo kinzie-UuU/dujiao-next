@@ -3,11 +3,11 @@ package presenter
 import (
 	"time"
 
-	categorypresenter "github.com/dujiao-next/internal/modules/catalog/category/transport/presenter"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/jsonslice"
-	"github.com/dujiao-next/internal/shared/money"
+	categorypresenter "uuuaigc.com/api/internal/modules/catalog/category/transport/presenter"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/jsonslice"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/shopspring/decimal"
 )

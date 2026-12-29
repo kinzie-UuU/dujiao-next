@@ -3,8 +3,8 @@ package queueadapter
 import (
 	"time"
 
-	procurementcontract "github.com/dujiao-next/internal/modules/procurement/contract"
-	"github.com/dujiao-next/internal/queue"
+	procurementcontract "uuuaigc.com/api/internal/modules/procurement/contract"
+	"uuuaigc.com/api/internal/queue"
 
 	"github.com/hibiken/asynq"
 )

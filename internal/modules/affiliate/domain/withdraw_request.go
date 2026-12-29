@@ -3,8 +3,8 @@ package domain
 import (
 	"time"
 
-	admindomain "github.com/dujiao-next/internal/modules/identity/admin/domain"
-	"github.com/dujiao-next/internal/shared/money"
+	admindomain "uuuaigc.com/api/internal/modules/identity/admin/domain"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // WithdrawRequest 推广返利提现申请

@@ -3,13 +3,13 @@ package contract
 import (
 	"time"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/modules/affiliate/domain"
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/internal/modules/affiliate/domain"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
 )
 
 // OrderReader 是 Affiliate 计算订单佣金所需的最小订单读取端口。

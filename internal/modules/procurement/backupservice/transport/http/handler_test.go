@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dujiao-next/internal/shared/operationaudit"
 	"github.com/gin-gonic/gin"
+	"uuuaigc.com/api/internal/shared/operationaudit"
 )
 
 type triggerStub struct {

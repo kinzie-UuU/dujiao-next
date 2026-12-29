@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 type ListFilter struct {

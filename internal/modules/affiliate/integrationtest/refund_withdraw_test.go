@@ -4,13 +4,13 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dujiao-next/internal/constants"
-	affiliateapp "github.com/dujiao-next/internal/modules/affiliate/application"
-	affiliatecontract "github.com/dujiao-next/internal/modules/affiliate/contract"
-	affiliatedomain "github.com/dujiao-next/internal/modules/affiliate/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/internal/constants"
+	affiliateapp "uuuaigc.com/api/internal/modules/affiliate/application"
+	affiliatecontract "uuuaigc.com/api/internal/modules/affiliate/contract"
+	affiliatedomain "uuuaigc.com/api/internal/modules/affiliate/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func TestRefundDuringPendingWithdraw(t *testing.T) {

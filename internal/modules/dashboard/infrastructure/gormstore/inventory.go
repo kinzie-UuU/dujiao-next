@@ -3,11 +3,11 @@ package gormstore
 import (
 	"strings"
 
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	dashboard "github.com/dujiao-next/internal/modules/dashboard/contract"
+	"uuuaigc.com/api/internal/constants"
+	dashboard "uuuaigc.com/api/internal/modules/dashboard/contract"
 
 	"gorm.io/gorm"
 )

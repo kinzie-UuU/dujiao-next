@@ -3,7 +3,7 @@ package application
 import (
 	"time"
 
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
 )
 
 // CardSecretStats 卡密统计

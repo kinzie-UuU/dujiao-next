@@ -2,15 +2,15 @@ package gormstore_test
 
 import (
 	"fmt"
-	procurementstore "github.com/dujiao-next/internal/modules/procurement/infrastructure/gormstore"
 	"testing"
 	"time"
+	procurementstore "uuuaigc.com/api/internal/modules/procurement/infrastructure/gormstore"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
 )
 
 func TestBeginSubmissionBlocksAnyBackupClaim(t *testing.T) {

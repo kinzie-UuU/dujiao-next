@@ -3,12 +3,12 @@ package contract
 import (
 	"time"
 
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	giftcarddomain "github.com/dujiao-next/internal/modules/giftcard/domain"
-	"github.com/dujiao-next/internal/shared/money"
+	giftcarddomain "uuuaigc.com/api/internal/modules/giftcard/domain"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // ListFilter 礼品卡仓储列表筛选。

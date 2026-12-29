@@ -3,9 +3,9 @@ package application
 import (
 	"errors"
 
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
 )
 
 var (

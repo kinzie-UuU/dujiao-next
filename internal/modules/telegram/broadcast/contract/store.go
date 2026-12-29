@@ -1,6 +1,6 @@
 package broadcastcontract
 
-import broadcastdomain "github.com/dujiao-next/internal/modules/telegram/broadcast/domain"
+import broadcastdomain "uuuaigc.com/api/internal/modules/telegram/broadcast/domain"
 
 type ListFilter struct {
 	Page     int

@@ -1,9 +1,9 @@
 package middleware
 
 import (
-	complianceapp "github.com/dujiao-next/internal/modules/compliance/application"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	complianceapp "uuuaigc.com/api/internal/modules/compliance/application"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

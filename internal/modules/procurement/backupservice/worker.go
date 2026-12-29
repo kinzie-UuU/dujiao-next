@@ -7,7 +7,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/dujiao-next/internal/upstream"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 var ErrReconcile = errors.New("backup purchase requires reconciliation")

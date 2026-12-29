@@ -4,9 +4,9 @@ import (
 	"errors"
 	"time"
 
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	claimstore "github.com/dujiao-next/internal/modules/procurement/backupstate/infrastructure/gormstore"
 	"gorm.io/gorm"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	claimstore "uuuaigc.com/api/internal/modules/procurement/backupstate/infrastructure/gormstore"
 )
 
 // GateAdmin exposes audited gate changes for the super-admin HTTP entry.

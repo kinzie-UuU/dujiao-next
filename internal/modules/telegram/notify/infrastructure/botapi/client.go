@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	notifycontract "github.com/dujiao-next/internal/modules/telegram/notify/contract"
+	notifycontract "uuuaigc.com/api/internal/modules/telegram/notify/contract"
 )
 
 type telegramSendMessageResponse struct {

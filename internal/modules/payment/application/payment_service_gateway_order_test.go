@@ -12,19 +12,19 @@ import (
 	"testing"
 	"time"
 
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	userstore "github.com/dujiao-next/internal/modules/identity/user/infrastructure/gormstore"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	userstore "uuuaigc.com/api/internal/modules/identity/user/infrastructure/gormstore"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/jsonslice"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/jsonslice"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"

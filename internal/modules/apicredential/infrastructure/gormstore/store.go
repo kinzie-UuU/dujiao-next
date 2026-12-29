@@ -4,8 +4,8 @@ import (
 	"errors"
 	"time"
 
-	apicredentialcontract "github.com/dujiao-next/internal/modules/apicredential/contract"
-	apicredentialdomain "github.com/dujiao-next/internal/modules/apicredential/domain"
+	apicredentialcontract "uuuaigc.com/api/internal/modules/apicredential/contract"
+	apicredentialdomain "uuuaigc.com/api/internal/modules/apicredential/domain"
 
 	"gorm.io/gorm"
 )

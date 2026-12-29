@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/dujiao-next/internal/cache"
-	telegramauthapp "github.com/dujiao-next/internal/modules/identity/telegramauth/application"
+	"uuuaigc.com/api/internal/cache"
+	telegramauthapp "uuuaigc.com/api/internal/modules/identity/telegramauth/application"
 )
 
 func Options() []telegramauthapp.Option {

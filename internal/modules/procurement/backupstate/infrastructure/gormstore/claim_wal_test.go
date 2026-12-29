@@ -5,13 +5,13 @@ import (
 	"sync"
 	"testing"
 
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
 )
 
 func TestWALSeparateConnectionsClaimOnceAndSurvivesReopen(t *testing.T) {

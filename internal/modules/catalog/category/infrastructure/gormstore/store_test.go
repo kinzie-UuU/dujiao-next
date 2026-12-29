@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func setupCategoryStoreTest(t *testing.T) *CategoryStore {

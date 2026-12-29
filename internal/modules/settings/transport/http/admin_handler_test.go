@@ -2,17 +2,17 @@ package settingshttp
 
 import (
 	"encoding/json"
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/dujiao-next/internal/constants"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 type adminSettingsStub struct {

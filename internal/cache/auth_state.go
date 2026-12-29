@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	admindomain "github.com/dujiao-next/internal/modules/identity/admin/domain"
+	admindomain "uuuaigc.com/api/internal/modules/identity/admin/domain"
 )
 
 const authStateCacheTTL = 10 * time.Minute

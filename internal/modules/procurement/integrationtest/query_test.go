@@ -8,13 +8,13 @@ import (
 	"testing"
 	"time"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	procurementcontract "github.com/dujiao-next/internal/modules/procurement/contract"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
-	siteconnectionapp "github.com/dujiao-next/internal/modules/siteconnection/application"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	procurementcontract "uuuaigc.com/api/internal/modules/procurement/contract"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
+	siteconnectionapp "uuuaigc.com/api/internal/modules/siteconnection/application"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/shopspring/decimal"
 )
@@ -252,7 +252,7 @@ func TestProcurement_GetByID_SyncsUpstreamRefundStatusAndRecords(t *testing.T) {
 		BaseURL:   server.URL,
 		ApiKey:    "key",
 		ApiSecret: "secret",
-		Protocol:  constants.ConnectionProtocolDujiaoNext,
+		Protocol:  constants.ConnectionProtocolUUUAIGC,
 	})
 	if err != nil {
 		t.Fatalf("create connection: %v", err)
@@ -322,7 +322,7 @@ func TestProcurement_List_SyncsUpstreamRefundStatusAndRecords(t *testing.T) {
 		BaseURL:   server.URL,
 		ApiKey:    "key",
 		ApiSecret: "secret",
-		Protocol:  constants.ConnectionProtocolDujiaoNext,
+		Protocol:  constants.ConnectionProtocolUUUAIGC,
 	})
 	if err != nil {
 		t.Fatalf("create connection: %v", err)
@@ -386,7 +386,7 @@ func TestProcurement_GetByID_WithoutUpstreamRefundOmitsRefundFields(t *testing.T
 		BaseURL:   server.URL,
 		ApiKey:    "key",
 		ApiSecret: "secret",
-		Protocol:  constants.ConnectionProtocolDujiaoNext,
+		Protocol:  constants.ConnectionProtocolUUUAIGC,
 	})
 	if err != nil {
 		t.Fatalf("create connection: %v", err)

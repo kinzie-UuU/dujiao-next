@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dujiao-next/internal/cache"
 	"github.com/google/uuid"
+	"uuuaigc.com/api/internal/cache"
 )
 
 // Fixed-size stripes serialize local read/create/send sequences without an

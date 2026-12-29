@@ -4,13 +4,13 @@ import (
 	"net/http"
 	"strings"
 
-	paymentpresenter "github.com/dujiao-next/internal/modules/payment/transport/presenter"
+	paymentpresenter "uuuaigc.com/api/internal/modules/payment/transport/presenter"
 
-	"github.com/dujiao-next/internal/platform/http/channelresponse"
-	ginutil "github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/platform/http/channelresponse"
+	ginutil "uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/shared/money"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 
 	"github.com/gin-gonic/gin"
 	"github.com/shopspring/decimal"

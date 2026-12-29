@@ -3,7 +3,7 @@ package contract
 import (
 	"time"
 
-	"github.com/dujiao-next/internal/modules/auditlog/domain"
+	"uuuaigc.com/api/internal/modules/auditlog/domain"
 )
 
 type UserLoginFilter struct {

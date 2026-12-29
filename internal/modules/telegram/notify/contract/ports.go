@@ -3,8 +3,8 @@ package contract
 import (
 	"context"
 
-	"github.com/dujiao-next/internal/config"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
+	"uuuaigc.com/api/internal/config"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
 )
 
 // SettingReader 提供 Telegram 动态配置。

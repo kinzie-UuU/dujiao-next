@@ -5,12 +5,12 @@ import (
 	"testing"
 	"time"
 
-	siteconnectionapp "github.com/dujiao-next/internal/modules/siteconnection/application"
-	siteconnectioncontract "github.com/dujiao-next/internal/modules/siteconnection/contract"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	siteconnectionapp "uuuaigc.com/api/internal/modules/siteconnection/application"
+	siteconnectioncontract "uuuaigc.com/api/internal/modules/siteconnection/contract"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/crypto"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/crypto"
 
 	"github.com/shopspring/decimal"
 )
@@ -65,7 +65,7 @@ func newReapplyTestConn() *siteconnectiondomain.Connection {
 		Name:               "conn",
 		BaseURL:            "https://up.example.com",
 		ApiKey:             "key",
-		Protocol:           "dujiao-next",
+		Protocol:           constants.ConnectionProtocolUUUAIGC,
 		Status:             constants.ConnectionStatusActive,
 		ExchangeRate:       decimal.NewFromInt(1),
 		PriceMarkupPercent: decimal.Zero,
@@ -169,4 +169,24 @@ func (r *siteConnectionRepoStub) ListActive() ([]siteconnectiondomain.Connection
 		return nil, nil
 	}
 	return []siteconnectiondomain.Connection{*r.conn}, nil
+}
+
+func TestConnectionNewProtocolAndRetiredDestinations(t *testing.T) {
+	repo := &siteConnectionRepoStub{}
+	svc := siteconnectionapp.NewService(repo, "synthetic", t.TempDir())
+	valid := siteconnectionapp.CreateInput{Name: "example", BaseURL: "https://supplier.example.test", ApiKey: "key", ApiSecret: "secret"}
+	conn, err := svc.Create(valid)
+	if err != nil || conn.Protocol != "uuuaigc" {
+		t.Fatalf("new connection protocol: %v", err)
+	}
+	for _, url := range []string{"https://www.dujiaopay.com", "https://dujiao.ymd.cc/"} {
+		bad := valid
+		bad.BaseURL = url
+		if _, err := svc.Create(bad); err != siteconnectioncontract.ErrInvalid {
+			t.Fatalf("retired base accepted: %v", err)
+		}
+		if _, err := svc.Update(conn.ID, siteconnectionapp.UpdateInput{CallbackURL: url}); err != siteconnectioncontract.ErrInvalid {
+			t.Fatalf("retired callback accepted: %v", err)
+		}
+	}
 }

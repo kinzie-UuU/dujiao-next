@@ -3,10 +3,10 @@ package presenter
 import (
 	"time"
 
-	contentcontract "github.com/dujiao-next/internal/modules/content/contract"
-	contentdomain "github.com/dujiao-next/internal/modules/content/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
+	contentcontract "uuuaigc.com/api/internal/modules/content/contract"
+	contentdomain "uuuaigc.com/api/internal/modules/content/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // PostResp 文章/公告公共响应

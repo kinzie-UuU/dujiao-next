@@ -5,10 +5,10 @@ import (
 	"net/http"
 	"strings"
 
-	ginutil "github.com/dujiao-next/internal/platform/http/ginutil"
+	ginutil "uuuaigc.com/api/internal/platform/http/ginutil"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 
 	"github.com/gin-gonic/gin"
 )

@@ -1,8 +1,8 @@
 package orderreader
 
 import (
-	downstreamcontract "github.com/dujiao-next/internal/modules/downstreamcallback/contract"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	downstreamcontract "uuuaigc.com/api/internal/modules/downstreamcallback/contract"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 )
 
 // Source 是旧订单上下文暴露给防腐适配器的最小读取端口。

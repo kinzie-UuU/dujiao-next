@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
-	"github.com/dujiao-next/internal/shared/operationaudit"
 	"github.com/gin-gonic/gin"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
+	"uuuaigc.com/api/internal/shared/operationaudit"
 )
 
 // Trigger must validate the order, supplier, pricing and durable claim itself.

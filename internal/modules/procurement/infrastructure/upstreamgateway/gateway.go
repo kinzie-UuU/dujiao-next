@@ -7,11 +7,11 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 
-	procurementcontract "github.com/dujiao-next/internal/modules/procurement/contract"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	"github.com/dujiao-next/internal/upstream"
+	procurementcontract "uuuaigc.com/api/internal/modules/procurement/contract"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 type Provider interface {

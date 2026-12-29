@@ -3,13 +3,13 @@ package settingsbootstrap
 import (
 	"errors"
 
-	notificationcontract "github.com/dujiao-next/internal/modules/notification/contract"
-	notificationsmtp "github.com/dujiao-next/internal/modules/notification/infrastructure/smtp"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
+	notificationcontract "uuuaigc.com/api/internal/modules/notification/contract"
+	notificationsmtp "uuuaigc.com/api/internal/modules/notification/infrastructure/smtp"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
 
-	"github.com/dujiao-next/internal/config"
-	settingstransport "github.com/dujiao-next/internal/modules/settings/transport/http"
+	"uuuaigc.com/api/internal/config"
+	settingstransport "uuuaigc.com/api/internal/modules/settings/transport/http"
 )
 
 type settingsSMTPAdapter struct {

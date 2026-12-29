@@ -3,13 +3,13 @@ package catalogmappingbootstrap
 import (
 	"errors"
 
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
 
-	categorycontract "github.com/dujiao-next/internal/modules/catalog/category/contract"
+	categorycontract "uuuaigc.com/api/internal/modules/catalog/category/contract"
 
-	mappingapp "github.com/dujiao-next/internal/modules/catalog/mapping/application"
-	mappingcontract "github.com/dujiao-next/internal/modules/catalog/mapping/contract"
-	siteconnectionapp "github.com/dujiao-next/internal/modules/siteconnection/application"
+	mappingapp "uuuaigc.com/api/internal/modules/catalog/mapping/application"
+	mappingcontract "uuuaigc.com/api/internal/modules/catalog/mapping/contract"
+	siteconnectionapp "uuuaigc.com/api/internal/modules/siteconnection/application"
 
 	"gorm.io/gorm"
 )

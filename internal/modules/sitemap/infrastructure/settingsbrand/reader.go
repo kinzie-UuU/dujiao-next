@@ -1,6 +1,6 @@
 package settingsbrand
 
-import settingsapp "github.com/dujiao-next/internal/modules/settings/application"
+import settingsapp "uuuaigc.com/api/internal/modules/settings/application"
 
 // Reader 从设置应用服务读取站点 URL。
 type Reader struct {

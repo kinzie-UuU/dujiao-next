@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	promotioncontract "github.com/dujiao-next/internal/modules/promotion/contract"
-	promotiondomain "github.com/dujiao-next/internal/modules/promotion/domain"
+	"uuuaigc.com/api/internal/constants"
+	promotioncontract "uuuaigc.com/api/internal/modules/promotion/contract"
+	promotiondomain "uuuaigc.com/api/internal/modules/promotion/domain"
 
 	"gorm.io/gorm"
 )

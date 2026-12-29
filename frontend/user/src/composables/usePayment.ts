@@ -8,6 +8,7 @@ import { orderStatusLabel } from '../utils/status'
 import { fulfillmentTypeLabel } from '../utils/fulfillment'
 import { debounceAsync } from '../utils/debounce'
 import { copyText } from '../utils/clipboard'
+import { filterPaymentTargets } from '../utils/storefrontBrand'
 import { walletPurchaseBlock, walletPaymentCents, amountToCents, basisPointsToPercent, calculateFeeCents, centsToAmount, rateToBasisPoints } from '../utils/money'
 import { buildSkuDisplayTextFromSnapshot } from '../utils/sku'
 import {
@@ -197,9 +198,7 @@ export function usePayment() {
   const paymentGuideTitle = computed(() => interactionMode.value === 'redirect' ? t('payment.redirectTitle') : t('payment.qrTitle'))
   const paymentGuideTip = computed(() => interactionMode.value === 'redirect' ? t('payment.redirectTip') : t('payment.qrTip'))
 
-  const showPayLink = computed(() => {
-    return interactionMode.value === 'redirect' || Boolean(payLink.value)
-  })
+  const showPayLink = computed(() => Boolean(payLink.value))
   const isTelegramMiniApp = computed(() => telegramMiniAppStore.isMiniApp && telegramMiniAppStore.isReady)
   const showTelegramPayHint = computed(() => isTelegramMiniApp.value && Boolean(payLink.value))
   const payLinkOpenedTip = computed(() => (
@@ -820,9 +819,10 @@ export function usePayment() {
       } else {
         response = await paymentAPI.latest({ order_no: orderNoResolved.value })
       }
-      const data = response.data.data
-      if (data && (data.pay_url || data.qr_code)) {
-        cachedPayment.value = data
+      const raw = response.data.data
+      if (raw && (raw.pay_url || raw.qr_code)) {
+        const data = filterPaymentTargets(raw)
+        cachedPayment.value = data.pay_url || data.qr_code ? data : null
         paymentResult.value = data
         selectedChannelId.value = data.channel_id || null
         startPolling()
@@ -1023,7 +1023,7 @@ export function usePayment() {
           order_no: orderNoResolved.value,
           channel_id: selectedChannelId.value,
         })
-        paymentResult.value = response.data.data
+        paymentResult.value = filterPaymentTargets(response.data.data)
         if (paymentResult.value?.pay_url || paymentResult.value?.qr_code) {
           cachedPayment.value = paymentResult.value
         }
@@ -1054,7 +1054,7 @@ export function usePayment() {
           redirectToOrderDetail()
           return
         }
-        paymentResult.value = created
+        paymentResult.value = filterPaymentTargets(created)
         if (paymentResult.value?.pay_url || paymentResult.value?.qr_code) {
           cachedPayment.value = paymentResult.value
         }

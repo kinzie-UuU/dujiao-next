@@ -2,12 +2,12 @@ package gormstore
 
 import (
 	"context"
-	orderstore "github.com/dujiao-next/internal/modules/order/infrastructure/gormstore"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	receiptstore "github.com/dujiao-next/internal/modules/procurement/receipts/infrastructure/gormstore"
 	"strings"
 	"testing"
 	"time"
+	orderstore "uuuaigc.com/api/internal/modules/order/infrastructure/gormstore"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	receiptstore "uuuaigc.com/api/internal/modules/procurement/receipts/infrastructure/gormstore"
 )
 
 func TestPreflightRejectedPreservesPermanentFence(t *testing.T) {

@@ -18,7 +18,10 @@ import { useFormValidation, rules } from '@/composables/useFormValidation'
 import { fangfangProtocol, fangfangOrigin, fangfangKeyMarker, fangfangTargets, protectFangfangPayload, parseFangfangKey } from '@/utils/fangfangSupplier'
 
 const { t, locale } = useI18n()
-const standardProtocolName = computed(() => locale.value === 'en-US' ? 'Standard API' : locale.value === 'zh-TW' ? '標準 API' : '标准 API')
+const standardProtocol = 'uuuaigc'
+// A saved connection keeps its original wire protocol when edited.
+const legacyStandardProtocol = 'dujiao-next'
+const legacyProtocolName = computed(() => locale.value === 'en-US' ? 'Standard API' : locale.value === 'zh-TW' ? '標準 API' : '标准 API')
 
 const fangfangCopy = [
   {
@@ -108,7 +111,7 @@ const form = reactive({
   base_url: '',
   api_key: '',
   api_secret: '',
-  protocol: 'dujiao-next',
+  protocol: standardProtocol,
   callback_url: '',
   retry_max: 3,
   retry_intervals: '30,60,120',
@@ -121,6 +124,12 @@ const reapplyingId = ref<number | null>(null)
 const submitting = ref(false)
 const isFangfang = computed(() => form.protocol === fangfangProtocol)
 const isFangfangConnection = (conn: AdminSiteConnection) => conn.protocol === fangfangProtocol
+const protocolName = (conn: AdminSiteConnection) => {
+  if (isFangfangConnection(conn)) return 'Fang Fang Global'
+  if (conn.protocol === standardProtocol) return 'UuUAiGC API'
+  if (conn.protocol === legacyStandardProtocol) return legacyProtocolName.value
+  return conn.protocol
+}
 const bindingConnection = ref<AdminSiteConnection | null>(null)
 const showBindings = ref(false)
 const bindings = ref<AdminReadOnlySupplierBinding[]>([])
@@ -234,7 +243,7 @@ const resetForm = () => {
     base_url: '',
     api_key: '',
     api_secret: '',
-    protocol: 'dujiao-next',
+    protocol: standardProtocol,
     callback_url: '',
     retry_max: 3,
     retry_intervals: '30,60,120',
@@ -261,7 +270,7 @@ const openEditModal = (conn: AdminSiteConnection) => {
     base_url: conn.base_url || '',
     api_key: conn.api_key || '',
     api_secret: conn.api_secret || '',
-    protocol: conn.protocol || 'dujiao-next',
+    protocol: conn.protocol || legacyStandardProtocol,
     callback_url: conn.callback_url || '',
     retry_max: conn.retry_max ?? 3,
     retry_intervals: (() => {
@@ -499,7 +508,7 @@ onMounted(() => {
             </TableCell>
             <TableCell class="min-w-[160px] px-6 py-4 font-medium text-foreground break-words">{{ conn.name }}</TableCell>
             <TableCell class="min-w-[200px] px-6 py-4 text-xs text-muted-foreground font-mono break-all">{{ conn.base_url }}</TableCell>
-            <TableCell class="min-w-[80px] px-6 py-4 text-xs text-muted-foreground break-words">{{ isFangfangConnection(conn) ? 'Fang Fang Global' : conn.protocol === 'dujiao-next' ? standardProtocolName : conn.protocol }}<p v-if="isFangfangConnection(conn)" class="mt-1 text-xs">{{ ff('readOnly') }}</p></TableCell>
+            <TableCell class="min-w-[80px] px-6 py-4 text-xs text-muted-foreground break-words">{{ protocolName(conn) }}<p v-if="isFangfangConnection(conn)" class="mt-1 text-xs">{{ ff('readOnly') }}</p></TableCell>
             <TableCell class="min-w-[80px] px-6 py-4 text-xs text-muted-foreground">
               <span v-if="conn.price_markup_percent && Number(conn.price_markup_percent) !== 0" class="inline-flex rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-xs text-blue-700">
                 +{{ conn.price_markup_percent }}%
@@ -596,7 +605,8 @@ onMounted(() => {
                   <SelectValue :placeholder="t('siteConnections.form.protocolPlaceholder')" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="dujiao-next">{{ standardProtocolName }}</SelectItem>
+                  <SelectItem v-if="isEditing && form.protocol === legacyStandardProtocol" :value="legacyStandardProtocol">{{ legacyProtocolName }}</SelectItem>
+                  <SelectItem v-else :value="standardProtocol">UuUAiGC API</SelectItem>
                   <SelectItem value="newzoe">NewZoe Shop API v1</SelectItem>
                   <SelectItem :value="fangfangProtocol">Fang Fang Global · {{ ff('readOnly') }}</SelectItem>
                 </SelectContent>

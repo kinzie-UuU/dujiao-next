@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/logger"
-	downstreamcontract "github.com/dujiao-next/internal/modules/downstreamcallback/contract"
-	downstreamdomain "github.com/dujiao-next/internal/modules/downstreamcallback/domain"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/logger"
+	downstreamcontract "uuuaigc.com/api/internal/modules/downstreamcallback/contract"
+	downstreamdomain "uuuaigc.com/api/internal/modules/downstreamcallback/domain"
 )
 
 const maxCallbackRetries = 5

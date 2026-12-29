@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
 
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func TestCategoryRespOmitsSensitiveFields(t *testing.T) {

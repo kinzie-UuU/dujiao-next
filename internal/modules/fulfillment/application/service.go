@@ -7,19 +7,19 @@ import (
 	"strings"
 	"time"
 
-	fulfillmentcontract "github.com/dujiao-next/internal/modules/fulfillment/contract"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	externalidentitycontract "github.com/dujiao-next/internal/modules/identity/externalidentity/contract"
-	orderapp "github.com/dujiao-next/internal/modules/order/application"
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
+	fulfillmentcontract "uuuaigc.com/api/internal/modules/fulfillment/contract"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	externalidentitycontract "uuuaigc.com/api/internal/modules/identity/externalidentity/contract"
+	orderapp "uuuaigc.com/api/internal/modules/order/application"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/logger"
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/logger"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // Service 编排人工交付与自动交付。

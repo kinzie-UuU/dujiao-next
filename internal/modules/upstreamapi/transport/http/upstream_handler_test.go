@@ -5,18 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/dujiao-next/internal/constants"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	downstreamcontract "github.com/dujiao-next/internal/modules/downstreamcallback/contract"
-	downstreamdomain "github.com/dujiao-next/internal/modules/downstreamcallback/domain"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	procurementcontract "github.com/dujiao-next/internal/modules/procurement/contract"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
-	upstreamadapter "github.com/dujiao-next/internal/upstream"
 	"github.com/gin-gonic/gin"
 	"github.com/shopspring/decimal"
 	"net/http"
@@ -24,6 +12,18 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"uuuaigc.com/api/internal/constants"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	downstreamcontract "uuuaigc.com/api/internal/modules/downstreamcallback/contract"
+	downstreamdomain "uuuaigc.com/api/internal/modules/downstreamcallback/domain"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	procurementcontract "uuuaigc.com/api/internal/modules/procurement/contract"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
+	upstreamadapter "uuuaigc.com/api/internal/upstream"
 )
 
 func TestMapCallbackStatus(t *testing.T) {
@@ -280,4 +280,13 @@ func TestGetOrderFiltersInternalDeliveryReferences(t *testing.T) {
 
 func (s customerDeliveryOrders) BuildLocalRefundRecordsForOrder(*orderdomain.Order) ([]jsonmap.JSON, error) {
 	return nil, nil
+}
+
+func TestRejectRetiredCallbackDestination(t *testing.T) {
+	if validateCallbackURL("https://store.dujiao-next.com/callback") == nil {
+		t.Fatal("blocked callback destination accepted")
+	}
+	if err := validateCallbackURL("https://merchant.example.test/callback"); err != nil {
+		t.Fatal(err)
+	}
 }

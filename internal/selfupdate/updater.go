@@ -13,14 +13,14 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/dujiao-next/internal/version"
+	"uuuaigc.com/api/internal/version"
 )
 
 const (
 	// maxBinarySize 限制本地归档解压后单个二进制的体积。
 	maxBinarySize = 200 << 20
 	// binaryName 归档内可执行文件名，与 .goreleaser.yaml 的 builds.binary 一致
-	binaryName = "dujiao-next"
+	binaryName = "uuuaigc"
 )
 
 var (
@@ -137,7 +137,7 @@ func swapBinary(execPath, newBinary string) error {
 	return nil
 }
 
-// archivePrefix 归档文件名前缀。发行版里同时存在 dujiao-all_* 等其它归档，
+// archivePrefix 归档文件名前缀。发行版里同时存在 uuuaigc-all_* 等其它归档，
 // 只按平台后缀匹配会选错文件，必须连项目名一起限定。
 const archivePrefix = binaryName + "_"
 
@@ -160,7 +160,7 @@ func selectAssets(assets []version.Asset) (archiveURL, checksumURL, assetName st
 
 // isChecksumAsset 识别校验和文件。
 // goreleaser 默认模板是 {{.ProjectName}}_{{.Version}}_checksums.txt
-// （实际发行版里形如 dujiao-next_1.3.1_checksums.txt，版本号不带 v 前缀），
+// （实际发行版里形如 uuuaigc_1.3.1_checksums.txt，版本号不带 v 前缀），
 // 同时兼容显式配置成裸 checksums.txt 的情况。
 func isChecksumAsset(name string) bool {
 	if !strings.HasSuffix(name, "checksums.txt") {

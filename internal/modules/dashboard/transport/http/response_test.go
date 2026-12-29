@@ -3,8 +3,8 @@ package dashboardhttp
 import (
 	"testing"
 
-	dashboardcontract "github.com/dujiao-next/internal/modules/dashboard/contract"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	dashboardcontract "uuuaigc.com/api/internal/modules/dashboard/contract"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func TestMapInventoryAlertsPreservesLocalizedAndSKUFields(t *testing.T) {

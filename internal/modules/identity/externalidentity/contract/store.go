@@ -3,7 +3,7 @@ package externalidentitycontract
 import (
 	"time"
 
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
 )
 
 type TelegramUserFilter struct {

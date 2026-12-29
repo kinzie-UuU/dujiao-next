@@ -3,7 +3,7 @@ package contract
 import (
 	"time"
 
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 type AccountListFilter struct {

@@ -5,12 +5,12 @@ import (
 	"strings"
 	"time"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	"github.com/dujiao-next/internal/shared/passwordpolicy"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	"uuuaigc.com/api/internal/shared/passwordpolicy"
 
-	"github.com/dujiao-next/internal/cache"
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/telegramidentity"
+	"uuuaigc.com/api/internal/cache"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/telegramidentity"
 
 	"golang.org/x/crypto/bcrypt"
 )

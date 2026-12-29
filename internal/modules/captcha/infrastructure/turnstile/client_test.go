@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/dujiao-next/internal/modules/captcha/contract"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
+	"uuuaigc.com/api/internal/modules/captcha/contract"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
 )
 
 func TestClientPostsSiteverifyForm(t *testing.T) {

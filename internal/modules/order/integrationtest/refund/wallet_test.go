@@ -3,40 +3,40 @@ package refund_test
 import (
 	"errors"
 	"fmt"
-	procurementstore "github.com/dujiao-next/internal/modules/procurement/infrastructure/gormstore"
 	"sync"
 	"testing"
 	"time"
+	procurementstore "uuuaigc.com/api/internal/modules/procurement/infrastructure/gormstore"
 
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	. "github.com/dujiao-next/internal/modules/order/application/refund"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	. "uuuaigc.com/api/internal/modules/order/application/refund"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 
-	affiliateapp "github.com/dujiao-next/internal/modules/affiliate/application"
-	affiliatedomain "github.com/dujiao-next/internal/modules/affiliate/domain"
-	affiliategormstore "github.com/dujiao-next/internal/modules/affiliate/infrastructure/gormstore"
-	orderapp "github.com/dujiao-next/internal/modules/order/application"
-	ordergormstore "github.com/dujiao-next/internal/modules/order/infrastructure/gormstore"
+	affiliateapp "uuuaigc.com/api/internal/modules/affiliate/application"
+	affiliatedomain "uuuaigc.com/api/internal/modules/affiliate/domain"
+	affiliategormstore "uuuaigc.com/api/internal/modules/affiliate/infrastructure/gormstore"
+	orderapp "uuuaigc.com/api/internal/modules/order/application"
+	ordergormstore "uuuaigc.com/api/internal/modules/order/infrastructure/gormstore"
 
-	userstore "github.com/dujiao-next/internal/modules/identity/user/infrastructure/gormstore"
+	userstore "uuuaigc.com/api/internal/modules/identity/user/infrastructure/gormstore"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	"github.com/dujiao-next/internal/modules/procurement/backupstate"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	"uuuaigc.com/api/internal/modules/procurement/backupstate"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
 
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	settingsstore "github.com/dujiao-next/internal/modules/settings/infrastructure/gormstore"
-	walletapp "github.com/dujiao-next/internal/modules/wallet/application"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
-	walletgormstore "github.com/dujiao-next/internal/modules/wallet/infrastructure/gormstore"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	settingsstore "uuuaigc.com/api/internal/modules/settings/infrastructure/gormstore"
+	walletapp "uuuaigc.com/api/internal/modules/wallet/application"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
+	walletgormstore "uuuaigc.com/api/internal/modules/wallet/infrastructure/gormstore"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/platform/database/gormdb"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/platform/database/gormdb"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
@@ -149,7 +149,7 @@ func createTestSiteConnection(t *testing.T, db *gorm.DB, id uint) *siteconnectio
 		BaseURL:   "https://upstream.example.com",
 		ApiKey:    fmt.Sprintf("key-%d", id),
 		ApiSecret: "secret",
-		Protocol:  constants.ConnectionProtocolDujiaoNext,
+		Protocol:  constants.ConnectionProtocolUUUAIGC,
 		Status:    constants.ConnectionStatusActive,
 		RetryMax:  3,
 		CreatedAt: time.Now(),

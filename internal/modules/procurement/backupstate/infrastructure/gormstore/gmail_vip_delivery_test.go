@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
 )
 
 func TestGmailVIPReceiptRejectsCrossProductAndIncompleteFields(t *testing.T) {

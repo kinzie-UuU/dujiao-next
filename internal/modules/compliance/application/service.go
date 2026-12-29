@@ -7,9 +7,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/dujiao-next/internal/modules/compliance/contract"
-	"github.com/dujiao-next/internal/modules/compliance/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/modules/compliance/contract"
+	"uuuaigc.com/api/internal/modules/compliance/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 const (

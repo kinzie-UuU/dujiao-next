@@ -3,18 +3,18 @@ package catalogproductbootstrap
 import (
 	"errors"
 
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
 
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
 
-	cardsecretcontract "github.com/dujiao-next/internal/modules/cardsecret/contract"
-	categorycontract "github.com/dujiao-next/internal/modules/catalog/category/contract"
+	cardsecretcontract "uuuaigc.com/api/internal/modules/cardsecret/contract"
+	categorycontract "uuuaigc.com/api/internal/modules/catalog/category/contract"
 
-	cartgormstore "github.com/dujiao-next/internal/modules/cart/infrastructure/gormstore"
-	mappingcontract "github.com/dujiao-next/internal/modules/catalog/mapping/contract"
-	productapplication "github.com/dujiao-next/internal/modules/catalog/product/application"
-	productadmin "github.com/dujiao-next/internal/modules/catalog/product/application/admin"
-	productwrite "github.com/dujiao-next/internal/modules/catalog/product/application/write"
+	cartgormstore "uuuaigc.com/api/internal/modules/cart/infrastructure/gormstore"
+	mappingcontract "uuuaigc.com/api/internal/modules/catalog/mapping/contract"
+	productapplication "uuuaigc.com/api/internal/modules/catalog/product/application"
+	productadmin "uuuaigc.com/api/internal/modules/catalog/product/application/admin"
+	productwrite "uuuaigc.com/api/internal/modules/catalog/product/application/write"
 
 	"gorm.io/gorm"
 )

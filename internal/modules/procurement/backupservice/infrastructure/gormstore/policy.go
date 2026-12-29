@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"errors"
 
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
 	"gorm.io/gorm"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
 )
 
 // StructuralPolicy re-checks local product identity under the begin transaction.

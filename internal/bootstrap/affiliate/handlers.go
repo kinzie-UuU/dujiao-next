@@ -1,8 +1,8 @@
 package affiliatebootstrap
 
 import (
-	"github.com/dujiao-next/internal/app/container"
-	affiliatetransport "github.com/dujiao-next/internal/modules/affiliate/transport/http"
+	"uuuaigc.com/api/internal/app/container"
+	affiliatetransport "uuuaigc.com/api/internal/modules/affiliate/transport/http"
 )
 
 func NewStorefrontHandler(c *container.Container) *affiliatetransport.Handler {

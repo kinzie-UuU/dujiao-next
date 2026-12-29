@@ -11,10 +11,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/modules/procurement/backupservice"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	"github.com/dujiao-next/internal/upstream"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/modules/procurement/backupservice"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 // ConnectionProvider must load the persisted encrypted connection and decrypt

@@ -94,7 +94,7 @@ func TestRegisterAdmin_PlaceholderReplacement(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
 
-	html := `<!doctype html><html><head><base href="__DJ_ADMIN_BASE__/"><title>x</title></head><body></body></html>`
+	html := `<!doctype html><html><head><base href="__UUUAIGC_ADMIN_BASE__/"><title>x</title></head><body></body></html>`
 	if err := RegisterAdmin(r, "/dj-mgmt-7x9k2", newAdminFS(html)); err != nil {
 		t.Fatalf("RegisterAdmin: %v", err)
 	}
@@ -110,7 +110,7 @@ func TestRegisterAdmin_PlaceholderReplacement(t *testing.T) {
 	if !strings.Contains(string(body), `<base href="/dj-mgmt-7x9k2/">`) {
 		t.Fatalf("placeholder not replaced or missing leading slash; body = %s", body)
 	}
-	if strings.Contains(string(body), "__DJ_ADMIN_BASE__") {
+	if strings.Contains(string(body), "__UUUAIGC_ADMIN_BASE__") {
 		t.Fatalf("placeholder still present in body")
 	}
 }

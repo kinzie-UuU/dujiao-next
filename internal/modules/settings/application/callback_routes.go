@@ -4,8 +4,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
+	"uuuaigc.com/api/internal/constants"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
 )
 
 var callbackRoutesCache struct {

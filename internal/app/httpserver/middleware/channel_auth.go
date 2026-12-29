@@ -5,12 +5,12 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dujiao-next/internal/app/container"
-	"github.com/dujiao-next/internal/i18n"
-	"github.com/dujiao-next/internal/logger"
-	channelclientapp "github.com/dujiao-next/internal/modules/channelclient/application"
-	"github.com/dujiao-next/internal/platform/http/response"
-	"github.com/dujiao-next/internal/upstream"
+	"uuuaigc.com/api/internal/app/container"
+	"uuuaigc.com/api/internal/i18n"
+	"uuuaigc.com/api/internal/logger"
+	channelclientapp "uuuaigc.com/api/internal/modules/channelclient/application"
+	"uuuaigc.com/api/internal/platform/http/response"
+	"uuuaigc.com/api/internal/upstream"
 
 	"github.com/gin-gonic/gin"
 )

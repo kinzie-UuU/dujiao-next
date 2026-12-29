@@ -6,13 +6,13 @@ import (
 	"strings"
 	"time"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/internal/constants"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
 )
 
 func resellerOperationsPaidStatuses() []string {

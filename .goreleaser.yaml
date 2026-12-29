@@ -1,6 +1,6 @@
 version: 2
 
-project_name: dujiao-next
+project_name: uuuaigc
 
 # 前端在这里构建并拷进 internal/web/dist/，随后由 -tags=fullstack 的 go:embed 打进二进制。
 # 放在 before hooks 而不是 CI step 里，是为了让本地 `goreleaser build --snapshot`
@@ -15,7 +15,7 @@ before:
     - go mod tidy
     - sh -c 'cd frontend/admin && pnpm install --frozen-lockfile'
     - sh -c 'cd frontend/user  && pnpm install --frozen-lockfile'
-    # admin 用 fullstack 模式构建：base 为 './' 且注入 __DJ_ADMIN_BASE__ 占位符，
+    # admin 用 fullstack 模式构建：base 为 './' 且注入 __UUUAIGC_ADMIN_BASE__ 占位符，
     # 后端启动时按 web.admin_path 替换，使产物可挂载到任意自定义前缀。
     - sh -c 'cd frontend/admin && pnpm run build:fullstack'
     - sh -c 'cd frontend/user  && pnpm run build'
@@ -25,13 +25,13 @@ before:
 
 builds:
   # 单一产物：内嵌 admin + user SPA，一个二进制跑完整服务。
-  - id: dujiao-next
+  - id: uuuaigc
     env:
       - CGO_ENABLED=0
     main: ./cmd/server
-    binary: dujiao-next
+    binary: uuuaigc
     ldflags:
-      - -s -w -X github.com/dujiao-next/internal/version.Version={{.Tag}} -X github.com/dujiao-next/internal/version.BuildType=release
+      - -s -w -X uuuaigc.com/api/internal/version.Version={{.Tag}} -X uuuaigc.com/api/internal/version.BuildType=release
     flags:
       - "-tags=release,fullstack"
     goos:
@@ -43,9 +43,9 @@ builds:
       - arm64
 
 archives:
-  - id: dujiao-next
+  - id: uuuaigc
     ids:
-      - dujiao-next
+      - uuuaigc
     formats: [tar.gz]
     files:
       - ./config.yml.example

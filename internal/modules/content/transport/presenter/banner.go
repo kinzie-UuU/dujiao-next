@@ -1,8 +1,8 @@
 package presenter
 
 import (
-	contentdomain "github.com/dujiao-next/internal/modules/content/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	contentdomain "uuuaigc.com/api/internal/modules/content/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // BannerResp 前台 Banner 响应

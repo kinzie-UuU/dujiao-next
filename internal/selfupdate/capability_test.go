@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/dujiao-next/internal/version"
+	"uuuaigc.com/api/internal/version"
 )
 
 // TestDetectBlocksSourceBuild 本地构建（BuildType=source）必须被阻断，
@@ -161,7 +161,7 @@ func TestDirWritable(t *testing.T) {
 }
 
 func TestBackupPath(t *testing.T) {
-	if got := backupPath("/opt/dujiao/dujiao-next"); got != "/opt/dujiao/dujiao-next.backup" {
+	if got := backupPath("/opt/uuuaigc/uuuaigc"); got != "/opt/uuuaigc/uuuaigc.backup" {
 		t.Errorf("backupPath = %q", got)
 	}
 }

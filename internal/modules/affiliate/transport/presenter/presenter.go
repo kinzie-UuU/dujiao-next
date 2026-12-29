@@ -3,9 +3,9 @@ package presenter
 import (
 	"time"
 
-	affiliatedomain "github.com/dujiao-next/internal/modules/affiliate/domain"
+	affiliatedomain "uuuaigc.com/api/internal/modules/affiliate/domain"
 
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // Profile 推广用户资料响应

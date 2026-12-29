@@ -4,20 +4,20 @@ import (
 	"errors"
 	"strings"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	orderapp "github.com/dujiao-next/internal/modules/order/application"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
+	orderapp "uuuaigc.com/api/internal/modules/order/application"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
 
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	notificationformat "github.com/dujiao-next/internal/modules/notification/application/format"
-	notificationcontract "github.com/dujiao-next/internal/modules/notification/contract"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	procurementcontract "github.com/dujiao-next/internal/modules/procurement/contract"
 	"go.uber.org/zap"
+	"uuuaigc.com/api/internal/constants"
+	notificationformat "uuuaigc.com/api/internal/modules/notification/application/format"
+	notificationcontract "uuuaigc.com/api/internal/modules/notification/contract"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	procurementcontract "uuuaigc.com/api/internal/modules/procurement/contract"
 )
 
 func (s *PaymentService) enqueueOrderPaidAsync(order *orderdomain.Order, payment *paymentdomain.Payment, log *zap.SugaredLogger) {

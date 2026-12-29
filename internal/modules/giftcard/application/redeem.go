@@ -5,11 +5,11 @@ import (
 	"strings"
 	"time"
 
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	giftcardcontract "github.com/dujiao-next/internal/modules/giftcard/contract"
-	giftcarddomain "github.com/dujiao-next/internal/modules/giftcard/domain"
+	"uuuaigc.com/api/internal/constants"
+	giftcardcontract "uuuaigc.com/api/internal/modules/giftcard/contract"
+	giftcarddomain "uuuaigc.com/api/internal/modules/giftcard/domain"
 
 	"github.com/shopspring/decimal"
 )

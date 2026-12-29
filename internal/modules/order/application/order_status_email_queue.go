@@ -3,11 +3,11 @@ package application
 import (
 	"strings"
 
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/telegramidentity"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/telegramidentity"
 )
 
 type receiverEmailResolver interface {

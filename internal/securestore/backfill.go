@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"strings"
 
-	apicredentialdomain "github.com/dujiao-next/internal/modules/apicredential/domain"
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
-	settingsstore "github.com/dujiao-next/internal/modules/settings/infrastructure/gormstore"
-	securestoreserializer "github.com/dujiao-next/internal/securestore/serializer"
 	"gorm.io/gorm"
+	apicredentialdomain "uuuaigc.com/api/internal/modules/apicredential/domain"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
+	settingsstore "uuuaigc.com/api/internal/modules/settings/infrastructure/gormstore"
+	securestoreserializer "uuuaigc.com/api/internal/securestore/serializer"
 )
 
 type BackfillResult struct {

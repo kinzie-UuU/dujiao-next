@@ -3,12 +3,12 @@ package integrationtest
 import (
 	"context"
 	"fmt"
-	"github.com/dujiao-next/internal/cache"
-	"github.com/dujiao-next/internal/config"
 	"github.com/pquerna/otp/totp"
 	"github.com/redis/go-redis/v9"
 	"testing"
 	"time"
+	"uuuaigc.com/api/internal/cache"
+	"uuuaigc.com/api/internal/config"
 )
 
 type revocationCacheHook struct{ values map[string]string }

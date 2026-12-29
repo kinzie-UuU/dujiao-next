@@ -4,13 +4,13 @@ import (
 	"net/http"
 	"strings"
 
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
 
-	"github.com/dujiao-next/internal/constants"
-	paymenttransport "github.com/dujiao-next/internal/modules/payment/transport/http"
-	paymentcallbacktransport "github.com/dujiao-next/internal/modules/payment/transport/http/callback"
-	upstreamtransport "github.com/dujiao-next/internal/modules/upstreamapi/transport/http"
+	"uuuaigc.com/api/internal/constants"
+	paymenttransport "uuuaigc.com/api/internal/modules/payment/transport/http"
+	paymentcallbacktransport "uuuaigc.com/api/internal/modules/payment/transport/http/callback"
+	upstreamtransport "uuuaigc.com/api/internal/modules/upstreamapi/transport/http"
 
 	"github.com/gin-gonic/gin"
 )

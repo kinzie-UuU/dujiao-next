@@ -3,12 +3,12 @@ package promotionhttp
 import (
 	"errors"
 
-	promotionapp "github.com/dujiao-next/internal/modules/promotion/application"
-	promotioncontract "github.com/dujiao-next/internal/modules/promotion/contract"
-	promotiondomain "github.com/dujiao-next/internal/modules/promotion/domain"
-	ginutil "github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
-	"github.com/dujiao-next/internal/shared/money"
+	promotionapp "uuuaigc.com/api/internal/modules/promotion/application"
+	promotioncontract "uuuaigc.com/api/internal/modules/promotion/contract"
+	promotiondomain "uuuaigc.com/api/internal/modules/promotion/domain"
+	ginutil "uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/gin-gonic/gin"
 	"github.com/shopspring/decimal"

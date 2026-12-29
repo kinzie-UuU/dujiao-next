@@ -3,7 +3,7 @@ package contract
 import (
 	"time"
 
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
 )
 
 const (

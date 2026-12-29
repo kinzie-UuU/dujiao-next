@@ -3,8 +3,8 @@ package settingscurrency
 import (
 	"strings"
 
-	"github.com/dujiao-next/internal/constants"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
+	"uuuaigc.com/api/internal/constants"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
 )
 
 type Provider struct {

@@ -3,8 +3,8 @@ package application
 import (
 	"time"
 
-	reconciliationcontract "github.com/dujiao-next/internal/modules/reconciliation/contract"
-	reconciliationdomain "github.com/dujiao-next/internal/modules/reconciliation/domain"
+	reconciliationcontract "uuuaigc.com/api/internal/modules/reconciliation/contract"
+	reconciliationdomain "uuuaigc.com/api/internal/modules/reconciliation/domain"
 )
 
 func (s *Service) GetJob(id uint) (*reconciliationdomain.Job, error) {

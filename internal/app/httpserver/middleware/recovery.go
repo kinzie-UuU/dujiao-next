@@ -10,9 +10,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 
-	"github.com/dujiao-next/internal/i18n"
-	"github.com/dujiao-next/internal/logger"
-	"github.com/dujiao-next/internal/platform/http/response"
+	"uuuaigc.com/api/internal/i18n"
+	"uuuaigc.com/api/internal/logger"
+	"uuuaigc.com/api/internal/platform/http/response"
 )
 
 // RecoveryMiddleware 捕获 panic,结构化记录日志并返回 i18n 的 500 错误体,

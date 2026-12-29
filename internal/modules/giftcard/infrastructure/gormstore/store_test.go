@@ -5,13 +5,13 @@ import (
 	"testing"
 	"time"
 
-	giftcardcontract "github.com/dujiao-next/internal/modules/giftcard/contract"
-	giftcarddomain "github.com/dujiao-next/internal/modules/giftcard/domain"
-	"github.com/dujiao-next/internal/modules/giftcard/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	giftcardcontract "uuuaigc.com/api/internal/modules/giftcard/contract"
+	giftcarddomain "uuuaigc.com/api/internal/modules/giftcard/domain"
+	"uuuaigc.com/api/internal/modules/giftcard/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func newGiftCardStoreTestDB(t *testing.T) *gorm.DB {

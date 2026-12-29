@@ -1,8 +1,8 @@
 package settingsstorefront
 
 import (
-	settingsvalue "github.com/dujiao-next/internal/modules/settings/schema/value"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	settingsvalue "uuuaigc.com/api/internal/modules/settings/schema/value"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // DashboardAlertSetting 描述仪表盘告警阈值。

@@ -3,9 +3,9 @@ package adminapplication
 import (
 	"strings"
 
-	"github.com/dujiao-next/internal/logger"
-	admincontract "github.com/dujiao-next/internal/modules/identity/admin/contract"
-	admindomain "github.com/dujiao-next/internal/modules/identity/admin/domain"
+	"uuuaigc.com/api/internal/logger"
+	admincontract "uuuaigc.com/api/internal/modules/identity/admin/contract"
+	admindomain "uuuaigc.com/api/internal/modules/identity/admin/domain"
 
 	"golang.org/x/crypto/bcrypt"
 )

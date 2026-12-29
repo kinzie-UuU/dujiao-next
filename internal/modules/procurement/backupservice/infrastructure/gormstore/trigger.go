@@ -5,11 +5,11 @@ import (
 	"errors"
 	"time"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	claimstore "github.com/dujiao-next/internal/modules/procurement/backupstate/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/queue"
 	"gorm.io/gorm"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	claimstore "uuuaigc.com/api/internal/modules/procurement/backupstate/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/queue"
 )
 
 var errTriggerUnavailable = errors.New("backup procurement unavailable")

@@ -67,14 +67,14 @@ func TestCardSecretUsesCompleteVerticalLayout(t *testing.T) {
 	}
 
 	for _, forbiddenImport := range []string{
-		"github.com/dujiao-next/internal/models",
-		"github.com/dujiao-next/internal/repository",
+		"uuuaigc.com/api/internal/models",
+		"uuuaigc.com/api/internal/repository",
 		"gorm.io/gorm",
 		"github.com/gin-gonic/gin",
 	} {
 		assertProductionImportsAbsent(t, applicationRoot, forbiddenImport)
 	}
-	assertProductionImportsAbsent(t, contractRoot, "github.com/dujiao-next/internal/models")
+	assertProductionImportsAbsent(t, contractRoot, "uuuaigc.com/api/internal/models")
 	assertProductionImportsAbsent(t, contractRoot, "gorm.io/gorm")
 	assertProductionImportsAbsent(t, domainRoot, "gorm.io/gorm")
 

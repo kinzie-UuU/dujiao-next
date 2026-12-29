@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func TestBuildRedirectURLV1(t *testing.T) {

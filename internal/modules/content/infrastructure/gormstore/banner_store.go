@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/modules/content/contract"
-	"github.com/dujiao-next/internal/modules/content/domain"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/modules/content/contract"
+	"uuuaigc.com/api/internal/modules/content/domain"
 )
 
 // BannerStore 使用 GORM 持久化 Banner。

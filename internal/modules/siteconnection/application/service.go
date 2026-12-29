@@ -5,12 +5,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/crypto"
-	"github.com/dujiao-next/internal/logger"
-	siteconnectioncontract "github.com/dujiao-next/internal/modules/siteconnection/contract"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	"github.com/dujiao-next/internal/upstream"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/crypto"
+	"uuuaigc.com/api/internal/logger"
+	siteconnectioncontract "uuuaigc.com/api/internal/modules/siteconnection/contract"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/shared/egress"
+	"uuuaigc.com/api/internal/upstream"
 
 	"github.com/shopspring/decimal"
 )
@@ -45,7 +46,7 @@ func (s *Service) SetMarkupReapplier(r MarkupReapplier) {
 
 // Create 创建连接
 func (s *Service) Create(input CreateInput) (*siteconnectiondomain.Connection, error) {
-	if strings.TrimSpace(input.Name) == "" || strings.TrimSpace(input.BaseURL) == "" {
+	if strings.TrimSpace(input.Name) == "" || strings.TrimSpace(input.BaseURL) == "" || egress.BlockedURL(input.BaseURL) || egress.BlockedURL(input.CallbackURL) {
 		return nil, siteconnectioncontract.ErrInvalid
 	}
 	if strings.TrimSpace(input.ApiKey) == "" || strings.TrimSpace(input.ApiSecret) == "" {
@@ -54,7 +55,7 @@ func (s *Service) Create(input CreateInput) (*siteconnectiondomain.Connection, e
 
 	protocol := strings.TrimSpace(input.Protocol)
 	if protocol == "" {
-		protocol = constants.ConnectionProtocolDujiaoNext
+		protocol = constants.ConnectionProtocolUUUAIGC
 	}
 
 	encryptedSecret, err := crypto.Encrypt(s.encryptKey, input.ApiSecret)
@@ -106,6 +107,10 @@ func (s *Service) Update(id uint, input UpdateInput) (*siteconnectiondomain.Conn
 	}
 	if conn == nil {
 		return nil, siteconnectioncontract.ErrNotFound
+	}
+
+	if egress.BlockedURL(input.BaseURL) || egress.BlockedURL(input.CallbackURL) {
+		return nil, siteconnectioncontract.ErrInvalid
 	}
 
 	// 记录定价配置旧值，用于判断本次保存是否需要重算已映射商品的本地售价。

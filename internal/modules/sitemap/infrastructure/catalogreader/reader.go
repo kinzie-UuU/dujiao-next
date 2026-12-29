@@ -1,9 +1,9 @@
 package catalogreader
 
 import (
-	categorycontract "github.com/dujiao-next/internal/modules/catalog/category/contract"
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	"github.com/dujiao-next/internal/modules/sitemap/contract"
+	categorycontract "uuuaigc.com/api/internal/modules/catalog/category/contract"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	"uuuaigc.com/api/internal/modules/sitemap/contract"
 )
 
 // Reader 将 Catalog 的仓储契约收窄为 Sitemap 投影。

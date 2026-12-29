@@ -18,14 +18,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/i18n"
-	"github.com/dujiao-next/internal/logger"
-	notificationcontract "github.com/dujiao-next/internal/modules/notification/contract"
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
-	"github.com/dujiao-next/internal/shared/mailbrand"
-	"github.com/dujiao-next/internal/telegramidentity"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/i18n"
+	"uuuaigc.com/api/internal/logger"
+	notificationcontract "uuuaigc.com/api/internal/modules/notification/contract"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
+	"uuuaigc.com/api/internal/shared/egress"
+	"uuuaigc.com/api/internal/shared/mailbrand"
+	"uuuaigc.com/api/internal/telegramidentity"
 )
 
 // writeStandardHeaders 写入 RFC 5322 要求的通用邮件头（Date、Message-ID、From、To、Subject、MIME-Version）。
@@ -334,10 +335,11 @@ func (s *Service) prepareSMTPEnvelope(toEmail, fromNameOverride string) (string,
 	if s.cfg == nil || !s.cfg.Enabled {
 		return "", "", notificationcontract.ErrEmailServiceDisabled
 	}
-	if s.cfg.Host == "" || s.cfg.Port == 0 || s.cfg.From == "" {
+	if egress.BlockedHost(s.cfg.Host) || s.cfg.Port == 0 || s.cfg.From == "" {
 		return "", "", notificationcontract.ErrEmailNotConfigured
 	}
-	if _, err := mail.ParseAddress(toEmail); err != nil {
+	recipient, err := mail.ParseAddress(toEmail)
+	if err != nil || egress.BlockedHost(recipient.Address[strings.LastIndexByte(recipient.Address, '@')+1:]) {
 		return "", "", notificationcontract.ErrInvalidEmail
 	}
 	fromName := strings.TrimSpace(fromNameOverride)

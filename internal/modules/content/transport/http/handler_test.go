@@ -6,10 +6,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	contentapp "github.com/dujiao-next/internal/modules/content/application"
-	contentcontract "github.com/dujiao-next/internal/modules/content/contract"
-	contentdomain "github.com/dujiao-next/internal/modules/content/domain"
 	"github.com/gin-gonic/gin"
+	contentapp "uuuaigc.com/api/internal/modules/content/application"
+	contentcontract "uuuaigc.com/api/internal/modules/content/contract"
+	contentdomain "uuuaigc.com/api/internal/modules/content/domain"
 )
 
 type requestContextKey struct{}

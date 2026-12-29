@@ -3,7 +3,7 @@ package catalog
 import (
 	"strings"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 const (

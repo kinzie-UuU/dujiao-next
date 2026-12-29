@@ -16,7 +16,7 @@ func LookupDelivery(ctx context.Context, adapter Adapter, id uint, number string
 }
 
 // LookupOrder uses the supplier's native order reference without converting or
-// truncating serial numbers. Existing Dujiao Next connections use numeric IDs.
+// truncating serial numbers. Existing standard connections use numeric IDs.
 func LookupOrder(ctx context.Context, adapter Adapter, id uint, number string) (*UpstreamOrderDetail, error) {
 	if numbered, ok := adapter.(interface {
 		GetOrderByNumber(context.Context, string) (*UpstreamOrderDetail, error)

@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	downstreamdomain "github.com/dujiao-next/internal/modules/downstreamcallback/domain"
+	downstreamdomain "uuuaigc.com/api/internal/modules/downstreamcallback/domain"
 )
 
 // Repository 持久化下游订单回调引用。

@@ -1,12 +1,12 @@
 package catalogproductbootstrap
 
 import (
-	productapplication "github.com/dujiao-next/internal/modules/catalog/product/application"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	producthttp "github.com/dujiao-next/internal/modules/catalog/product/transport/http"
-	promotionapp "github.com/dujiao-next/internal/modules/promotion/application"
-	promotioncontract "github.com/dujiao-next/internal/modules/promotion/contract"
-	reseller "github.com/dujiao-next/internal/modules/reseller/contract"
+	productapplication "uuuaigc.com/api/internal/modules/catalog/product/application"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	producthttp "uuuaigc.com/api/internal/modules/catalog/product/transport/http"
+	promotionapp "uuuaigc.com/api/internal/modules/promotion/application"
+	promotioncontract "uuuaigc.com/api/internal/modules/promotion/contract"
+	reseller "uuuaigc.com/api/internal/modules/reseller/contract"
 )
 
 // PublicHTTPDependencies 是公开 Product HTTP 入口的显式装配依赖。

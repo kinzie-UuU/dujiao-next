@@ -4,12 +4,12 @@ import (
 	"strings"
 	"time"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	promotioncontract "github.com/dujiao-next/internal/modules/promotion/contract"
-	promotiondomain "github.com/dujiao-next/internal/modules/promotion/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	promotioncontract "uuuaigc.com/api/internal/modules/promotion/contract"
+	promotiondomain "uuuaigc.com/api/internal/modules/promotion/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/shopspring/decimal"
 )

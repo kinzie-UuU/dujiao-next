@@ -2,23 +2,23 @@ package producthttp
 
 import (
 	"errors"
-	"github.com/dujiao-next/internal/shared/jsonmap"
 	"github.com/microcosm-cc/bluemonday"
 	"regexp"
 	"strings"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 
-	promotiondomain "github.com/dujiao-next/internal/modules/promotion/domain"
+	promotiondomain "uuuaigc.com/api/internal/modules/promotion/domain"
 
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	productpresenter "github.com/dujiao-next/internal/modules/catalog/product/transport/presenter"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	productpresenter "uuuaigc.com/api/internal/modules/catalog/product/transport/presenter"
 
-	"github.com/dujiao-next/internal/constants"
-	domaincatalog "github.com/dujiao-next/internal/modules/catalog"
-	categorypresenter "github.com/dujiao-next/internal/modules/catalog/category/transport/presenter"
-	promotioncontract "github.com/dujiao-next/internal/modules/promotion/contract"
-	reseller "github.com/dujiao-next/internal/modules/reseller/contract"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	domaincatalog "uuuaigc.com/api/internal/modules/catalog"
+	categorypresenter "uuuaigc.com/api/internal/modules/catalog/category/transport/presenter"
+	promotioncontract "uuuaigc.com/api/internal/modules/promotion/contract"
+	reseller "uuuaigc.com/api/internal/modules/reseller/contract"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // publicSKUView 内部 SKU 计算结构，用于装饰逻辑

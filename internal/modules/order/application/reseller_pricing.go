@@ -3,15 +3,15 @@ package application
 import (
 	"sort"
 
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/logger"
-	resellerapplication "github.com/dujiao-next/internal/modules/reseller/application"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/internal/logger"
+	resellerapplication "uuuaigc.com/api/internal/modules/reseller/application"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 const (

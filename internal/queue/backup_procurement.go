@@ -6,8 +6,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
 	"github.com/hibiken/asynq"
+	"uuuaigc.com/api/internal/constants"
 )
 
 const TaskBackupProcurementSubmit = constants.TaskBackupProcurementSubmit

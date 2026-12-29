@@ -1,9 +1,9 @@
 package settingsapp
 
 import (
-	"github.com/dujiao-next/internal/config"
-	settingscontract "github.com/dujiao-next/internal/modules/settings/contract"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/config"
+	settingscontract "uuuaigc.com/api/internal/modules/settings/contract"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // Service 是站点设置的核心用例入口：读写、Registry 归一化与声明式副作用。

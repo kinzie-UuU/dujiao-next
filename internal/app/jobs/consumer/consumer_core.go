@@ -1,10 +1,10 @@
 package consumer
 
 import (
-	"github.com/dujiao-next/internal/app/container"
-	"github.com/dujiao-next/internal/logger"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	"github.com/dujiao-next/internal/queue"
+	"uuuaigc.com/api/internal/app/container"
+	"uuuaigc.com/api/internal/logger"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	"uuuaigc.com/api/internal/queue"
 
 	"github.com/hibiken/asynq"
 )

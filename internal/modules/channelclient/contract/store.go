@@ -3,7 +3,7 @@ package channelclientcontract
 import (
 	"time"
 
-	channelclientdomain "github.com/dujiao-next/internal/modules/channelclient/domain"
+	channelclientdomain "uuuaigc.com/api/internal/modules/channelclient/domain"
 )
 
 type Store interface {

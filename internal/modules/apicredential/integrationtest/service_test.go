@@ -6,13 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	apicredentialapp "github.com/dujiao-next/internal/modules/apicredential/application"
-	apicredentialcontract "github.com/dujiao-next/internal/modules/apicredential/contract"
-	apicredentialdomain "github.com/dujiao-next/internal/modules/apicredential/domain"
-	apicredentialgormstore "github.com/dujiao-next/internal/modules/apicredential/infrastructure/gormstore"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
+	apicredentialapp "uuuaigc.com/api/internal/modules/apicredential/application"
+	apicredentialcontract "uuuaigc.com/api/internal/modules/apicredential/contract"
+	apicredentialdomain "uuuaigc.com/api/internal/modules/apicredential/domain"
+	apicredentialgormstore "uuuaigc.com/api/internal/modules/apicredential/infrastructure/gormstore"
 )
 
 func setupApiCredentialServiceTest(t *testing.T) (*apicredentialapp.Service, apicredentialcontract.Repository, *gorm.DB) {

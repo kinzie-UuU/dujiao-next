@@ -1,8 +1,8 @@
 package gormstore
 
 import (
-	"github.com/dujiao-next/internal/modules/auditlog/domain"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/modules/auditlog/domain"
 )
 
 type OperationStore struct{ db *gorm.DB }

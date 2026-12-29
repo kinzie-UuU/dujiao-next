@@ -5,15 +5,15 @@ import (
 	"testing"
 	"time"
 
-	totpapplication "github.com/dujiao-next/internal/modules/identity/totp/application"
-	usertotpapp "github.com/dujiao-next/internal/modules/identity/userauth/totp/application"
+	totpapplication "uuuaigc.com/api/internal/modules/identity/totp/application"
+	usertotpapp "uuuaigc.com/api/internal/modules/identity/userauth/totp/application"
 
-	usercontract "github.com/dujiao-next/internal/modules/identity/user/contract"
-	userstore "github.com/dujiao-next/internal/modules/identity/user/infrastructure/gormstore"
+	usercontract "uuuaigc.com/api/internal/modules/identity/user/contract"
+	userstore "uuuaigc.com/api/internal/modules/identity/user/infrastructure/gormstore"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	"github.com/dujiao-next/internal/config"
+	"uuuaigc.com/api/internal/config"
 
 	"github.com/glebarez/sqlite"
 	"github.com/pquerna/otp/totp"

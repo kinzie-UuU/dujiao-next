@@ -6,29 +6,29 @@ import (
 	"testing"
 	"time"
 
-	coupondomain "github.com/dujiao-next/internal/modules/coupon/domain"
+	coupondomain "uuuaigc.com/api/internal/modules/coupon/domain"
 
-	promotiondomain "github.com/dujiao-next/internal/modules/promotion/domain"
+	promotiondomain "uuuaigc.com/api/internal/modules/promotion/domain"
 
-	memberleveldomain "github.com/dujiao-next/internal/modules/memberlevel/domain"
+	memberleveldomain "uuuaigc.com/api/internal/modules/memberlevel/domain"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
 
-	productgormstore "github.com/dujiao-next/internal/modules/catalog/product/store/gormstore"
+	productgormstore "uuuaigc.com/api/internal/modules/catalog/product/store/gormstore"
 
-	userstore "github.com/dujiao-next/internal/modules/identity/user/infrastructure/gormstore"
+	userstore "uuuaigc.com/api/internal/modules/identity/user/infrastructure/gormstore"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	coupongormstore "github.com/dujiao-next/internal/modules/coupon/infrastructure/gormstore"
-	memberlevelapp "github.com/dujiao-next/internal/modules/memberlevel/application"
-	memberlevelgormstore "github.com/dujiao-next/internal/modules/memberlevel/infrastructure/gormstore"
-	promotiongormstore "github.com/dujiao-next/internal/modules/promotion/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	coupongormstore "uuuaigc.com/api/internal/modules/coupon/infrastructure/gormstore"
+	memberlevelapp "uuuaigc.com/api/internal/modules/memberlevel/application"
+	memberlevelgormstore "uuuaigc.com/api/internal/modules/memberlevel/infrastructure/gormstore"
+	promotiongormstore "uuuaigc.com/api/internal/modules/promotion/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"

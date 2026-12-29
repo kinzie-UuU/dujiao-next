@@ -4,10 +4,10 @@ import (
 	"context"
 	"strings"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/modules/notification/application/format"
-	"github.com/dujiao-next/internal/modules/notification/contract"
-	"github.com/dujiao-next/internal/queue"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/modules/notification/application/format"
+	"uuuaigc.com/api/internal/modules/notification/contract"
+	"uuuaigc.com/api/internal/queue"
 )
 
 // Service 通知中心服务。

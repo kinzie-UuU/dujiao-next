@@ -4,10 +4,10 @@ import (
 	"context"
 	"time"
 
-	ginutil "github.com/dujiao-next/internal/platform/http/ginutil"
+	ginutil "uuuaigc.com/api/internal/platform/http/ginutil"
 
-	"github.com/dujiao-next/internal/platform/http/response"
-	"github.com/dujiao-next/internal/version"
+	"uuuaigc.com/api/internal/platform/http/response"
+	"uuuaigc.com/api/internal/version"
 
 	"github.com/gin-gonic/gin"
 )

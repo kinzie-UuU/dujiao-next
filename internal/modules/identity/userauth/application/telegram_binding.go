@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
-	telegramauthapp "github.com/dujiao-next/internal/modules/identity/telegramauth/application"
+	"uuuaigc.com/api/internal/constants"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
+	telegramauthapp "uuuaigc.com/api/internal/modules/identity/telegramauth/application"
 )
 
 // BindTelegramInput 绑定 Telegram 输入

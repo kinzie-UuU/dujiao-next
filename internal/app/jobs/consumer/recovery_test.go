@@ -3,19 +3,19 @@ package consumer
 import (
 	"context"
 	"errors"
-	"github.com/dujiao-next/internal/app/container"
-	procurementapp "github.com/dujiao-next/internal/modules/procurement/application"
-	procurementcontract "github.com/dujiao-next/internal/modules/procurement/contract"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
-	"github.com/dujiao-next/internal/queue"
 	"testing"
 	"time"
+	"uuuaigc.com/api/internal/app/container"
+	procurementapp "uuuaigc.com/api/internal/modules/procurement/application"
+	procurementcontract "uuuaigc.com/api/internal/modules/procurement/contract"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
+	"uuuaigc.com/api/internal/queue"
 
 	"github.com/hibiken/asynq"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest/observer"
 
-	"github.com/dujiao-next/internal/logger"
+	"uuuaigc.com/api/internal/logger"
 )
 
 // captureWorkerLogs 把 logger.L 临时替换为 zap/observer 实例,返回观察句柄与还原函数。

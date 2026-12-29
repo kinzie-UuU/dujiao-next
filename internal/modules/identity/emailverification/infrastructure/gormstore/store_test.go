@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	emailverificationdomain "github.com/dujiao-next/internal/modules/identity/emailverification/domain"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	emailverificationdomain "uuuaigc.com/api/internal/modules/identity/emailverification/domain"
 )
 
 func newTestStore(t *testing.T) *Store {

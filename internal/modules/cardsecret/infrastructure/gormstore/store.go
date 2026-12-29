@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	cardsecretcontract "github.com/dujiao-next/internal/modules/cardsecret/contract"
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
+	cardsecretcontract "uuuaigc.com/api/internal/modules/cardsecret/contract"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"

@@ -8,20 +8,20 @@ import (
 	"sync"
 	"time"
 
-	mappingcontract "github.com/dujiao-next/internal/modules/catalog/mapping/contract"
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	siteconnectioncontract "github.com/dujiao-next/internal/modules/siteconnection/contract"
+	mappingcontract "uuuaigc.com/api/internal/modules/catalog/mapping/contract"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	siteconnectioncontract "uuuaigc.com/api/internal/modules/siteconnection/contract"
 
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/cache"
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/logger"
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
-	"github.com/dujiao-next/internal/shared/money"
-	"github.com/dujiao-next/internal/upstream"
+	"uuuaigc.com/api/internal/cache"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/logger"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
+	"uuuaigc.com/api/internal/shared/money"
+	"uuuaigc.com/api/internal/upstream"
 
 	"github.com/shopspring/decimal"
 )

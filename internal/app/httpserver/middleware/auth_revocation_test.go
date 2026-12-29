@@ -10,17 +10,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/cache"
-	"github.com/dujiao-next/internal/config"
-	admincontract "github.com/dujiao-next/internal/modules/identity/admin/contract"
-	admindomain "github.com/dujiao-next/internal/modules/identity/admin/domain"
-	adminauthapp "github.com/dujiao-next/internal/modules/identity/adminauth/application"
-	usercontract "github.com/dujiao-next/internal/modules/identity/user/contract"
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	userauthapp "github.com/dujiao-next/internal/modules/identity/userauth/application"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/redis/go-redis/v9"
+	"uuuaigc.com/api/internal/cache"
+	"uuuaigc.com/api/internal/config"
+	admincontract "uuuaigc.com/api/internal/modules/identity/admin/contract"
+	admindomain "uuuaigc.com/api/internal/modules/identity/admin/domain"
+	adminauthapp "uuuaigc.com/api/internal/modules/identity/adminauth/application"
+	usercontract "uuuaigc.com/api/internal/modules/identity/user/contract"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	userauthapp "uuuaigc.com/api/internal/modules/identity/userauth/application"
 )
 
 // This hook keeps the test independent of a running Redis server. The repositories

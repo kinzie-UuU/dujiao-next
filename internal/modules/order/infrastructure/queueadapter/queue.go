@@ -4,9 +4,9 @@ import (
 	"strings"
 	"time"
 
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
 
-	"github.com/dujiao-next/internal/queue"
+	"uuuaigc.com/api/internal/queue"
 )
 
 // Queue 把平台异步队列适配为订单应用端口。

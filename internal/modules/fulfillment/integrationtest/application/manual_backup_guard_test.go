@@ -3,14 +3,14 @@ package application_test
 import (
 	"testing"
 
-	"github.com/dujiao-next/internal/constants"
-	fulfillmentapp "github.com/dujiao-next/internal/modules/fulfillment/application"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	fulfillmentstore "github.com/dujiao-next/internal/modules/fulfillment/infrastructure/gormstore"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	orderstore "github.com/dujiao-next/internal/modules/order/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/modules/procurement/backupstate"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
+	"uuuaigc.com/api/internal/constants"
+	fulfillmentapp "uuuaigc.com/api/internal/modules/fulfillment/application"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	fulfillmentstore "uuuaigc.com/api/internal/modules/fulfillment/infrastructure/gormstore"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	orderstore "uuuaigc.com/api/internal/modules/order/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/modules/procurement/backupstate"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
 )
 
 func TestManualDeliveryBlockedByBackupClaim(t *testing.T) {

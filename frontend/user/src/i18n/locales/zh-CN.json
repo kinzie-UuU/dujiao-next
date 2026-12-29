@@ -1235,6 +1235,7 @@
     },
     "modeQr": "二维码支付",
     "modeRedirect": "跳转支付",
+    "linkUnavailable": "当前支付链接不可用，请先刷新订单状态，再选择其他支付方式。",
     "payLinkLabel": "跳转链接",
     "openPayLink": "打开支付链接",
     "copyPayLink": "复制支付链接",

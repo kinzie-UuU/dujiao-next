@@ -7,17 +7,17 @@ import (
 	"testing"
 	"time"
 
-	resellergormstore "github.com/dujiao-next/internal/modules/reseller/infrastructure/gormstore"
+	resellergormstore "uuuaigc.com/api/internal/modules/reseller/infrastructure/gormstore"
 
-	resellerdomain "github.com/dujiao-next/internal/modules/reseller/domain"
+	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	"github.com/dujiao-next/internal/config"
-	admindomain "github.com/dujiao-next/internal/modules/identity/admin/domain"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/config"
+	admindomain "uuuaigc.com/api/internal/modules/identity/admin/domain"
 )
 
 func openResellerManagementServiceTestDB(t *testing.T) *gorm.DB {

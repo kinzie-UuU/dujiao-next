@@ -14,7 +14,7 @@ import (
 	"testing"
 )
 
-const moduleImportPath = "github.com/dujiao-next"
+const moduleImportPath = "uuuaigc.com/api"
 
 type importViolation struct {
 	file       string

@@ -1,8 +1,8 @@
 package queueadapter
 
 import (
-	reconciliationcontract "github.com/dujiao-next/internal/modules/reconciliation/contract"
-	"github.com/dujiao-next/internal/queue"
+	reconciliationcontract "uuuaigc.com/api/internal/modules/reconciliation/contract"
+	"uuuaigc.com/api/internal/queue"
 
 	"github.com/hibiken/asynq"
 )

@@ -1,8 +1,8 @@
 package contract
 
 import (
-	"github.com/dujiao-next/internal/config"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
+	"uuuaigc.com/api/internal/config"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
 )
 
 // SettingReader 是验证码运行时读取动态配置所需的最小端口。

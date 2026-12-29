@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 
-	channelclientapp "github.com/dujiao-next/internal/modules/channelclient/application"
-	externalidentitycontract "github.com/dujiao-next/internal/modules/identity/externalidentity/contract"
-	broadcastapp "github.com/dujiao-next/internal/modules/telegram/broadcast/application"
-	"github.com/dujiao-next/internal/queue"
+	channelclientapp "uuuaigc.com/api/internal/modules/channelclient/application"
+	externalidentitycontract "uuuaigc.com/api/internal/modules/identity/externalidentity/contract"
+	broadcastapp "uuuaigc.com/api/internal/modules/telegram/broadcast/application"
+	"uuuaigc.com/api/internal/queue"
 )
 
 type UserDirectory struct {

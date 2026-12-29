@@ -2,15 +2,15 @@ package application
 
 import (
 	"fmt"
-	"github.com/dujiao-next/internal/config"
-	contract "github.com/dujiao-next/internal/modules/identity/emailverification/contract"
-	domain "github.com/dujiao-next/internal/modules/identity/emailverification/domain"
-	store "github.com/dujiao-next/internal/modules/identity/emailverification/infrastructure/gormstore"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 	"sync/atomic"
 	"testing"
 	"time"
+	"uuuaigc.com/api/internal/config"
+	contract "uuuaigc.com/api/internal/modules/identity/emailverification/contract"
+	domain "uuuaigc.com/api/internal/modules/identity/emailverification/domain"
+	store "uuuaigc.com/api/internal/modules/identity/emailverification/infrastructure/gormstore"
 )
 
 type verificationSnapshotBarrier struct {

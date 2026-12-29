@@ -5,17 +5,17 @@ import (
 	"strconv"
 	"strings"
 
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
 
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/i18n"
-	productwrite "github.com/dujiao-next/internal/modules/catalog/product/application/write"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	"github.com/dujiao-next/internal/modules/catalog/product/manualform"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/i18n"
+	productwrite "uuuaigc.com/api/internal/modules/catalog/product/application/write"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	"uuuaigc.com/api/internal/modules/catalog/product/manualform"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 	"github.com/shopspring/decimal"

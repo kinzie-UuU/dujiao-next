@@ -2,14 +2,14 @@ package format
 
 import (
 	"fmt"
-	"github.com/dujiao-next/internal/constants"
 	"regexp"
 	"strings"
 	"time"
+	"uuuaigc.com/api/internal/constants"
 
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
-	"github.com/dujiao-next/internal/queue"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
+	"uuuaigc.com/api/internal/queue"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 var notificationTemplateVariablePattern = regexp.MustCompile(`\{\{\s*([a-zA-Z0-9_]+)\s*\}\}`)

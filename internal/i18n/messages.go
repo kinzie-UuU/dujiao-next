@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/dujiao-next/internal/constants"
 	"github.com/gin-gonic/gin"
+	"uuuaigc.com/api/internal/constants"
 )
 
 const (

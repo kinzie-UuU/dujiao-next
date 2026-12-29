@@ -4,18 +4,18 @@ import (
 	"errors"
 	"fmt"
 
-	paymentapp "github.com/dujiao-next/internal/modules/payment/application"
+	paymentapp "uuuaigc.com/api/internal/modules/payment/application"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	orderapp "github.com/dujiao-next/internal/modules/order/application"
-	walletapp "github.com/dujiao-next/internal/modules/wallet/application"
-	walletcontract "github.com/dujiao-next/internal/modules/wallet/contract"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
-	wallettransport "github.com/dujiao-next/internal/modules/wallet/transport/http"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	orderapp "uuuaigc.com/api/internal/modules/order/application"
+	walletapp "uuuaigc.com/api/internal/modules/wallet/application"
+	walletcontract "uuuaigc.com/api/internal/modules/wallet/contract"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
+	wallettransport "uuuaigc.com/api/internal/modules/wallet/transport/http"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // walletTransportAdapter composes wallet use cases with payment capabilities

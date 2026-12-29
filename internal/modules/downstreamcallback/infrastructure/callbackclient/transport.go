@@ -6,6 +6,8 @@ import (
 	"net"
 	"net/http"
 	"time"
+
+	"uuuaigc.com/api/internal/shared/egress"
 )
 
 // newSafeHTTPClient 返回用于向下游回调地址发起请求的 HTTP 客户端：
@@ -37,6 +39,9 @@ func safeDialContext(dialer *net.Dialer) func(ctx context.Context, network, addr
 		host, port, err := net.SplitHostPort(addr)
 		if err != nil {
 			return nil, err
+		}
+		if egress.BlockedHost(host) {
+			return nil, egress.ErrBlocked
 		}
 		ips, err := net.DefaultResolver.LookupIPAddr(ctx, host)
 		if err != nil {

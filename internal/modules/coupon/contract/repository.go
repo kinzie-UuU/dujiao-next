@@ -1,8 +1,8 @@
 package contract
 
 import (
-	coupondomain "github.com/dujiao-next/internal/modules/coupon/domain"
-	"github.com/dujiao-next/internal/shared/money"
+	coupondomain "uuuaigc.com/api/internal/modules/coupon/domain"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 type ListFilter struct {

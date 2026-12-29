@@ -5,16 +5,16 @@ import (
 	"testing"
 	"time"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	categoryapp "github.com/dujiao-next/internal/modules/catalog/category/application"
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
-	categorygormstore "github.com/dujiao-next/internal/modules/catalog/category/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	categoryapp "uuuaigc.com/api/internal/modules/catalog/category/application"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
+	categorygormstore "uuuaigc.com/api/internal/modules/catalog/category/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 func newCategoryServiceForTest(t *testing.T) (*categoryapp.Service, *gorm.DB) {

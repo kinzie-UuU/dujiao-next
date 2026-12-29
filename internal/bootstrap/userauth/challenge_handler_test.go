@@ -5,19 +5,19 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	userauthtransport "github.com/dujiao-next/internal/modules/identity/userauth/transport/http"
 	"net/http/httptest"
 	"path/filepath"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	userauthtransport "uuuaigc.com/api/internal/modules/identity/userauth/transport/http"
 
-	challengestore "github.com/dujiao-next/internal/modules/identity/userauth/infrastructure/gormstore"
 	"github.com/gin-gonic/gin"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	challengestore "uuuaigc.com/api/internal/modules/identity/userauth/infrastructure/gormstore"
 )
 
 type countedChallengeAuth struct {

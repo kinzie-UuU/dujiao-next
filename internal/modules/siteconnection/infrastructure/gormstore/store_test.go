@@ -5,10 +5,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	siteconnectioncontract "github.com/dujiao-next/internal/modules/siteconnection/contract"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/constants"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	siteconnectioncontract "uuuaigc.com/api/internal/modules/siteconnection/contract"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
@@ -101,7 +101,7 @@ func TestFangConnectionMutationFailsClosedWithoutGate(t *testing.T) {
 
 func TestOtherConnectionsCanUpdateWithoutBackupSchema(t *testing.T) {
 	db, store := setupSiteConnectionStoreTest(t)
-	c := &siteconnectiondomain.Connection{Name: "normal", BaseURL: "https://example.com", ApiKey: "key", ApiSecret: "ciphertext", Protocol: constants.ConnectionProtocolDujiaoNext, Status: constants.ConnectionStatusActive}
+	c := &siteconnectiondomain.Connection{Name: "normal", BaseURL: "https://example.com", ApiKey: "key", ApiSecret: "ciphertext", Protocol: constants.ConnectionProtocolUUUAIGC, Status: constants.ConnectionStatusActive}
 	if err := store.Create(c); err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +123,7 @@ func TestProtocolChangeCannotBypassBackupFence(t *testing.T) {
 	if err := db.Create(&backupstate.Gate{ID: 1, Enabled: true}).Error; err != nil {
 		t.Fatal(err)
 	}
-	normal := &siteconnectiondomain.Connection{Name: "normal", BaseURL: "https://example.com", ApiKey: "marker", ApiSecret: "ciphertext", Protocol: constants.ConnectionProtocolDujiaoNext}
+	normal := &siteconnectiondomain.Connection{Name: "normal", BaseURL: "https://example.com", ApiKey: "marker", ApiSecret: "ciphertext", Protocol: constants.ConnectionProtocolUUUAIGC}
 	fang := &siteconnectiondomain.Connection{Name: "fang", BaseURL: "https://canboso.com", ApiKey: "marker", ApiSecret: "ciphertext", Protocol: constants.ConnectionProtocolFangfang}
 	if err := store.Create(normal); err != nil {
 		t.Fatal(err)
@@ -135,7 +135,7 @@ func TestProtocolChangeCannotBypassBackupFence(t *testing.T) {
 	if err := store.Update(normal); err == nil {
 		t.Fatal("conversion to Fang bypassed gate")
 	}
-	fang.Protocol = constants.ConnectionProtocolDujiaoNext
+	fang.Protocol = constants.ConnectionProtocolUUUAIGC
 	if err := store.Update(fang); err == nil {
 		t.Fatal("conversion from Fang bypassed gate")
 	}
@@ -181,7 +181,7 @@ func TestRecordPingCannotOverwriteFangConnectionConfiguration(t *testing.T) {
 		t.Fatal("ping overwrote newer configuration")
 	}
 
-	normal := &siteconnectiondomain.Connection{Name: "normal", BaseURL: "https://example.com", ApiKey: "key", ApiSecret: "ciphertext", Protocol: constants.ConnectionProtocolDujiaoNext, Status: constants.ConnectionStatusPending}
+	normal := &siteconnectiondomain.Connection{Name: "normal", BaseURL: "https://example.com", ApiKey: "key", ApiSecret: "ciphertext", Protocol: constants.ConnectionProtocolUUUAIGC, Status: constants.ConnectionStatusPending}
 	if err := store.Create(normal); err != nil {
 		t.Fatal(err)
 	}
@@ -200,7 +200,7 @@ func TestStoreDeleteHidesConnectionFromEveryReadPath(t *testing.T) {
 		BaseURL:            "https://upstream.example.com",
 		ApiKey:             "upstream-key",
 		ApiSecret:          "encrypted-secret",
-		Protocol:           constants.ConnectionProtocolDujiaoNext,
+		Protocol:           constants.ConnectionProtocolUUUAIGC,
 		Status:             constants.ConnectionStatusActive,
 		RetryMax:           5,
 		RetryIntervals:     "[30,60,300]",

@@ -1,8 +1,8 @@
 package contract
 
 import (
-	"github.com/dujiao-next/internal/modules/cart/domain"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	"uuuaigc.com/api/internal/modules/cart/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 )
 
 // StoredItem 是购物车持久化端口返回的条目及其商品快照。

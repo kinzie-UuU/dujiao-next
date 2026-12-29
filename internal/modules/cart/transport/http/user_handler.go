@@ -3,14 +3,14 @@ package carthttp
 import (
 	"errors"
 
-	"github.com/dujiao-next/internal/constants"
-	cartapp "github.com/dujiao-next/internal/modules/cart/application"
-	cartcontract "github.com/dujiao-next/internal/modules/cart/contract"
-	cartpresenter "github.com/dujiao-next/internal/modules/cart/transport/presenter"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	promotioncontract "github.com/dujiao-next/internal/modules/promotion/contract"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	"uuuaigc.com/api/internal/constants"
+	cartapp "uuuaigc.com/api/internal/modules/cart/application"
+	cartcontract "uuuaigc.com/api/internal/modules/cart/contract"
+	cartpresenter "uuuaigc.com/api/internal/modules/cart/transport/presenter"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	promotioncontract "uuuaigc.com/api/internal/modules/promotion/contract"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

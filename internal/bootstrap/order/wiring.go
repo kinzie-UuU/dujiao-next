@@ -1,8 +1,8 @@
 package orderwiring
 
 import (
-	"github.com/dujiao-next/internal/app/container"
-	ordertransport "github.com/dujiao-next/internal/modules/order/transport/http"
+	"uuuaigc.com/api/internal/app/container"
+	ordertransport "uuuaigc.com/api/internal/modules/order/transport/http"
 )
 
 // Handlers contains every order HTTP entrypoint required by the router.

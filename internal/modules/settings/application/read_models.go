@@ -3,10 +3,10 @@ package settingsapp
 import (
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
-	settingsstorefront "github.com/dujiao-next/internal/modules/settings/schema/storefront"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
+	settingsstorefront "uuuaigc.com/api/internal/modules/settings/schema/storefront"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // GetActiveHomeAnnouncement returns the currently displayable announcement.

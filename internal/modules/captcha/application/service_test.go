@@ -3,10 +3,10 @@ package application
 import (
 	"testing"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/modules/captcha/contract"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/modules/captcha/contract"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
 )
 
 type settingReaderStub struct {

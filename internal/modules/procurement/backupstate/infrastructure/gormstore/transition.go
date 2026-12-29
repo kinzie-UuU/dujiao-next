@@ -3,14 +3,14 @@ package gormstore
 import (
 	"encoding/hex"
 	"errors"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
 	"time"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
 
-	"github.com/dujiao-next/internal/constants"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
+	"uuuaigc.com/api/internal/constants"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 )
 
 var errTransition = errors.New("invalid backup procurement transition")

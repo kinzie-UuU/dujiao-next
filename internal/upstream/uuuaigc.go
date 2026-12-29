@@ -14,9 +14,10 @@ import (
 	"strings"
 	"time"
 
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/shared/egress"
 
-	"github.com/dujiao-next/internal/logger"
+	"uuuaigc.com/api/internal/logger"
 
 	"github.com/google/uuid"
 )
@@ -45,8 +46,8 @@ func extractUpstreamErrorCode(err error) string {
 	return ""
 }
 
-// DujiaoNextAdapter Dujiao-Next 协议适配器
-type DujiaoNextAdapter struct {
+// UUUAIGCAdapter UuUAiGC 标准协议适配器
+type UUUAIGCAdapter struct {
 	baseURL     string
 	apiKey      string
 	apiSecret   string
@@ -55,22 +56,23 @@ type DujiaoNextAdapter struct {
 	imageClient *http.Client
 }
 
-// NewDujiaoNextAdapter 创建 Dujiao-Next 适配器
-func NewDujiaoNextAdapter(conn *siteconnectiondomain.Connection, uploadsDir string) *DujiaoNextAdapter {
-	return &DujiaoNextAdapter{
+// NewUUUAIGCAdapter 创建 UuUAiGC 标准适配器
+func NewUUUAIGCAdapter(conn *siteconnectiondomain.Connection, uploadsDir string) *UUUAIGCAdapter {
+	return &UUUAIGCAdapter{
 		baseURL:     strings.TrimRight(conn.BaseURL, "/"),
 		apiKey:      conn.ApiKey,
 		apiSecret:   conn.ApiSecret,
 		uploadsDir:  uploadsDir,
 		imageClient: newImageHTTPClient(),
 		client: &http.Client{
-			Timeout: 30 * time.Second,
+			Timeout:       30 * time.Second,
+			CheckRedirect: egress.NoRedirect,
 		},
 	}
 }
 
 // Ping 连接测试
-func (a *DujiaoNextAdapter) Ping(ctx context.Context) (*PingResult, error) {
+func (a *UUUAIGCAdapter) Ping(ctx context.Context) (*PingResult, error) {
 	var result struct {
 		OK bool `json:"ok"`
 		PingResult
@@ -85,7 +87,7 @@ func (a *DujiaoNextAdapter) Ping(ctx context.Context) (*PingResult, error) {
 }
 
 // ListCategories 拉取上游分类列表
-func (a *DujiaoNextAdapter) ListCategories(ctx context.Context) (*CategoryListResult, error) {
+func (a *UUUAIGCAdapter) ListCategories(ctx context.Context) (*CategoryListResult, error) {
 	var result struct {
 		OK         bool               `json:"ok"`
 		Categories []UpstreamCategory `json:"categories"`
@@ -102,7 +104,7 @@ func (a *DujiaoNextAdapter) ListCategories(ctx context.Context) (*CategoryListRe
 }
 
 // ListProducts 拉取上游商品列表
-func (a *DujiaoNextAdapter) ListProducts(ctx context.Context, opts ListProductsOpts) (*ProductListResult, error) {
+func (a *UUUAIGCAdapter) ListProducts(ctx context.Context, opts ListProductsOpts) (*ProductListResult, error) {
 	path := fmt.Sprintf("/api/v1/upstream/products?page=%d&page_size=%d", opts.Page, opts.PageSize)
 	if opts.UpdatedAfter != nil {
 		path += "&updated_after=" + opts.UpdatedAfter.Format(time.RFC3339)
@@ -121,7 +123,7 @@ func (a *DujiaoNextAdapter) ListProducts(ctx context.Context, opts ListProductsO
 // 上游已删除（软删）→ 返回 ErrUpstreamProductDeleted
 // 旧版上游对下架商品也返回 404 product_unavailable → 返回 ErrUpstreamProductUnavailable
 // 新版上游下架商品改为 200 + is_active=false，调用方应根据 IsActive 字段判断
-func (a *DujiaoNextAdapter) GetProduct(ctx context.Context, productID uint) (*UpstreamProduct, error) {
+func (a *UUUAIGCAdapter) GetProduct(ctx context.Context, productID uint) (*UpstreamProduct, error) {
 	path := fmt.Sprintf("/api/v1/upstream/products/%d", productID)
 	var result struct {
 		OK      bool            `json:"ok"`
@@ -141,7 +143,10 @@ func (a *DujiaoNextAdapter) GetProduct(ctx context.Context, productID uint) (*Up
 }
 
 // CreateOrder 发起采购单
-func (a *DujiaoNextAdapter) CreateOrder(ctx context.Context, req CreateUpstreamOrderReq) (*CreateUpstreamOrderResp, error) {
+func (a *UUUAIGCAdapter) CreateOrder(ctx context.Context, req CreateUpstreamOrderReq) (*CreateUpstreamOrderResp, error) {
+	if egress.BlockedURL(req.CallbackURL) {
+		return nil, egress.ErrBlocked
+	}
 	var result CreateUpstreamOrderResp
 	if err := a.doRequest(ctx, http.MethodPost, "/api/v1/upstream/orders", req, &result); err != nil {
 		return nil, err
@@ -150,7 +155,7 @@ func (a *DujiaoNextAdapter) CreateOrder(ctx context.Context, req CreateUpstreamO
 }
 
 // GetOrder 查询上游订单状态
-func (a *DujiaoNextAdapter) GetOrder(ctx context.Context, orderID uint) (*UpstreamOrderDetail, error) {
+func (a *UUUAIGCAdapter) GetOrder(ctx context.Context, orderID uint) (*UpstreamOrderDetail, error) {
 	path := fmt.Sprintf("/api/v1/upstream/orders/%d", orderID)
 	var result UpstreamOrderDetail
 	if err := a.doRequest(ctx, http.MethodGet, path, nil, &result); err != nil {
@@ -160,7 +165,7 @@ func (a *DujiaoNextAdapter) GetOrder(ctx context.Context, orderID uint) (*Upstre
 }
 
 // CancelOrder 取消采购单
-func (a *DujiaoNextAdapter) CancelOrder(ctx context.Context, orderID uint) error {
+func (a *UUUAIGCAdapter) CancelOrder(ctx context.Context, orderID uint) error {
 	path := fmt.Sprintf("/api/v1/upstream/orders/%d/cancel", orderID)
 	var result struct {
 		OK bool `json:"ok"`
@@ -182,7 +187,7 @@ var upstreamImageExtensions = map[string]string{"image/jpeg": ".jpg", "image/png
 // DownloadImage 下载图片到本地。
 // 只下载与上游站点同主机的图片（含重定向），防止上游返回内网/元数据地址把内部响应落到公开的 /uploads；
 // 其它主机的图片由调用方保留原始 URL。
-func (a *DujiaoNextAdapter) DownloadImage(ctx context.Context, imageURL string) (string, error) {
+func (a *UUUAIGCAdapter) DownloadImage(ctx context.Context, imageURL string) (string, error) {
 	// 相对路径转绝对 URL
 	fullURL := imageURL
 	if strings.HasPrefix(imageURL, "/") {
@@ -270,7 +275,7 @@ func (a *DujiaoNextAdapter) DownloadImage(ctx context.Context, imageURL string) 
 }
 
 // doRequest 发送签名请求
-func (a *DujiaoNextAdapter) doRequest(ctx context.Context, method, path string, body interface{}, result interface{}) error {
+func (a *UUUAIGCAdapter) doRequest(ctx context.Context, method, path string, body interface{}, result interface{}) error {
 	var bodyBytes []byte
 	if body != nil {
 		var err error
@@ -290,6 +295,9 @@ func (a *DujiaoNextAdapter) doRequest(ctx context.Context, method, path string, 
 	signature := Sign(a.apiSecret, method, signPath, timestamp, bodyBytes)
 
 	url := a.baseURL + path
+	if egress.BlockedURL(url) {
+		return egress.ErrBlocked
+	}
 	var bodyReader io.Reader
 	if bodyBytes != nil {
 		bodyReader = bytes.NewReader(bodyBytes)

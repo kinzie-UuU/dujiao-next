@@ -5,15 +5,15 @@ import (
 	"reflect"
 	"testing"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	cardsecretcontract "github.com/dujiao-next/internal/modules/cardsecret/contract"
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
-	productcontract "github.com/dujiao-next/internal/modules/catalog/product/contract"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
+	"uuuaigc.com/api/internal/constants"
+	cardsecretcontract "uuuaigc.com/api/internal/modules/cardsecret/contract"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
+	productcontract "uuuaigc.com/api/internal/modules/catalog/product/contract"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
 )
 
 type productRepositoryStub struct {

@@ -6,10 +6,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/dujiao-next/internal/constants"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	settingstransport "github.com/dujiao-next/internal/modules/settings/transport/http"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/constants"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	settingstransport "uuuaigc.com/api/internal/modules/settings/transport/http"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 
 	"github.com/gin-gonic/gin"
 )

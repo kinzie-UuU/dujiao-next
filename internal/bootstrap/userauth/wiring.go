@@ -1,11 +1,11 @@
 package userauthwiring
 
 import (
-	"github.com/dujiao-next/internal/app/container"
-	captchahttp "github.com/dujiao-next/internal/modules/captcha/transport/http"
-	userchallengestore "github.com/dujiao-next/internal/modules/identity/userauth/infrastructure/gormstore"
-	userauthtransport "github.com/dujiao-next/internal/modules/identity/userauth/transport/http"
-	"github.com/dujiao-next/internal/platform/database/gormdb"
+	"uuuaigc.com/api/internal/app/container"
+	captchahttp "uuuaigc.com/api/internal/modules/captcha/transport/http"
+	userchallengestore "uuuaigc.com/api/internal/modules/identity/userauth/infrastructure/gormstore"
+	userauthtransport "uuuaigc.com/api/internal/modules/identity/userauth/transport/http"
+	"uuuaigc.com/api/internal/platform/database/gormdb"
 )
 
 // Handlers contains the complete user authentication HTTP entrypoint set.

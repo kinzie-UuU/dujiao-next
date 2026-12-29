@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func TestParseAndValidateConfigRedirect(t *testing.T) {

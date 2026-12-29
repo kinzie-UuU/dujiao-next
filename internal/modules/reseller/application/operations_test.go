@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
 
-	reportingdomain "github.com/dujiao-next/internal/modules/reporting/domain"
 	"github.com/shopspring/decimal"
+	reportingdomain "uuuaigc.com/api/internal/modules/reporting/domain"
 )
 
 type operationsStoreStub struct {

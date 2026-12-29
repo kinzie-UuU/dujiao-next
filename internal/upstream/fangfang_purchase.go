@@ -11,8 +11,8 @@ import (
 	"regexp"
 	"strings"
 
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
 	"github.com/shopspring/decimal"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 )
 
 // FangfangPurchaseClient is deliberately separate from the read-only Adapter.

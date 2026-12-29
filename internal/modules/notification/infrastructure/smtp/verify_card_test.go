@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/i18n"
-	"github.com/dujiao-next/internal/shared/mailbrand"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/i18n"
+	"uuuaigc.com/api/internal/shared/mailbrand"
 )
 
 func TestVerifyCardBrandBoundary(t *testing.T) {

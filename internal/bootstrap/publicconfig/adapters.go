@@ -4,20 +4,20 @@ import (
 	"context"
 	"time"
 
-	paymentapp "github.com/dujiao-next/internal/modules/payment/application"
+	paymentapp "uuuaigc.com/api/internal/modules/payment/application"
 
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	settingsintegration "github.com/dujiao-next/internal/modules/settings/schema/integration"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	settingsintegration "uuuaigc.com/api/internal/modules/settings/schema/integration"
 
-	"github.com/dujiao-next/internal/cache"
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	captchaapp "github.com/dujiao-next/internal/modules/captcha/application"
-	googleauthapp "github.com/dujiao-next/internal/modules/identity/googleauth/application"
-	telegramauthapp "github.com/dujiao-next/internal/modules/identity/telegramauth/application"
-	resellerapplication "github.com/dujiao-next/internal/modules/reseller/application"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/cache"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	captchaapp "uuuaigc.com/api/internal/modules/captcha/application"
+	googleauthapp "uuuaigc.com/api/internal/modules/identity/googleauth/application"
+	telegramauthapp "uuuaigc.com/api/internal/modules/identity/telegramauth/application"
+	resellerapplication "uuuaigc.com/api/internal/modules/reseller/application"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 type publicConfigCacheAdapter struct{}

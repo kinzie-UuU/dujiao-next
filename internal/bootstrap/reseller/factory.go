@@ -1,9 +1,9 @@
 package resellerbootstrap
 
 import (
-	"github.com/dujiao-next/internal/app/container"
-	adminhttp "github.com/dujiao-next/internal/modules/reseller/transport/http/admin"
-	userhttp "github.com/dujiao-next/internal/modules/reseller/transport/http/user"
+	"uuuaigc.com/api/internal/app/container"
+	adminhttp "uuuaigc.com/api/internal/modules/reseller/transport/http/admin"
+	userhttp "uuuaigc.com/api/internal/modules/reseller/transport/http/user"
 )
 
 type Handlers struct {

@@ -1,10 +1,10 @@
 package integrationtest
 
 import (
-	"github.com/dujiao-next/internal/constants"
 	"github.com/golang-jwt/jwt/v5"
 	"testing"
 	"time"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func TestUserChallengeRevokedByPasswordOrDisable(t *testing.T) {

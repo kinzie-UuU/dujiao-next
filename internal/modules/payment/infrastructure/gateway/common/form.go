@@ -3,7 +3,7 @@ package common
 import (
 	"strings"
 
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func FormValue(form map[string][]string, key string) string {

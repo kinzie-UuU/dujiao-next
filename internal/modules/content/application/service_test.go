@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/modules/content/contract"
-	"github.com/dujiao-next/internal/modules/content/domain"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/modules/content/contract"
+	"uuuaigc.com/api/internal/modules/content/domain"
 )
 
 type fixedClock struct {

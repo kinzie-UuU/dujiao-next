@@ -3,15 +3,15 @@ package procurement_test
 import (
 	"errors"
 	"fmt"
-	"github.com/dujiao-next/internal/constants"
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	procurementstore "github.com/dujiao-next/internal/modules/procurement/infrastructure/gormstore"
 	"gorm.io/gorm"
 	"reflect"
 	"sync"
 	"testing"
 	"time"
+	"uuuaigc.com/api/internal/constants"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	procurementstore "uuuaigc.com/api/internal/modules/procurement/infrastructure/gormstore"
 )
 
 // ── CreateForOrder tests ──

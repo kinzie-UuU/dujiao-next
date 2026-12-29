@@ -4,8 +4,8 @@ import (
 	"errors"
 	"strings"
 
-	externalidentitycontract "github.com/dujiao-next/internal/modules/identity/externalidentity/contract"
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
+	externalidentitycontract "uuuaigc.com/api/internal/modules/identity/externalidentity/contract"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
 
 	"gorm.io/gorm"
 )

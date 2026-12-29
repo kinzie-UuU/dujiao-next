@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { hasLegacyEmbed, isLegacySiteUrl, resolveStorefrontBrand, resolveStoreTitle } from '../src/utils/storefrontBrand.ts'
+import { filterPaymentTargets, hasLegacyEmbed, isLegacySiteUrl, resolveStorefrontBrand, resolveStoreTitle } from '../src/utils/storefrontBrand.ts'
 
 test('stock branding uses the store wordmark without requesting a remote icon', () => {
     const expected = { siteName: 'UuUAiGC', icon: '', logo: '', useWordmark: true }
@@ -30,4 +30,39 @@ test('legacy script tags, release feeds and promotional links are excluded witho
     assert.equal(isLegacySiteUrl('https://dujiao-next.com.example.org/'), false)
     assert.equal(resolveStoreTitle('Dujiao-Next', 'UuUAiGC'), 'UuUAiGC')
     assert.equal(resolveStoreTitle('Example Shop', 'UuUAiGC'), 'Example Shop')
+})
+
+test('checks the normalized destination before redirecting or rendering a QR image', () => {
+    for (const url of [
+        '  HTTPS://CDN.DUJIAOPAY.COM.:443/checkout  ',
+        '//pay.dujiao-next.com/image.png',
+        'https://user@%64ujiao-next.com/example',
+        String.raw`https:\\dujiao.ymd.cc\image.png`,
+        'https://t.me/%64ujiaoka',
+        'https://api.github.com/repos/dujiao%2Dnext/releases',
+    ]) {
+        const original = Object.freeze({ payment_id: 9, interaction_mode: 'redirect', pay_url: url, qr_code: url })
+        const display = filterPaymentTargets(original)
+        assert.deepEqual(display, { payment_id: 9, interaction_mode: 'redirect', pay_url: '', qr_code: '' })
+        assert.equal(original.pay_url, url)
+    }
+    assert.equal(hasLegacyEmbed(String.raw`fetch("https:\/\/dujiao-next.com\/config")`), true)
+})
+
+test('preserves independent valid links, payment protocols, and non-link QR payloads', () => {
+    const retired = '//dujiaopay.com/a'
+    const pay = 'alipays://platformapi/startapp?appId=123'
+    const qr = 'weixin://wxpay/bizpayurl?pr=fixture'
+    assert.deepEqual(filterPaymentTargets({ pay_url: retired, qr_code: qr }), { pay_url: '', qr_code: qr })
+    assert.deepEqual(filterPaymentTargets({ pay_url: pay, qr_code: retired }), { pay_url: pay, qr_code: '' })
+    for (const payload of [
+        '00020101021226EXAMPLE-QR-REFERENCE',
+        'data:image/png;base64,ZmFrZQ==',
+        'https://example.org/dujiao-next?code=1',
+        'https://checkout.example.net/?next=dujiaopay.com',
+        'https://dujiaopay.com.example.org/pay',
+    ]) {
+        const original = { pay_url: pay, qr_code: payload }
+        assert.equal(filterPaymentTargets(original), original)
+    }
 })

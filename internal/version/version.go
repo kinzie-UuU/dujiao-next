@@ -1,7 +1,7 @@
 package version
 
 // Version is the application version, injected at build time via ldflags.
-// Example: go build -ldflags "-X github.com/dujiao-next/internal/version.Version=v1.2.3"
+// Example: go build -ldflags "-X uuuaigc.com/api/internal/version.Version=v1.2.3"
 var Version = "v1.0.0"
 
 // BuildType 标识二进制来源。CI 正式发布（goreleaser / Dockerfile）注入 "release"，

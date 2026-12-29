@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // Normalizer 把任意设置 JSON 归一化为可持久化形状。

@@ -1,8 +1,8 @@
 package application
 
 import (
-	affiliatedomain "github.com/dujiao-next/internal/modules/affiliate/domain"
-	"github.com/dujiao-next/internal/shared/money"
+	affiliatedomain "uuuaigc.com/api/internal/modules/affiliate/domain"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/shopspring/decimal"
 )

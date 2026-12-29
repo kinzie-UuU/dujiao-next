@@ -1,9 +1,9 @@
 package contract
 
 import (
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	memberleveldomain "github.com/dujiao-next/internal/modules/memberlevel/domain"
 	"github.com/shopspring/decimal"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	memberleveldomain "uuuaigc.com/api/internal/modules/memberlevel/domain"
 )
 
 type ListFilter struct {

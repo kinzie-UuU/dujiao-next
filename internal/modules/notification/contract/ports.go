@@ -4,14 +4,14 @@ import (
 	"context"
 	"time"
 
-	dashboardcontract "github.com/dujiao-next/internal/modules/dashboard/contract"
-	"github.com/dujiao-next/internal/modules/notification/domain"
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
-	settingsstorefront "github.com/dujiao-next/internal/modules/settings/schema/storefront"
-	"github.com/dujiao-next/internal/queue"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/mailbrand"
-	"github.com/dujiao-next/internal/shared/money"
+	dashboardcontract "uuuaigc.com/api/internal/modules/dashboard/contract"
+	"uuuaigc.com/api/internal/modules/notification/domain"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
+	settingsstorefront "uuuaigc.com/api/internal/modules/settings/schema/storefront"
+	"uuuaigc.com/api/internal/queue"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/mailbrand"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 type SettingsReader interface {

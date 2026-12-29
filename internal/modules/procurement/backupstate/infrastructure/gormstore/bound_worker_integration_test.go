@@ -8,16 +8,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	backupservice "github.com/dujiao-next/internal/modules/procurement/backupservice"
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
-	receiptstore "github.com/dujiao-next/internal/modules/procurement/receipts/infrastructure/gormstore"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	securestoreserializer "github.com/dujiao-next/internal/securestore/serializer"
-	"github.com/dujiao-next/internal/upstream"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	backupservice "uuuaigc.com/api/internal/modules/procurement/backupservice"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
+	receiptstore "uuuaigc.com/api/internal/modules/procurement/receipts/infrastructure/gormstore"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	securestoreserializer "uuuaigc.com/api/internal/securestore/serializer"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 type syntheticBoundClient struct{ calls *int }

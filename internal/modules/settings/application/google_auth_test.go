@@ -4,9 +4,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
 )
 
 func TestGoogleAuthSettingNormalizeValidateAndPublicConfig(t *testing.T) {

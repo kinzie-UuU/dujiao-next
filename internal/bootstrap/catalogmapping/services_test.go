@@ -8,30 +8,30 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
 
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	categorycontract "github.com/dujiao-next/internal/modules/catalog/category/contract"
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
+	categorycontract "uuuaigc.com/api/internal/modules/catalog/category/contract"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
 
-	productgormstore "github.com/dujiao-next/internal/modules/catalog/product/store/gormstore"
+	productgormstore "uuuaigc.com/api/internal/modules/catalog/product/store/gormstore"
 
-	"github.com/dujiao-next/internal/constants"
-	categorygormstore "github.com/dujiao-next/internal/modules/catalog/category/infrastructure/gormstore"
-	mappingapp "github.com/dujiao-next/internal/modules/catalog/mapping/application"
-	mappingcontract "github.com/dujiao-next/internal/modules/catalog/mapping/contract"
-	mappinggormstore "github.com/dujiao-next/internal/modules/catalog/mapping/infrastructure/gormstore"
-	siteconnectionapp "github.com/dujiao-next/internal/modules/siteconnection/application"
-	siteconnectiongormstore "github.com/dujiao-next/internal/modules/siteconnection/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
-	"github.com/dujiao-next/internal/upstream"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
+	categorygormstore "uuuaigc.com/api/internal/modules/catalog/category/infrastructure/gormstore"
+	mappingapp "uuuaigc.com/api/internal/modules/catalog/mapping/application"
+	mappingcontract "uuuaigc.com/api/internal/modules/catalog/mapping/contract"
+	mappinggormstore "uuuaigc.com/api/internal/modules/catalog/mapping/infrastructure/gormstore"
+	siteconnectionapp "uuuaigc.com/api/internal/modules/siteconnection/application"
+	siteconnectiongormstore "uuuaigc.com/api/internal/modules/siteconnection/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 type noopLocalMediaRecorder struct{}
@@ -160,7 +160,7 @@ func TestImportUpstreamProductRollbackWhenSKUMappingCreateFails(t *testing.T) {
 		BaseURL:   server.URL,
 		ApiKey:    "test-key",
 		ApiSecret: "test-secret",
-		Protocol:  constants.ConnectionProtocolDujiaoNext,
+		Protocol:  constants.ConnectionProtocolUUUAIGC,
 	})
 	if err != nil {
 		t.Fatalf("create connection failed: %v", err)
@@ -258,7 +258,7 @@ func setupMappingWithUpstreamHandler(t *testing.T, dsn string, handler http.Hand
 		BaseURL:   server.URL,
 		ApiKey:    "k",
 		ApiSecret: "s",
-		Protocol:  constants.ConnectionProtocolDujiaoNext,
+		Protocol:  constants.ConnectionProtocolUUUAIGC,
 	})
 	if err != nil {
 		t.Fatalf("create connection failed: %v", err)
@@ -812,7 +812,7 @@ func TestImportUpstreamProductRejectsInactive(t *testing.T) {
 	connService := siteconnectionapp.NewService(siteconnectiongormstore.New(db), "test-secret-key", t.TempDir())
 	conn, err := connService.Create(siteconnectionapp.CreateInput{
 		Name: "u", BaseURL: server.URL, ApiKey: "k", ApiSecret: "s",
-		Protocol: constants.ConnectionProtocolDujiaoNext,
+		Protocol: constants.ConnectionProtocolUUUAIGC,
 	})
 	if err != nil {
 		t.Fatalf("create connection failed: %v", err)

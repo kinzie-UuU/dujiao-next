@@ -1,6 +1,6 @@
 package contract
 
-import fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
+import fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
 
 // Store 是交付记录持久化端口。
 type Store interface {

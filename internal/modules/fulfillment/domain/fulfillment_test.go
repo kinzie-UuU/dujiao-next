@@ -1,9 +1,9 @@
 package domain
 
 import (
-	"github.com/dujiao-next/internal/shared/jsonmap"
 	"reflect"
 	"testing"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func TestCustomerDeliveryPreservesAccountsAndStoredReceipt(t *testing.T) {

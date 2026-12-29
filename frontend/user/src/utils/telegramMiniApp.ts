@@ -1,3 +1,4 @@
+import { isLegacySiteUrl } from './storefrontBrand'
 import type { TelegramWebApp, TelegramWebAppThemeParams } from '../types/telegram-webapp'
 
 const TELEGRAM_WEB_APP_SCRIPT_URL = 'https://telegram.org/js/telegram-web-app.js?61'
@@ -142,7 +143,7 @@ export const initializeTelegramWebApp = (): TelegramMiniAppSnapshot => {
 
 export const openTelegramCompatibleLink = (url: string, options: { tryInstantView?: boolean } = {}) => {
   const target = String(url || '').trim()
-  if (!target) return
+  if (!target || isLegacySiteUrl(target)) return
 
   const webApp = getTelegramWebApp()
   if (webApp?.openLink) {

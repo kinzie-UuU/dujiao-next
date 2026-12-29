@@ -4,8 +4,8 @@ import (
 	"errors"
 	"time"
 
-	memberlevelcontract "github.com/dujiao-next/internal/modules/memberlevel/contract"
-	memberleveldomain "github.com/dujiao-next/internal/modules/memberlevel/domain"
+	memberlevelcontract "uuuaigc.com/api/internal/modules/memberlevel/contract"
+	memberleveldomain "uuuaigc.com/api/internal/modules/memberlevel/domain"
 
 	"gorm.io/gorm"
 )

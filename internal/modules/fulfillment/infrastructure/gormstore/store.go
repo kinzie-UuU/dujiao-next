@@ -3,8 +3,8 @@ package gormstore
 import (
 	"errors"
 
-	fulfillmentcontract "github.com/dujiao-next/internal/modules/fulfillment/contract"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
+	fulfillmentcontract "uuuaigc.com/api/internal/modules/fulfillment/contract"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"

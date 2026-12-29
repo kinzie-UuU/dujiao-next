@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/dujiao-next/internal/cache"
-	"github.com/dujiao-next/internal/logger"
-	orderriskcontract "github.com/dujiao-next/internal/modules/orderrisk/contract"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
+	"uuuaigc.com/api/internal/cache"
+	"uuuaigc.com/api/internal/logger"
+	orderriskcontract "uuuaigc.com/api/internal/modules/orderrisk/contract"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
 
 	"github.com/redis/go-redis/v9"
 )

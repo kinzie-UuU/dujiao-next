@@ -12,8 +12,9 @@ import (
 	"testing"
 	"time"
 
-	downstreamcontract "github.com/dujiao-next/internal/modules/downstreamcallback/contract"
-	"github.com/dujiao-next/internal/upstream"
+	downstreamcontract "uuuaigc.com/api/internal/modules/downstreamcallback/contract"
+	"uuuaigc.com/api/internal/shared/egress"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 func TestClientSendsSignedCallback(t *testing.T) {
@@ -139,5 +140,13 @@ func TestCallbackErrorsDoNotExposeURLCredentials(t *testing.T) {
 		if err == nil || strings.Contains(err.Error(), "private-token") || strings.Contains(err.Error(), address) {
 			t.Fatalf("callback URL leaked or failure missing: %v", err)
 		}
+	}
+}
+
+func TestBlockedCallbackNeverSent(t *testing.T) {
+	// A nil client cannot issue a request. The guard must run before dispatch.
+	err := (&Client{}).Send(t.Context(), downstreamcontract.DeliveryRequest{URL: "https://dujiaopay.com/callback"})
+	if err != egress.ErrBlocked {
+		t.Fatalf("got %v", err)
 	}
 }

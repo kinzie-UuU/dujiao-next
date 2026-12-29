@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	mappingapp "github.com/dujiao-next/internal/modules/catalog/mapping/application"
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	"github.com/dujiao-next/internal/shared/operationaudit"
 	"github.com/gin-gonic/gin"
+	mappingapp "uuuaigc.com/api/internal/modules/catalog/mapping/application"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	"uuuaigc.com/api/internal/shared/operationaudit"
 )
 
 type auditMappingStub struct{ ProductMappingService }

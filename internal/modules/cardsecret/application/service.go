@@ -4,10 +4,10 @@ import (
 	"strconv"
 	"strings"
 
-	cardsecretcontract "github.com/dujiao-next/internal/modules/cardsecret/contract"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	cardsecretcontract "uuuaigc.com/api/internal/modules/cardsecret/contract"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 type ServiceOptions struct {

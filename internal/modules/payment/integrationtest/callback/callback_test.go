@@ -10,30 +10,30 @@ import (
 	"testing"
 	"time"
 
-	okpayadapter "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/adapters/okpay"
+	okpayadapter "uuuaigc.com/api/internal/modules/payment/infrastructure/gateway/adapters/okpay"
 
-	paymentapp "github.com/dujiao-next/internal/modules/payment/application"
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
-	paymentgormstore "github.com/dujiao-next/internal/modules/payment/infrastructure/gormstore"
+	paymentapp "uuuaigc.com/api/internal/modules/payment/application"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
+	paymentgormstore "uuuaigc.com/api/internal/modules/payment/infrastructure/gormstore"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	ordergormstore "github.com/dujiao-next/internal/modules/order/infrastructure/gormstore"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	ordergormstore "uuuaigc.com/api/internal/modules/order/infrastructure/gormstore"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	productgormstore "github.com/dujiao-next/internal/modules/catalog/product/store/gormstore"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	productgormstore "uuuaigc.com/api/internal/modules/catalog/product/store/gormstore"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	paymentprovider "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/provider"
-	paymentcallback "github.com/dujiao-next/internal/modules/payment/transport/http/callback"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
+	"uuuaigc.com/api/internal/constants"
+	paymentprovider "uuuaigc.com/api/internal/modules/payment/infrastructure/gateway/provider"
+	paymentcallback "uuuaigc.com/api/internal/modules/payment/transport/http/callback"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/gin-gonic/gin"
 	"github.com/glebarez/sqlite"

@@ -3,10 +3,10 @@ package application
 import (
 	"testing"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 func TestShouldUseCNYPaymentCurrency(t *testing.T) {

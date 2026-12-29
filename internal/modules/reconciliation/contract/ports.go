@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	reconciliationdomain "github.com/dujiao-next/internal/modules/reconciliation/domain"
+	reconciliationdomain "uuuaigc.com/api/internal/modules/reconciliation/domain"
 )
 
 type JobRepository interface {

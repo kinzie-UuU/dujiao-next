@@ -3,9 +3,9 @@ package gormstore
 import (
 	"errors"
 
-	"github.com/dujiao-next/internal/modules/cart/contract"
-	"github.com/dujiao-next/internal/modules/cart/domain"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	"uuuaigc.com/api/internal/modules/cart/contract"
+	"uuuaigc.com/api/internal/modules/cart/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
 	"gorm.io/gorm"
 )

@@ -2,15 +2,15 @@ package gormstore
 
 import (
 	"errors"
-	"github.com/dujiao-next/internal/constants"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
 	"gorm.io/gorm/clause"
 	"time"
+	"uuuaigc.com/api/internal/constants"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 
-	mappingcontract "github.com/dujiao-next/internal/modules/catalog/mapping/contract"
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
-	"github.com/dujiao-next/internal/persistence/gormutil"
+	mappingcontract "uuuaigc.com/api/internal/modules/catalog/mapping/contract"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
+	"uuuaigc.com/api/internal/persistence/gormutil"
 
 	"gorm.io/gorm"
 )

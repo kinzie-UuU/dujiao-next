@@ -1,10 +1,10 @@
 package settingsbootstrap
 
 import (
-	"github.com/dujiao-next/internal/config"
-	captchaapp "github.com/dujiao-next/internal/modules/captcha/application"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
+	"uuuaigc.com/api/internal/config"
+	captchaapp "uuuaigc.com/api/internal/modules/captcha/application"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
 )
 
 type settingsCaptchaAdapter struct {

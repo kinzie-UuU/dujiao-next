@@ -6,19 +6,19 @@ import (
 	"strings"
 	"time"
 
-	cardsecretdomain "github.com/dujiao-next/internal/modules/cardsecret/domain"
-	cartdomain "github.com/dujiao-next/internal/modules/cart/domain"
-	externalidentitydomain "github.com/dujiao-next/internal/modules/identity/externalidentity/domain"
+	cardsecretdomain "uuuaigc.com/api/internal/modules/cardsecret/domain"
+	cartdomain "uuuaigc.com/api/internal/modules/cart/domain"
+	externalidentitydomain "uuuaigc.com/api/internal/modules/identity/externalidentity/domain"
 
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
-	settingsstore "github.com/dujiao-next/internal/modules/settings/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/platform/database/gormdb"
-	"github.com/dujiao-next/internal/shared/jsonmap"
 	"gorm.io/gorm"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
+	settingsstore "uuuaigc.com/api/internal/modules/settings/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/platform/database/gormdb"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 const (

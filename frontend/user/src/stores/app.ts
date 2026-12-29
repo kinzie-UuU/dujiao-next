@@ -83,7 +83,9 @@ export const useAppStore = defineStore('app', () => {
             if (data) {
                 const display = { ...data }
                 if (isLegacySiteUrl(data.brand?.site_url)) display.brand = { ...data.brand, site_url: '' }
-                if (isLegacySiteUrl(data.contact?.telegram)) display.contact = { ...data.contact, telegram: '' }
+                for (const key of ['telegram', 'whatsapp']) {
+                    if (isLegacySiteUrl(data.contact?.[key])) display.contact = { ...display.contact, [key]: '' }
+                }
                 if (Array.isArray(data.footer_links)) {
                     display.footer_links = data.footer_links.filter((link: { url?: string }) => !isLegacySiteUrl(link?.url))
                 }

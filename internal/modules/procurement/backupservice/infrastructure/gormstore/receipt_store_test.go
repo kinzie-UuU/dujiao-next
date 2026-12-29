@@ -5,16 +5,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	backupservice "github.com/dujiao-next/internal/modules/procurement/backupservice"
 	"strings"
 	"testing"
 	"time"
+	backupservice "uuuaigc.com/api/internal/modules/procurement/backupservice"
 
-	procurementstore "github.com/dujiao-next/internal/modules/procurement/receipts/infrastructure/gormstore"
-	securestoreserializer "github.com/dujiao-next/internal/securestore/serializer"
-	"github.com/dujiao-next/internal/upstream"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	procurementstore "uuuaigc.com/api/internal/modules/procurement/receipts/infrastructure/gormstore"
+	securestoreserializer "uuuaigc.com/api/internal/securestore/serializer"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 type receiptControllerStub struct {

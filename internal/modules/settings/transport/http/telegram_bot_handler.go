@@ -1,9 +1,9 @@
 package settingshttp
 
 import (
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
-	ginutil "github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
+	ginutil "uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

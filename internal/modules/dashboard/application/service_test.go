@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	dashboardcontract "github.com/dujiao-next/internal/modules/dashboard/contract"
-	reportingdomain "github.com/dujiao-next/internal/modules/reporting/domain"
+	dashboardcontract "uuuaigc.com/api/internal/modules/dashboard/contract"
+	reportingdomain "uuuaigc.com/api/internal/modules/reporting/domain"
 )
 
 type dashboardServiceRepoStub struct {

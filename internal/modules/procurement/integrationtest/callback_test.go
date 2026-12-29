@@ -1,18 +1,18 @@
 package procurement_test
 
 import (
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/constants"
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	ordergormstore "github.com/dujiao-next/internal/modules/order/infrastructure/gormstore"
-	procurementcontract "github.com/dujiao-next/internal/modules/procurement/contract"
-	procurementgormstore "github.com/dujiao-next/internal/modules/procurement/infrastructure/gormstore"
-	procurementorderreader "github.com/dujiao-next/internal/modules/procurement/infrastructure/orderreader"
-	securestoreserializer "github.com/dujiao-next/internal/securestore/serializer"
 	"gorm.io/gorm"
 	"testing"
 	"time"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	ordergormstore "uuuaigc.com/api/internal/modules/order/infrastructure/gormstore"
+	procurementcontract "uuuaigc.com/api/internal/modules/procurement/contract"
+	procurementgormstore "uuuaigc.com/api/internal/modules/procurement/infrastructure/gormstore"
+	procurementorderreader "uuuaigc.com/api/internal/modules/procurement/infrastructure/orderreader"
+	securestoreserializer "uuuaigc.com/api/internal/securestore/serializer"
 )
 
 type procurementCallbackStatusFixture struct {

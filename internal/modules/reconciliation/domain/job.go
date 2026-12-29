@@ -3,7 +3,7 @@ package domain
 import (
 	"time"
 
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 )
 
 // Job 是对账任务聚合根。

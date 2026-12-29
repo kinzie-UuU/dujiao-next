@@ -4,8 +4,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/logger"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/logger"
 
 	"go.uber.org/zap"
 )

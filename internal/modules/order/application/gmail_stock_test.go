@@ -3,19 +3,19 @@ package application
 import (
 	"errors"
 	"fmt"
-	"github.com/dujiao-next/internal/constants"
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	productgormstore "github.com/dujiao-next/internal/modules/catalog/product/store/gormstore"
-	promotiondomain "github.com/dujiao-next/internal/modules/promotion/domain"
-	promotiongormstore "github.com/dujiao-next/internal/modules/promotion/infrastructure/gormstore"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 	"testing"
 	"time"
+	"uuuaigc.com/api/internal/constants"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	productgormstore "uuuaigc.com/api/internal/modules/catalog/product/store/gormstore"
+	promotiondomain "uuuaigc.com/api/internal/modules/promotion/domain"
+	promotiongormstore "uuuaigc.com/api/internal/modules/promotion/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 type gmailOrderStockEnsurer struct {

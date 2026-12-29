@@ -11,29 +11,29 @@ import (
 	"testing"
 	"time"
 
-	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
+	mappingdomain "uuuaigc.com/api/internal/modules/catalog/mapping/domain"
 
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 
-	categoryapp "github.com/dujiao-next/internal/modules/catalog/category/application"
-	categorydomain "github.com/dujiao-next/internal/modules/catalog/category/domain"
+	categoryapp "uuuaigc.com/api/internal/modules/catalog/category/application"
+	categorydomain "uuuaigc.com/api/internal/modules/catalog/category/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	categorygormstore "github.com/dujiao-next/internal/modules/catalog/category/infrastructure/gormstore"
-	mappingapp "github.com/dujiao-next/internal/modules/catalog/mapping/application"
-	mappingcontract "github.com/dujiao-next/internal/modules/catalog/mapping/contract"
-	mappinggormstore "github.com/dujiao-next/internal/modules/catalog/mapping/infrastructure/gormstore"
-	mappinghttp "github.com/dujiao-next/internal/modules/catalog/mapping/transport/http"
-	productgormstore "github.com/dujiao-next/internal/modules/catalog/product/store/gormstore"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
-	"github.com/dujiao-next/internal/upstream"
 	"github.com/gin-gonic/gin"
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
+	categorygormstore "uuuaigc.com/api/internal/modules/catalog/category/infrastructure/gormstore"
+	mappingapp "uuuaigc.com/api/internal/modules/catalog/mapping/application"
+	mappingcontract "uuuaigc.com/api/internal/modules/catalog/mapping/contract"
+	mappinggormstore "uuuaigc.com/api/internal/modules/catalog/mapping/infrastructure/gormstore"
+	mappinghttp "uuuaigc.com/api/internal/modules/catalog/mapping/transport/http"
+	productgormstore "uuuaigc.com/api/internal/modules/catalog/product/store/gormstore"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 type adminNoopLocalMediaRecorder struct{}
@@ -223,7 +223,7 @@ func TestBatchImportNewzoeCreatesThreeMappedProducts(t *testing.T) {
 }
 
 func TestBatchImportUpstreamProductsAutoCreatesCategory(t *testing.T) {
-	h, db, connID, cleanup := setupAdminHandlerTest(t, constants.ConnectionProtocolDujiaoNext, func(w http.ResponseWriter, r *http.Request) {
+	h, db, connID, cleanup := setupAdminHandlerTest(t, constants.ConnectionProtocolUUUAIGC, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
 		case "/api/v1/upstream/categories":
@@ -290,7 +290,7 @@ func TestBatchImportUpstreamProductsAutoCreatesCategory(t *testing.T) {
 }
 
 func TestBatchImportUpstreamProductsRestoresSoftDeletedAutoCategory(t *testing.T) {
-	h, db, connID, cleanup := setupAdminHandlerTest(t, constants.ConnectionProtocolDujiaoNext, func(w http.ResponseWriter, r *http.Request) {
+	h, db, connID, cleanup := setupAdminHandlerTest(t, constants.ConnectionProtocolUUUAIGC, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
 		case "/api/v1/upstream/categories":

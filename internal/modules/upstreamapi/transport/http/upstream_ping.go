@@ -3,7 +3,7 @@ package upstreamhttp
 import (
 	"net/http"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 
 	"github.com/gin-gonic/gin"
 )

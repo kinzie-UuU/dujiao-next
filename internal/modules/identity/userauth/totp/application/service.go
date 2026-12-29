@@ -7,14 +7,14 @@ import (
 	"strings"
 	"time"
 
-	usercontract "github.com/dujiao-next/internal/modules/identity/user/contract"
+	usercontract "uuuaigc.com/api/internal/modules/identity/user/contract"
 
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 
-	"github.com/dujiao-next/internal/cache"
-	"github.com/dujiao-next/internal/config"
-	"github.com/dujiao-next/internal/crypto"
-	totpapplication "github.com/dujiao-next/internal/modules/identity/totp/application"
+	"uuuaigc.com/api/internal/cache"
+	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/crypto"
+	totpapplication "uuuaigc.com/api/internal/modules/identity/totp/application"
 
 	"github.com/pquerna/otp/totp"
 	"github.com/redis/go-redis/v9"

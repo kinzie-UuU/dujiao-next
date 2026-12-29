@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	dashboard "github.com/dujiao-next/internal/modules/dashboard/contract"
+	"uuuaigc.com/api/internal/constants"
+	dashboard "uuuaigc.com/api/internal/modules/dashboard/contract"
 )
 
 func profitOrderStatuses() []string {

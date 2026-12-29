@@ -1,3 +1,4 @@
+import { filterLegacyHtml } from './storefrontBrand'
 import { getImageUrl } from './image'
 
 /**
@@ -9,7 +10,7 @@ export function processHtmlForDisplay(html: string): string {
 
     // 匹配 src="/uploads/..."，支持单引号和双引号
     // 使用非贪婪匹配 .*?
-    return html.replace(/src=["'](\/uploads\/.*?)["']/g, (_, path) => {
+    return filterLegacyHtml(html).replace(/src=["'](\/uploads\/.*?)["']/g, (_, path) => {
         return `src="${getImageUrl(path)}"`
     })
 }

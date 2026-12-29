@@ -5,9 +5,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/modules/auditlog/contract"
-	"github.com/dujiao-next/internal/modules/auditlog/domain"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/modules/auditlog/contract"
+	"uuuaigc.com/api/internal/modules/auditlog/domain"
 )
 
 // UserLoginService 用户登录日志服务

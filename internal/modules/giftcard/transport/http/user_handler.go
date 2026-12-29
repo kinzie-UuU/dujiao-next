@@ -4,17 +4,17 @@ import (
 	"errors"
 	"strings"
 
-	giftcarddomain "github.com/dujiao-next/internal/modules/giftcard/domain"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	giftcarddomain "uuuaigc.com/api/internal/modules/giftcard/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	captcha "github.com/dujiao-next/internal/modules/captcha/contract"
-	captchahttp "github.com/dujiao-next/internal/modules/captcha/transport/http"
-	giftcardapp "github.com/dujiao-next/internal/modules/giftcard/application"
-	giftcardcontract "github.com/dujiao-next/internal/modules/giftcard/contract"
-	giftcardpresenter "github.com/dujiao-next/internal/modules/giftcard/transport/presenter"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/platform/http/response"
+	"uuuaigc.com/api/internal/constants"
+	captcha "uuuaigc.com/api/internal/modules/captcha/contract"
+	captchahttp "uuuaigc.com/api/internal/modules/captcha/transport/http"
+	giftcardapp "uuuaigc.com/api/internal/modules/giftcard/application"
+	giftcardcontract "uuuaigc.com/api/internal/modules/giftcard/contract"
+	giftcardpresenter "uuuaigc.com/api/internal/modules/giftcard/transport/presenter"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

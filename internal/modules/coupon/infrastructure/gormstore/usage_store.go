@@ -3,8 +3,8 @@ package gormstore
 import (
 	"time"
 
-	couponcontract "github.com/dujiao-next/internal/modules/coupon/contract"
-	coupondomain "github.com/dujiao-next/internal/modules/coupon/domain"
+	couponcontract "uuuaigc.com/api/internal/modules/coupon/contract"
+	coupondomain "uuuaigc.com/api/internal/modules/coupon/domain"
 
 	"gorm.io/gorm"
 )

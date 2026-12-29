@@ -3,7 +3,7 @@ package application
 import (
 	"testing"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 )
 
 func TestBuildPaymentReturnQueryForOrder(t *testing.T) {

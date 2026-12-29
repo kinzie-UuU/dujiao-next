@@ -4,9 +4,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/modules/auditlog/contract"
-	"github.com/dujiao-next/internal/modules/auditlog/domain"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/modules/auditlog/contract"
+	"uuuaigc.com/api/internal/modules/auditlog/domain"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // AuthzRecord 权限审计记录输入

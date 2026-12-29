@@ -9,11 +9,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/cache"
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/modules/notification/application/format"
-	settingsmessaging "github.com/dujiao-next/internal/modules/settings/schema/messaging"
-	"github.com/dujiao-next/internal/queue"
+	"uuuaigc.com/api/internal/cache"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/modules/notification/application/format"
+	settingsmessaging "uuuaigc.com/api/internal/modules/settings/schema/messaging"
+	"uuuaigc.com/api/internal/queue"
 )
 
 func isNotificationEventSupported(eventType string) bool {

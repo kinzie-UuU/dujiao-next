@@ -3,8 +3,8 @@ package procurementreader
 import (
 	"time"
 
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
-	reconciliationcontract "github.com/dujiao-next/internal/modules/reconciliation/contract"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
+	reconciliationcontract "uuuaigc.com/api/internal/modules/reconciliation/contract"
 )
 
 type Source interface {

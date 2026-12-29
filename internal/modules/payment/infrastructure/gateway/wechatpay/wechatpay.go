@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/common"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/modules/payment/infrastructure/gateway/common"
 
 	"github.com/shopspring/decimal"
 	"github.com/wechatpay-apiv3/wechatpay-go/core"

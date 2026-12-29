@@ -1,10 +1,10 @@
 package consumer
 
 import (
-	fulfillmentdomain "github.com/dujiao-next/internal/modules/fulfillment/domain"
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
 	"strings"
 	"testing"
+	fulfillmentdomain "uuuaigc.com/api/internal/modules/fulfillment/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 )
 
 func TestCustomerDeliveryOmitsUpstreamReference(t *testing.T) {

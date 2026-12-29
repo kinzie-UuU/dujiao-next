@@ -4,10 +4,10 @@ import (
 	"context"
 	"testing"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 func TestResolveTenantReturnURLMainTenantKeepsConfigFallback(t *testing.T) {
@@ -99,5 +99,16 @@ func TestTenantReturnPathDefaults(t *testing.T) {
 	channel := &paymentdomain.PaymentChannel{ConfigJSON: jsonmap.JSON{"return_url": "https://main.example.com/"}}
 	if got := tenantReturnPath(channel); got != "/pay" {
 		t.Fatalf("root path want /pay got %q", got)
+	}
+}
+
+func TestBlockedPaymentDestination(t *testing.T) {
+	for _, name := range []string{"RETURN_URL", "gateway_url", "base_url", "api_base_url", "notify_url", "callback_url", "success_url", "cancel_url", "redirect_url", "h5_redirect_url"} {
+		if !blockedPaymentDestination(jsonmap.JSON{name: "https://sub.dujiao-next.com./cb"}) {
+			t.Errorf("accepted blocked field %q", name)
+		}
+	}
+	if blockedPaymentDestination(jsonmap.JSON{"return_url": "https://uuuaigc.com/ok", "label": "https://dujiao-next.com", "notify_url": nil}) {
+		t.Fatal("unrelated channel data changed")
 	}
 }

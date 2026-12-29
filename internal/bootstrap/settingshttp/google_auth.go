@@ -1,9 +1,9 @@
 package settingsbootstrap
 
 import (
-	"github.com/dujiao-next/internal/config"
-	settingsapp "github.com/dujiao-next/internal/modules/settings/application"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
+	"uuuaigc.com/api/internal/config"
+	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
 )
 
 type googleAuthRuntime interface {

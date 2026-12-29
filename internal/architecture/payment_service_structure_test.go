@@ -26,7 +26,7 @@ func TestPaymentServiceImplementationIsSplitByResponsibility(t *testing.T) {
 			"detachOutboundRequestContext",
 			"shouldUseGatewayOrderNo", "buildGatewayOrderNo", "resolveGatewayOrderNo",
 			"resolveProviderOrderNo", "matchesBusinessOrderNo", "buildPaymentReturnQuery",
-			"applyProviderPayment", "ValidateChannel", "resolveTenantReturnURL",
+			"applyProviderPayment", "blockedPaymentDestination", "ValidateChannel", "resolveTenantReturnURL",
 			"validateManualUSDT", "applyManualUSDT",
 			"isManualLocalQR", "validateManualLocalQR", "prepareManualLocalQR",
 			"tenantReturnPath", "resolveTokenPayOrderUserKey",

@@ -1,9 +1,9 @@
 package paymentbootstrap
 
 import (
-	"github.com/dujiao-next/internal/app/container"
-	paymenttransport "github.com/dujiao-next/internal/modules/payment/transport/http"
-	paymentcallbacktransport "github.com/dujiao-next/internal/modules/payment/transport/http/callback"
+	"uuuaigc.com/api/internal/app/container"
+	paymenttransport "uuuaigc.com/api/internal/modules/payment/transport/http"
+	paymentcallbacktransport "uuuaigc.com/api/internal/modules/payment/transport/http/callback"
 )
 
 // Handlers is the complete payment HTTP entrypoint set assembled at the

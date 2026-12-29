@@ -4,7 +4,7 @@ import (
 	"errors"
 	"time"
 
-	admindomain "github.com/dujiao-next/internal/modules/identity/admin/domain"
+	admindomain "uuuaigc.com/api/internal/modules/identity/admin/domain"
 
 	"gorm.io/gorm"
 )

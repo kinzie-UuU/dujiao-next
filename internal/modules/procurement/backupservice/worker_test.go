@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/dujiao-next/internal/upstream"
+	"uuuaigc.com/api/internal/upstream"
 )
 
 type mockStore struct {

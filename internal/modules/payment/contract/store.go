@@ -3,8 +3,8 @@ package contract
 import (
 	"time"
 
-	ordercontract "github.com/dujiao-next/internal/modules/order/contract"
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	ordercontract "uuuaigc.com/api/internal/modules/order/contract"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 )
 
 // Store 是支付记录持久化与事务边界。

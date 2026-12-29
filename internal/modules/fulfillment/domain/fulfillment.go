@@ -4,8 +4,8 @@ import (
 	"strings"
 	"time"
 
-	_ "github.com/dujiao-next/internal/securestore/serializer"
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	_ "uuuaigc.com/api/internal/securestore/serializer"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // PayloadMaxPreviewLines 交付内容截断阈值（API 响应）

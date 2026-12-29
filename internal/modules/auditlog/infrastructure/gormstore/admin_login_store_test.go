@@ -3,10 +3,10 @@ package gormstore_test
 import (
 	"testing"
 
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/modules/auditlog/contract"
-	"github.com/dujiao-next/internal/modules/auditlog/domain"
-	auditloggormstore "github.com/dujiao-next/internal/modules/auditlog/infrastructure/gormstore"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/modules/auditlog/contract"
+	"uuuaigc.com/api/internal/modules/auditlog/domain"
+	auditloggormstore "uuuaigc.com/api/internal/modules/auditlog/infrastructure/gormstore"
 
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"

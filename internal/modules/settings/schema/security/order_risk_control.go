@@ -5,7 +5,7 @@ import (
 	"net"
 	"strings"
 
-	"github.com/dujiao-next/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 // OrderRateLimitConfig 下单频率限制配置

@@ -10,19 +10,20 @@ import (
 	"strings"
 	"time"
 
-	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
+	paymentcontract "uuuaigc.com/api/internal/modules/payment/contract"
+	"uuuaigc.com/api/internal/shared/egress"
 
-	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
+	paymentdomain "uuuaigc.com/api/internal/modules/payment/domain"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
-	walletdomain "github.com/dujiao-next/internal/modules/wallet/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
+	walletdomain "uuuaigc.com/api/internal/modules/wallet/domain"
 
-	"github.com/dujiao-next/internal/constants"
-	resellercontract "github.com/dujiao-next/internal/modules/reseller/contract"
-	"github.com/dujiao-next/internal/shared/jsonmap"
-	"github.com/dujiao-next/internal/shared/money"
-	"github.com/dujiao-next/internal/shared/outboundctx"
-	"github.com/dujiao-next/internal/shared/serial"
+	"uuuaigc.com/api/internal/constants"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
+	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/internal/shared/money"
+	"uuuaigc.com/api/internal/shared/outboundctx"
+	"uuuaigc.com/api/internal/shared/serial"
 
 	"github.com/shopspring/decimal"
 )
@@ -188,9 +189,18 @@ func (s *PaymentService) applyProviderPayment(input CreatePaymentInput, order *o
 		ReturnURL: resolveTenantReturnURL(input.Context, input.RequestScheme, channel),
 	}
 
+	// A valid provider can forward notifications or buyers to a configured
+	// destination. Check the URLs before creating any remote payment.
+	if blockedPaymentDestination(channel.ConfigJSON) || egress.BlockedURL(createInput.ReturnURL) || egress.BlockedURL(createInput.NotifyURL) {
+		return ErrPaymentChannelConfigInvalid
+	}
 	result, err := p.CreatePayment(gatewayCtx, channel.ConfigJSON, createInput)
 	if err != nil {
 		return mapProviderErrorToService(err)
+	}
+
+	if egress.BlockedURL(result.RedirectURL) || egress.BlockedURL(result.QRCodeURL) {
+		return ErrPaymentChannelConfigInvalid
 	}
 
 	// 把 result 写回 payment 字段
@@ -237,13 +247,25 @@ func (s *PaymentService) applyProviderPayment(input CreatePaymentInput, order *o
 	return nil
 }
 
+func blockedPaymentDestination(cfg jsonmap.JSON) bool {
+	for key, value := range cfg {
+		switch strings.ToLower(key) {
+		case "base_url", "api_base_url", "gateway_url", "notify_url", "callback_url", "return_url", "success_url", "cancel_url", "redirect_url", "h5_redirect_url":
+			if raw, ok := value.(string); ok && egress.BlockedURL(raw) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // ValidateChannel 校验支付渠道配置（admin 端 channel 创建/更新时调用）。
 //
 // P1.2c Task 10: 160 行 switch 退化为 Registry.Lookup + Provider.ValidateConfig 单点。
 // 基础字段校验（nil / fee / amount / providerType / wallet 跳过）保留在 service 层；
 // 配置格式验证通过 Registry 委托给各 adapter wrapper。
 func (s *PaymentService) ValidateChannel(channel *paymentdomain.PaymentChannel) error {
-	if channel == nil {
+	if channel == nil || blockedPaymentDestination(channel.ConfigJSON) {
 		return ErrPaymentChannelConfigInvalid
 	}
 	feeRate := channel.FeeRate.Decimal.Round(2)

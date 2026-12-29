@@ -5,9 +5,9 @@ import (
 	"errors"
 	"time"
 
-	backupservice "github.com/dujiao-next/internal/modules/procurement/backupservice"
-	claimstore "github.com/dujiao-next/internal/modules/procurement/backupstate/infrastructure/gormstore"
 	"gorm.io/gorm"
+	backupservice "uuuaigc.com/api/internal/modules/procurement/backupservice"
+	claimstore "uuuaigc.com/api/internal/modules/procurement/backupstate/infrastructure/gormstore"
 )
 
 var errSnapshotUnavailable = errors.New("durable backup purchase snapshot is unavailable")

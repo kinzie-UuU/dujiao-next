@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	affiliatedomain "github.com/dujiao-next/internal/modules/affiliate/domain"
+	affiliatedomain "uuuaigc.com/api/internal/modules/affiliate/domain"
 
-	"github.com/dujiao-next/internal/constants"
+	"uuuaigc.com/api/internal/constants"
 )
 
 // UpdateAffiliateProfileStatus 管理端更新返利用户状态

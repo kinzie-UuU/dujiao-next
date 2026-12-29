@@ -7,15 +7,15 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/dujiao-next/internal/app/httpserver/middleware"
-	"github.com/dujiao-next/internal/authz"
-	"github.com/dujiao-next/internal/config"
-	admincontract "github.com/dujiao-next/internal/modules/identity/admin/contract"
-	adminauthapp "github.com/dujiao-next/internal/modules/identity/adminauth/application"
-	adminauthhttp "github.com/dujiao-next/internal/modules/identity/adminauth/transport/http"
 	"github.com/gin-gonic/gin"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/app/httpserver/middleware"
+	"uuuaigc.com/api/internal/authz"
+	"uuuaigc.com/api/internal/config"
+	admincontract "uuuaigc.com/api/internal/modules/identity/admin/contract"
+	adminauthapp "uuuaigc.com/api/internal/modules/identity/adminauth/application"
+	adminauthhttp "uuuaigc.com/api/internal/modules/identity/adminauth/transport/http"
 )
 
 type logoutTransport struct {

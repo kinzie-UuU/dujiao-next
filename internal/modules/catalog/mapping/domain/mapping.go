@@ -3,9 +3,9 @@ package domain
 import (
 	"time"
 
-	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
-	"github.com/dujiao-next/internal/shared/money"
+	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/internal/shared/money"
 )
 
 // 上游商品状态枚举（Mapping.UpstreamStatus）

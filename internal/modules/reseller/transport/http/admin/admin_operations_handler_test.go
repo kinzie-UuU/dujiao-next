@@ -7,9 +7,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	reportingdomain "github.com/dujiao-next/internal/modules/reporting/domain"
-	resellermodule "github.com/dujiao-next/internal/modules/reseller/application"
-	"github.com/dujiao-next/internal/platform/http/response"
+	reportingdomain "uuuaigc.com/api/internal/modules/reporting/domain"
+	resellermodule "uuuaigc.com/api/internal/modules/reseller/application"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

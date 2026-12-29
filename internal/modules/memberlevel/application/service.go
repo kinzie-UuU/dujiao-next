@@ -1,9 +1,9 @@
 package application
 
 import (
-	userdomain "github.com/dujiao-next/internal/modules/identity/user/domain"
-	memberlevelcontract "github.com/dujiao-next/internal/modules/memberlevel/contract"
-	memberleveldomain "github.com/dujiao-next/internal/modules/memberlevel/domain"
+	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
+	memberlevelcontract "uuuaigc.com/api/internal/modules/memberlevel/contract"
+	memberleveldomain "uuuaigc.com/api/internal/modules/memberlevel/domain"
 
 	"github.com/shopspring/decimal"
 )

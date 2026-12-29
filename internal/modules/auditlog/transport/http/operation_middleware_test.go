@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dujiao-next/internal/modules/auditlog/domain"
-	"github.com/dujiao-next/internal/platform/http/ginutil"
-	"github.com/dujiao-next/internal/shared/operationaudit"
 	"github.com/gin-gonic/gin"
+	"uuuaigc.com/api/internal/modules/auditlog/domain"
+	"uuuaigc.com/api/internal/platform/http/ginutil"
+	"uuuaigc.com/api/internal/shared/operationaudit"
 )
 
 type operationStoreStub struct {

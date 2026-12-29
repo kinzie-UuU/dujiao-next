@@ -2,14 +2,14 @@ package settingshttp
 
 import (
 	"errors"
-	"github.com/dujiao-next/internal/shared/operationaudit"
 	"reflect"
+	"uuuaigc.com/api/internal/shared/operationaudit"
 
-	ginutil "github.com/dujiao-next/internal/platform/http/ginutil"
+	ginutil "uuuaigc.com/api/internal/platform/http/ginutil"
 
-	"github.com/dujiao-next/internal/cache"
-	settingssecurity "github.com/dujiao-next/internal/modules/settings/schema/security"
-	"github.com/dujiao-next/internal/platform/http/response"
+	"uuuaigc.com/api/internal/cache"
+	settingssecurity "uuuaigc.com/api/internal/modules/settings/schema/security"
+	"uuuaigc.com/api/internal/platform/http/response"
 
 	"github.com/gin-gonic/gin"
 )

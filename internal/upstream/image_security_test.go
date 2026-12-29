@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	siteconnectiondomain "github.com/dujiao-next/internal/modules/siteconnection/domain"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 )
 
 func TestDownloadImageRejectsUnsafeRedirectsAndContent(t *testing.T) {
@@ -40,7 +40,7 @@ func TestDownloadImageRejectsUnsafeRedirectsAndContent(t *testing.T) {
 	}))
 	defer server.Close()
 	dir := t.TempDir()
-	adapter := NewDujiaoNextAdapter(&siteconnectiondomain.Connection{BaseURL: server.URL}, dir)
+	adapter := NewUUUAIGCAdapter(&siteconnectiondomain.Connection{BaseURL: server.URL}, dir)
 	adapter.imageClient = server.Client()
 	for _, target := range []string{"/foreign", "/loop", "/html.png", "/huge", strings.Replace(server.URL, "http:", "https:", 1) + "/image"} {
 		if _, err := adapter.DownloadImage(context.Background(), target); err == nil {

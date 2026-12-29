@@ -4,15 +4,15 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
-	"github.com/dujiao-next/internal/cache"
-	"github.com/dujiao-next/internal/constants"
-	"github.com/dujiao-next/internal/logger"
-	adminauthtransport "github.com/dujiao-next/internal/modules/identity/adminauth/transport/http"
-	notificationcontract "github.com/dujiao-next/internal/modules/notification/contract"
-	"github.com/dujiao-next/internal/shared/jsonmap"
 	"github.com/google/uuid"
 	"strings"
 	"time"
+	"uuuaigc.com/api/internal/cache"
+	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/logger"
+	adminauthtransport "uuuaigc.com/api/internal/modules/identity/adminauth/transport/http"
+	notificationcontract "uuuaigc.com/api/internal/modules/notification/contract"
+	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 type adminLoginNotifierAdapter struct {

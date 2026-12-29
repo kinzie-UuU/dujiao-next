@@ -1,12 +1,12 @@
 package gormstore
 
 import (
-	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
 	"strings"
 	"testing"
 	"time"
+	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
 
-	orderdomain "github.com/dujiao-next/internal/modules/order/domain"
+	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 )
 
 func TestTransitionsNeverRepeatPurchase(t *testing.T) {

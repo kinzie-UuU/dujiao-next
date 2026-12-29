@@ -3,7 +3,7 @@ package contract
 import (
 	"time"
 
-	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
+	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
 )
 
 type Repository interface {
