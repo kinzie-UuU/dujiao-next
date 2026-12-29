@@ -1,10 +1,12 @@
+import { isLegacySiteUrl } from './storefrontBrand'
+
 /**
  * 获取完整的图片 URL
  * 如果传入的是相对路径（如 /uploads/xxx.png），则拼接 API 基础 URL
  * 如果传入的是完整 URL（如 http://...），则直接返回
  */
 export function getImageUrl(path: string | undefined | null): string {
-    if (!path) return ''
+    if (!path || (/^(?:https?:)?\/\//i.test(path) && isLegacySiteUrl(path))) return ''
 
     // 如果已经是完整 URL，直接返回
     if (path.startsWith('http://') || path.startsWith('https://')) {

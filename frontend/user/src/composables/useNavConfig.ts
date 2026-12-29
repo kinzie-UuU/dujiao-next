@@ -6,6 +6,7 @@ import {
     BookOpen, Code, Phone, MapPin, Music, Camera,
 } from 'lucide-vue-next'
 import { useAppStore } from '../stores/app'
+import { isLegacySiteUrl } from '../utils/storefrontBrand'
 import { getLocalizedText } from '../utils/resellerSiteConfig'
 
 /**
@@ -103,7 +104,7 @@ export const useNavConfig = () => {
         const items = navConfig.value?.custom_items
         if (!Array.isArray(items)) return []
         return items
-            .filter((item) => item.enabled !== false)
+            .filter((item) => item.enabled !== false && !isLegacySiteUrl(item.url))
             .slice()
             .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
             .map((item, index) => {

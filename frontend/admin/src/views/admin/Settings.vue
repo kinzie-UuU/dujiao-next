@@ -12,8 +12,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { notifyError, notifySuccess } from '@/utils/notify'
-import { applySiteIcon } from '@/utils/favicon'
-import { getImageUrl } from '@/utils/image'
+import { applySiteIcon, resolveSiteIconHref } from '@/utils/favicon'
 import MediaPicker from '@/components/admin/MediaPicker.vue'
 import SettingsSMTPTab from './components/SettingsSMTPTab.vue'
 import SettingsCaptchaTab from './components/SettingsCaptchaTab.vue'
@@ -947,7 +946,7 @@ onMounted(() => {
                 :title="t('admin.settings.brand.siteIconTip')"
                 @click="openSiteIconPicker"
               >
-                <img v-if="form.brand.site_icon" :src="getImageUrl(form.brand.site_icon)" class="h-full w-full object-contain" alt="" />
+                <img v-if="form.brand.site_icon" :src="resolveSiteIconHref(form.brand.site_icon)" class="h-full w-full object-contain" alt="" />
                 <span v-else class="text-[10px] font-semibold text-muted-foreground">ICO</span>
               </button>
               <Button type="button" variant="outline" size="sm" @click="openSiteIconPicker">
