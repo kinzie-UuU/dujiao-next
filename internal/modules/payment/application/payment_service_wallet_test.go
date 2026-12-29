@@ -1802,3 +1802,45 @@ func TestManualPaymentImmediatelyUnlocksGPTRewardAndRefundClawsBack(t *testing.T
 		})
 	}
 }
+
+func TestRetiredGatewayExcludedBeforeAnyPaymentWrites(t *testing.T) {
+	svc, db := setupPaymentServiceWalletTest(t)
+	retired := paymentdomain.PaymentChannel{Name: "Legacy", ProviderType: " DuJiaoPay ", ChannelType: "tron-usdt", IsActive: true}
+	if !errors.Is(svc.ValidateChannel(&retired), ErrPaymentProviderNotSupported) {
+		t.Fatal("allowed new channel")
+	}
+	if err := db.Create(&retired).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !errors.Is(svc.ValidateChannel(&retired), ErrPaymentProviderNotSupported) {
+		t.Fatal("allowed reactivation")
+	}
+	active := paymentdomain.PaymentChannel{Name: "Supported", ProviderType: constants.PaymentProviderOfficial, ChannelType: constants.PaymentChannelTypeStripe, IsActive: true}
+	if err := db.Create(&active).Error; err != nil {
+		t.Fatal(err)
+	}
+	channels, count, err := svc.ListChannels(paymentcontract.ChannelListFilter{ActiveOnly: true, Page: 1, PageSize: 10})
+	if err != nil || count != 1 || len(channels) != 1 || channels[0].ID != active.ID {
+		t.Fatalf("active channels: count %d, err %v", count, err)
+	}
+	if ch, err := svc.GetChannel(retired.ID); err != nil || ch.ID != retired.ID {
+		t.Fatal("legacy lookup unavailable")
+	}
+	amount := money.FromDecimal(decimal.NewFromInt(10))
+	order := orderdomain.Order{OrderNo: "retired-gateway-example", Status: constants.OrderStatusPendingPayment, Currency: "CNY", TotalAmount: amount, OriginalAmount: amount}
+	if err := db.Create(&order).Error; err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.CreatePayment(CreatePaymentInput{OrderID: order.ID, ChannelID: retired.ID}); !errors.Is(err, ErrPaymentChannelInactive) {
+		t.Fatalf("order: %v", err)
+	}
+	if _, err := svc.CreateWalletRechargePayment(CreateWalletRechargePaymentInput{UserID: 1, ChannelID: retired.ID, Amount: amount}); !errors.Is(err, ErrPaymentChannelInactive) {
+		t.Fatalf("recharge: %v", err)
+	}
+	for _, model := range []interface{}{&paymentdomain.Payment{}, &walletdomain.RechargeOrder{}} {
+		var count int64
+		if err := db.Model(model).Count(&count).Error; err != nil || count != 0 {
+			t.Fatalf("unexpected payment writes for %T", model)
+		}
+	}
+}

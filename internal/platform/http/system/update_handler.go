@@ -20,25 +20,10 @@ func (h *AdminHandler) GetUpdateCapability(c *gin.Context) {
 	})
 }
 
-// StartUpdate 启动一键升级任务。任务在后台执行，进度由 GetUpdateStatus 轮询。
+// StartUpdate 保留旧客户端的错误响应，不允许通过管理后台替换可执行文件。
 // POST /api/v1/admin/system/update/start
 func (h *AdminHandler) StartUpdate(c *gin.Context) {
-	err := h.updates.Start(c.Request.Context())
-	switch {
-	case err == nil:
-		state := h.updates.Snapshot()
-		// 替换二进制是不可逆的高危操作，留下操作者与目标版本便于事后追溯
-		logOperation(c, "self_update_started", "target_version", state.TargetVersion)
-		response.Success(c, state)
-	case errors.Is(err, selfupdate.ErrNotSupported):
-		ginutil.RespondError(c, response.CodeBadRequest, "error.update_not_supported", err)
-	case errors.Is(err, selfupdate.ErrUpdateInProgress):
-		ginutil.RespondError(c, response.CodeBadRequest, "error.update_in_progress", err)
-	case errors.Is(err, selfupdate.ErrNoUpdateAvailable):
-		ginutil.RespondError(c, response.CodeBadRequest, "error.update_already_latest", err)
-	default:
-		ginutil.RespondError(c, response.CodeInternal, "error.update_failed", err)
-	}
+	ginutil.RespondError(c, response.CodeBadRequest, "error.update_not_supported", h.updates.Start(c.Request.Context()))
 }
 
 // GetUpdateStatus 轮询升级任务进度
@@ -59,7 +44,7 @@ type rollbackRequest struct {
 // 这种情况下默认拒绝，返回 error.update_rollback_unsafe，让前端确认后带 force 重试。
 //
 // 注意：如果新版本压根起不来，这个 HTTP 接口本身也是不可用的。那种场景请在终端执行
-// `dujiao-next rollback`，它不依赖 HTTP 服务与数据库。
+// 本地回滚命令，它不依赖 HTTP 服务与数据库。
 // POST /api/v1/admin/system/update/rollback
 func (h *AdminHandler) RollbackUpdate(c *gin.Context) {
 	var req rollbackRequest

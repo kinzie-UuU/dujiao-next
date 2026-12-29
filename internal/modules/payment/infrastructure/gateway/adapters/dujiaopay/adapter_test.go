@@ -97,112 +97,24 @@ func TestDujiaoPayAdapter_ValidateConfig_CashierMode(t *testing.T) {
 	}
 }
 
-func TestDujiaoPayAdapter_CreatePaymentCashierRejectsQRMode(t *testing.T) {
-	a := NewDujiaoPayAdapter()
-	_, err := a.CreatePayment(context.Background(), jsonmap.JSON{
-		"api_base_url":   "https://api.example.com",
-		"api_key_id":     "key-1",
-		"api_secret":     "secret-1",
-		"webhook_secret": "whsec-1",
-		"fiat_currency":  "USD",
-		"order_mode":     "cashier",
-	}, paymentcontract.GatewayCreateInput{
-		OrderNo:     "PAY-2",
-		Amount:      money.FromDecimal(decimal.RequireFromString("10")),
-		Currency:    "USD",
-		ChannelType: "dujiaopay",
-		Extra:       jsonmap.JSON{"interaction_mode": constants.PaymentInteractionQR},
-	})
-	if !errors.Is(err, paymentcontract.ErrGatewayConfigInvalid) {
-		t.Fatalf("cashier + qr should fail with paymentcontract.ErrGatewayConfigInvalid, got %v", err)
-	}
-}
-
-func TestDujiaoPayAdapter_CreatePaymentCashierRedirect(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"order_id":"do_2","status":"awaiting_payment","selection_deadline":"2026-06-11T00:15:00Z","checkout_token":"ct_2","checkout_url":"https://pay.example.com/c/ct_2"}`))
+func TestLegacyAdapterRejectsNewTransactionsWithoutRequests(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		t.Error("retired payment channel sent a request")
 	}))
 	defer server.Close()
-
-	a := NewDujiaoPayAdapter()
-	result, err := a.CreatePayment(context.Background(), jsonmap.JSON{
-		"api_base_url":    server.URL,
-		"api_key_id":      "key-1",
-		"api_secret":      "secret-1",
-		"webhook_secret":  "whsec-1",
-		"fiat_currency":   "USD",
-		"order_mode":      "cashier",
-		"allowed_methods": "tron-usdt,base-usdc",
-	}, paymentcontract.GatewayCreateInput{
-		OrderNo:     "PAY-2",
-		Amount:      money.FromDecimal(decimal.RequireFromString("10")),
-		Currency:    "USD",
-		ChannelType: "dujiaopay",
-		Extra:       jsonmap.JSON{"interaction_mode": constants.PaymentInteractionRedirect},
-	})
-	if err != nil {
-		t.Fatalf("CreatePayment failed: %v", err)
-	}
-	if result.ProviderRef != "do_2" {
-		t.Fatalf("ProviderRef = %q, want do_2", result.ProviderRef)
-	}
-	if result.RedirectURL != "https://pay.example.com/c/ct_2" {
-		t.Fatalf("RedirectURL = %q", result.RedirectURL)
-	}
-	if result.Payload["checkout_url"] != "https://pay.example.com/c/ct_2" {
-		t.Fatalf("payload checkout_url = %v", result.Payload["checkout_url"])
-	}
-}
-
-func TestDujiaoPayAdapter_CreatePaymentQRCodeModeUsesWalletAddress(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"order_id":"do_1","chain":"tron","token_id":"tron-usdt","checkout_url":"https://pay.example.com/c/ct_1","pay_address":"TAddr","payable_amount":"10.0001","status":"pending"}`))
-	}))
-	defer server.Close()
-
-	a := NewDujiaoPayAdapter()
-	result, err := a.CreatePayment(context.Background(), jsonmap.JSON{
-		"api_base_url":   server.URL,
-		"api_key_id":     "key-1",
-		"api_secret":     "secret-1",
-		"webhook_secret": "whsec-1",
-		"fiat_currency":  "USD",
-	}, paymentcontract.GatewayCreateInput{
-		OrderNo:        "PAY-1",
-		Amount:         money.FromDecimal(decimal.RequireFromString("10")),
-		Currency:       "USD",
-		ChannelType:    "tron-usdt",
-		ReturnURLQuery: map[string]string{"biz_type": "order", "order_no": "ORDER-1"},
-		Extra:          jsonmap.JSON{"interaction_mode": constants.PaymentInteractionQR},
-	})
-	if err != nil {
-		t.Fatalf("CreatePayment failed: %v", err)
-	}
-	if result.ProviderRef != "do_1" {
-		t.Fatalf("ProviderRef = %q, want do_1", result.ProviderRef)
-	}
-	if result.RedirectURL != "https://pay.example.com/c/ct_1" {
-		t.Fatalf("RedirectURL = %q", result.RedirectURL)
-	}
-	if result.QRCodeURL != "TAddr" {
-		t.Fatalf("QRCodeURL = %q", result.QRCodeURL)
-	}
-	if result.Payload["pay_address"] != "TAddr" {
-		t.Fatalf("payload pay_address = %v", result.Payload["pay_address"])
-	}
-	if result.Payload["chain"] != "tron" {
-		t.Fatalf("payload chain = %v", result.Payload["chain"])
-	}
-	if result.Payload["token_id"] != "tron-usdt" {
-		t.Fatalf("payload token_id = %v", result.Payload["token_id"])
-	}
-	if result.AmountSent != "10" || result.CurrencySent != "USD" {
-		t.Fatalf("sent payment facts = %s %s, want 10 USD", result.AmountSent, result.CurrencySent)
-	}
-	if got := result.Payload[paymentcontract.GatewayPayloadFiatCurrencySent]; got != "USD" {
-		t.Fatalf("gateway fiat currency snapshot = %#v, want USD", got)
+	for _, tc := range []struct{ mode, token, interaction, allowed string }{
+		{"cashier", "dujiaopay", "redirect", "tron-usdt,base-usdc"},
+		{"cashier", "dujiaopay", "redirect", ""},
+		{"cashier", "dujiaopay", "qrcode", ""},
+		{"transaction", "tron-usdt", "qrcode", ""},
+		{"transaction", "tron-usdt", "redirect", ""},
+	} {
+		cfg := jsonmap.JSON{"api_base_url": server.URL, "api_key_id": "test", "api_secret": "synthetic", "webhook_secret": "synthetic", "fiat_currency": "USD", "order_mode": tc.mode, "allowed_methods": tc.allowed}
+		input := paymentcontract.GatewayCreateInput{ChannelType: tc.token, Amount: money.FromDecimal(decimal.NewFromInt(10)), Extra: map[string]interface{}{"interaction_mode": tc.interaction}}
+		got, err := NewDujiaoPayAdapter().CreatePayment(context.Background(), cfg, input)
+		if got != nil || !errors.Is(err, paymentcontract.ErrGatewayUnsupportedChannel) {
+			t.Fatalf("%+v: %v", tc, err)
+		}
 	}
 }
 

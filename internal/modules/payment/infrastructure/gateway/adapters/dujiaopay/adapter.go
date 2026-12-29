@@ -7,8 +7,6 @@ import (
 	"strings"
 	"time"
 
-	gatewaycommon "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/common"
-
 	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
 
 	"github.com/dujiao-next/internal/constants"
@@ -19,9 +17,7 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-// dujiaoPayAdapter 是 DujiaoPay 的 paymentcontract.GatewayProvider + paymentcontract.GatewayWebhooker 实现。
-// transaction 模式的 channel_type 使用文档里的 token_id（tron-usdt / base-usdc 等）；
-// cashier 模式（延迟分配）channel_type 固定为 dujiaopay，付款人在托管收银台自选链/币。
+// dujiaoPayAdapter accepts authenticated callbacks for existing orders only.
 type dujiaoPayAdapter struct{}
 
 // NewDujiaoPayAdapter 实例化 DujiaoPay adapter。
@@ -63,12 +59,12 @@ func checkDujiaoPayChannelTypeForMode(cfg *dujiaopay.Config, channelType string)
 	}
 	if cfg.OrderMode == constants.PaymentDujiaoPayOrderModeCashier {
 		if channelType != constants.PaymentProviderDujiaoPay {
-			return fmt.Errorf("%w: dujiaopay cashier channel_type %s", paymentcontract.ErrGatewayUnsupportedChannel, channelType)
+			return fmt.Errorf("%w: legacy gateway cashier channel_type %s", paymentcontract.ErrGatewayUnsupportedChannel, channelType)
 		}
 		return nil
 	}
 	if channelType == constants.PaymentProviderDujiaoPay {
-		return fmt.Errorf("%w: dujiaopay transaction channel_type requires token_id", paymentcontract.ErrGatewayUnsupportedChannel)
+		return fmt.Errorf("%w: legacy gateway transaction channel_type requires token_id", paymentcontract.ErrGatewayUnsupportedChannel)
 	}
 	return nil
 }
@@ -85,86 +81,10 @@ func (a *dujiaoPayAdapter) ValidateConfig(raw jsonmap.JSON, channelType string) 
 	return checkDujiaoPayChannelTypeForMode(cfg, channelType)
 }
 
-// CreatePayment 创建 DujiaoPay 收银台订单。
-func (a *dujiaoPayAdapter) CreatePayment(ctx context.Context, raw jsonmap.JSON, input paymentcontract.GatewayCreateInput) (*paymentcontract.GatewayCreateResult, error) {
-	channelType := strings.ToLower(strings.TrimSpace(input.ChannelType))
-
-	cfg, err := a.parseConfig(raw, channelType)
-	if err != nil {
-		return nil, err
-	}
-	if err := checkDujiaoPayChannelTypeForMode(cfg, channelType); err != nil {
-		return nil, err
-	}
-	if cfg.OrderMode == constants.PaymentDujiaoPayOrderModeCashier {
-		// 延迟分配订单建单时没有固定收款地址/金额，无法渲染站内二维码，只支持跳转托管收银台。
-		if mode, ok := input.Extra["interaction_mode"].(string); ok && strings.ToLower(strings.TrimSpace(mode)) == constants.PaymentInteractionQR {
-			return nil, fmt.Errorf("%w: dujiaopay cashier order mode only supports redirect interaction_mode", paymentcontract.ErrGatewayConfigInvalid)
-		}
-	}
-	if rawFiatCurrency(raw) == "" && strings.TrimSpace(input.Currency) != "" {
-		cfg.FiatCurrency = strings.ToUpper(strings.TrimSpace(input.Currency))
-	}
-
-	successURL := gatewaycommon.PickFirstNonEmpty(input.ReturnURL, cfg.SuccessURL)
-	successURL = gatewaycommon.AppendQueryParams(successURL, input.ReturnURLQuery)
-	cancelURL := cfg.CancelURL
-	if rawCancelURL, ok := input.Extra["cancel_url"].(string); ok && strings.TrimSpace(rawCancelURL) != "" {
-		cancelURL = strings.TrimSpace(rawCancelURL)
-	}
-
-	metadata := map[string]interface{}{}
-	if input.PaymentID > 0 {
-		metadata["payment_id"] = input.PaymentID
-	}
-	if input.OrderID > 0 {
-		metadata["order_id"] = input.OrderID
-	}
-	if input.Subject != "" {
-		metadata["subject"] = input.Subject
-	}
-
-	result, err := dujiaopay.CreatePayment(ctx, cfg, dujiaopay.CreateInput{
-		MerchantOrderID: strings.TrimSpace(input.OrderNo),
-		FiatAmount:      input.Amount.Decimal.String(),
-		SuccessURL:      successURL,
-		CancelURL:       cancelURL,
-		Metadata:        metadata,
-	})
-	if err != nil {
-		return nil, mapDujiaoPayError(err)
-	}
-
-	qrCodeURL := strings.TrimSpace(result.CheckoutURL)
-	if mode, ok := input.Extra["interaction_mode"].(string); ok && strings.ToLower(strings.TrimSpace(mode)) == constants.PaymentInteractionQR {
-		qrCodeURL = gatewaycommon.PickFirstNonEmpty(result.PayAddress, result.CheckoutURL)
-	}
-
-	payload := jsonmap.JSON{}
-	for key, value := range result.Raw {
-		payload[key] = value
-	}
-	setIfNotEmpty := func(key, value string) {
-		if strings.TrimSpace(value) != "" {
-			payload[key] = strings.TrimSpace(value)
-		}
-	}
-	setIfNotEmpty("order_id", result.OrderID)
-	setIfNotEmpty("chain", result.Chain)
-	setIfNotEmpty("token_id", result.TokenID)
-	setIfNotEmpty("pay_address", result.PayAddress)
-	setIfNotEmpty("payable_amount", result.PayableAmount)
-	setIfNotEmpty("checkout_url", result.CheckoutURL)
-	payload[paymentcontract.GatewayPayloadFiatCurrencySent] = strings.ToUpper(strings.TrimSpace(cfg.FiatCurrency))
-
-	return &paymentcontract.GatewayCreateResult{
-		ProviderRef:  result.OrderID,
-		RedirectURL:  result.CheckoutURL,
-		QRCodeURL:    qrCodeURL,
-		Payload:      payload,
-		AmountSent:   input.Amount.Decimal.String(),
-		CurrencySent: strings.ToUpper(strings.TrimSpace(cfg.FiatCurrency)),
-	}, nil
+// CreatePayment remains part of GatewayProvider for historical webhook routing.
+// New transactions are disabled before a request can be constructed.
+func (*dujiaoPayAdapter) CreatePayment(context.Context, jsonmap.JSON, paymentcontract.GatewayCreateInput) (*paymentcontract.GatewayCreateResult, error) {
+	return nil, paymentcontract.ErrGatewayUnsupportedChannel
 }
 
 // ParseWebhook 验签并解析 DujiaoPay webhook。
@@ -208,16 +128,6 @@ func (a *dujiaoPayAdapter) ParseWebhook(_ context.Context, raw jsonmap.JSON, hea
 	}, nil
 }
 
-func rawFiatCurrency(raw jsonmap.JSON) string {
-	if raw == nil {
-		return ""
-	}
-	if value, ok := raw["fiat_currency"].(string); ok {
-		return strings.TrimSpace(value)
-	}
-	return ""
-}
-
 func mapDujiaoPayError(err error) error {
 	if err == nil {
 		return nil
@@ -227,8 +137,6 @@ func mapDujiaoPayError(err error) error {
 		return fmt.Errorf("%w: %v", paymentcontract.ErrGatewayUnsupportedChannel, err)
 	case errors.Is(err, dujiaopay.ErrConfigInvalid):
 		return fmt.Errorf("%w: %v", paymentcontract.ErrGatewayConfigInvalid, err)
-	case errors.Is(err, dujiaopay.ErrRequestFailed):
-		return fmt.Errorf("%w: %v", paymentcontract.ErrGatewayRequestFailed, err)
 	case errors.Is(err, dujiaopay.ErrResponseInvalid):
 		return fmt.Errorf("%w: %v", paymentcontract.ErrGatewayResponseInvalid, err)
 	case errors.Is(err, dujiaopay.ErrSignatureInvalid):

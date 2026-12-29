@@ -1,125 +1,38 @@
 package dujiaopay
 
 import (
-	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
-	"net/http"
-	"net/http/httptest"
-	"strings"
 	"testing"
 	"time"
 )
 
-func TestSignHeadersBuildsDujiaoPayCanonicalSignature(t *testing.T) {
-	body := []byte(`{"chain":"tron","token_id":"tron-usdt","fiat_currency":"USD","fiat_amount":"20"}`)
-
-	headers := SignHeaders("secret-1", "key-1", "POST", "/v1/orders", "b=2&a=1", body, 1750000000, "nonce-1")
-
-	sum := sha256.Sum256(body)
-	canonical := strings.Join([]string{
-		"POST",
-		"/v1/orders",
-		"a=1&b=2",
-		hex.EncodeToString(sum[:]),
-		"1750000000",
-		"nonce-1",
-	}, "\n")
-	mac := hmac.New(sha256.New, []byte("secret-1"))
-	mac.Write([]byte(canonical))
-	wantSig := hex.EncodeToString(mac.Sum(nil))
-
-	if headers["DJP-Key-ID"] != "key-1" {
-		t.Fatalf("DJP-Key-ID = %q, want key-1", headers["DJP-Key-ID"])
-	}
-	if headers["DJP-Timestamp"] != "1750000000" {
-		t.Fatalf("DJP-Timestamp = %q, want 1750000000", headers["DJP-Timestamp"])
-	}
-	if headers["DJP-Nonce"] != "nonce-1" {
-		t.Fatalf("DJP-Nonce = %q, want nonce-1", headers["DJP-Nonce"])
-	}
-	if headers["DJP-Signature"] != wantSig {
-		t.Fatalf("DJP-Signature = %q, want %q", headers["DJP-Signature"], wantSig)
-	}
-}
-
-func TestCreatePaymentPostsSignedDujiaoPayOrder(t *testing.T) {
-	now := time.Unix(1750000000, 0)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodPost {
-			t.Fatalf("method = %s, want POST", r.Method)
-		}
-		if r.URL.Path != "/v1/orders" {
-			t.Fatalf("path = %s, want /v1/orders", r.URL.Path)
-		}
-		var payload map[string]interface{}
-		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
-			t.Fatalf("decode request body: %v", err)
-		}
-		if payload["merchant_order_id"] != "PAY-1001" {
-			t.Fatalf("merchant_order_id = %v, want PAY-1001", payload["merchant_order_id"])
-		}
-		if payload["chain"] != "tron" || payload["token_id"] != "tron-usdt" {
-			t.Fatalf("unexpected chain/token payload: %+v", payload)
-		}
-		if payload["fiat_currency"] != "USD" || payload["fiat_amount"] != "20.00" {
-			t.Fatalf("unexpected fiat payload: %+v", payload)
-		}
-		if r.Header.Get("DJP-Key-ID") != "key-1" {
-			t.Fatalf("DJP-Key-ID = %q", r.Header.Get("DJP-Key-ID"))
-		}
-		if r.Header.Get("DJP-Timestamp") != "1750000000" {
-			t.Fatalf("DJP-Timestamp = %q", r.Header.Get("DJP-Timestamp"))
-		}
-		if r.Header.Get("DJP-Nonce") != "nonce-1" {
-			t.Fatalf("DJP-Nonce = %q", r.Header.Get("DJP-Nonce"))
-		}
-		if r.Header.Get("Idempotency-Key") != "PAY-1001" {
-			t.Fatalf("Idempotency-Key = %q", r.Header.Get("Idempotency-Key"))
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{
-			"order_id":"do_1001",
-			"chain":"tron",
-			"token_id":"tron-usdt",
-			"pay_address":"TAddress",
-			"payable_amount":"20.0001",
-			"status":"pending",
-			"expires_at":"2026-06-11T00:15:00Z",
-			"checkout_token":"ct_once",
-			"checkout_url":"https://pay.example.com/c/ct_once"
-		}`))
-	}))
-	defer server.Close()
-
-	result, err := CreatePayment(context.Background(), &Config{
-		APIBaseURL:    server.URL,
-		APIKeyID:      "key-1",
-		APISecret:     "secret-1",
-		WebhookSecret: "whsec-1",
-		Chain:         "tron",
-		TokenID:       "tron-usdt",
-		FiatCurrency:  "USD",
-	}, CreateInput{
-		MerchantOrderID: "PAY-1001",
-		FiatAmount:      "20.00",
-		SuccessURL:      "https://shop.example.com/pay?status=success",
-		CancelURL:       "https://shop.example.com/pay?status=cancel",
-	}, WithNowFunc(func() time.Time { return now }), WithNonceFunc(func() string { return "nonce-1" }))
-	if err != nil {
-		t.Fatalf("CreatePayment failed: %v", err)
-	}
-	if result.OrderID != "do_1001" {
-		t.Fatalf("OrderID = %q, want do_1001", result.OrderID)
-	}
-	if result.CheckoutURL != "https://pay.example.com/c/ct_once" {
-		t.Fatalf("CheckoutURL = %q", result.CheckoutURL)
-	}
-	if result.PayableAmount != "20.0001" || result.PayAddress != "TAddress" {
-		t.Fatalf("unexpected payment details: %+v", result)
+func TestLegacyWebhookRejectsUntrustedEvidence(t *testing.T) {
+	body := []byte(`{"event_id":"sample","event_type":"order.paid","data":{"order_id":"sample","merchant_order_id":"local"}}`)
+	mac := hmac.New(sha256.New, []byte("synthetic"))
+	mac.Write([]byte("1750000000."))
+	mac.Write(body)
+	valid := hex.EncodeToString(mac.Sum(nil))
+	for _, tt := range []struct {
+		name string
+		ts   string
+		sig  string
+		data []byte
+		now  int64
+	}{
+		{"missing", "1750000000", "", body, 1750000000},
+		{"tampered", "1750000000", valid, append(append([]byte(nil), body...), ' '), 1750000000},
+		{"expired", "1750000000", valid, body, 1750000301},
+		{"future", "1750000000", valid, body, 1749999699},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			event, err := ParseWebhook(&Config{WebhookSecret: "synthetic"}, map[string]string{"DJP-Webhook-Timestamp": tt.ts, "DJP-Webhook-Signature": tt.sig}, tt.data, time.Unix(tt.now, 0))
+			if event != nil || !errors.Is(err, ErrSignatureInvalid) {
+				t.Fatalf("accepted invalid receipt: %v", err)
+			}
+		})
 	}
 }
 
@@ -215,98 +128,6 @@ func TestResolveChainFallsBackToNamingConvention(t *testing.T) {
 		if got := ResolveChain(tc.tokenID); got != tc.want {
 			t.Fatalf("ResolveChain(%q) = %q, want %q", tc.tokenID, got, tc.want)
 		}
-	}
-}
-
-func TestCreatePaymentCashierOmitsChainAndSendsAllowedMethods(t *testing.T) {
-	now := time.Unix(1750000000, 0)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var payload map[string]interface{}
-		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
-			t.Fatalf("decode request body: %v", err)
-		}
-		if _, ok := payload["chain"]; ok {
-			t.Fatalf("cashier payload should omit chain: %+v", payload)
-		}
-		if _, ok := payload["token_id"]; ok {
-			t.Fatalf("cashier payload should omit token_id: %+v", payload)
-		}
-		allowed, ok := payload["allowed_methods"].([]interface{})
-		if !ok || len(allowed) != 2 {
-			t.Fatalf("allowed_methods = %v, want 2 entries", payload["allowed_methods"])
-		}
-		first, _ := allowed[0].(map[string]interface{})
-		if first["chain"] != "tron" || first["token_id"] != "tron-usdt" {
-			t.Fatalf("allowed_methods[0] = %v", allowed[0])
-		}
-		second, _ := allowed[1].(map[string]interface{})
-		if second["chain"] != "base" || second["token_id"] != "base-usdc" {
-			t.Fatalf("allowed_methods[1] = %v", allowed[1])
-		}
-		w.Header().Set("Content-Type", "application/json")
-		// 延迟分配订单：无 chain/token_id/pay_address/payable_amount，仅 selection_deadline。
-		_, _ = w.Write([]byte(`{
-			"order_id":"do_2001",
-			"status":"awaiting_payment",
-			"selection_deadline":"2026-06-11T00:15:00Z",
-			"checkout_token":"ct_defer",
-			"checkout_url":"https://pay.example.com/c/ct_defer"
-		}`))
-	}))
-	defer server.Close()
-
-	result, err := CreatePayment(context.Background(), &Config{
-		APIBaseURL:     server.URL,
-		APIKeyID:       "key-1",
-		APISecret:      "secret-1",
-		WebhookSecret:  "whsec-1",
-		OrderMode:      "cashier",
-		AllowedMethods: "tron-usdt,base-usdc",
-		FiatCurrency:   "USD",
-	}, CreateInput{
-		MerchantOrderID: "PAY-2001",
-		FiatAmount:      "20.00",
-	}, WithNowFunc(func() time.Time { return now }), WithNonceFunc(func() string { return "nonce-1" }))
-	if err != nil {
-		t.Fatalf("CreatePayment failed: %v", err)
-	}
-	if result.OrderID != "do_2001" {
-		t.Fatalf("OrderID = %q, want do_2001", result.OrderID)
-	}
-	if result.CheckoutURL != "https://pay.example.com/c/ct_defer" {
-		t.Fatalf("CheckoutURL = %q", result.CheckoutURL)
-	}
-	if result.Status != "awaiting_payment" {
-		t.Fatalf("Status = %q, want awaiting_payment", result.Status)
-	}
-	if result.PayAddress != "" || result.PayableAmount != "" {
-		t.Fatalf("deferred order should have no pay fields: %+v", result)
-	}
-}
-
-func TestCreatePaymentCashierWithoutAllowedMethodsOmitsField(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var payload map[string]interface{}
-		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
-			t.Fatalf("decode request body: %v", err)
-		}
-		if _, ok := payload["allowed_methods"]; ok {
-			t.Fatalf("empty allowed_methods should be omitted: %+v", payload)
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"order_id":"do_2002","status":"awaiting_payment","checkout_url":"https://pay.example.com/c/ct_2"}`))
-	}))
-	defer server.Close()
-
-	if _, err := CreatePayment(context.Background(), &Config{
-		APIBaseURL:    server.URL,
-		APIKeyID:      "key-1",
-		APISecret:     "secret-1",
-		WebhookSecret: "whsec-1",
-		OrderMode:     "cashier",
-		FiatCurrency:  "USD",
-	}, CreateInput{MerchantOrderID: "PAY-2002", FiatAmount: "5.00"}); err != nil {
-		t.Fatalf("CreatePayment failed: %v", err)
 	}
 }
 

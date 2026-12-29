@@ -2,52 +2,20 @@ package version
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"net/http"
 	"regexp"
 	"strings"
 	"time"
 )
 
-const (
-	// repoOwner GitHub 仓库所有者，用于检测最新发布版本
-	repoOwner = "dujiao-next"
-	// repoName GitHub 仓库名称
-	repoName = "dujiao-next"
-
-	githubAPIBaseURL = "https://api.github.com"
-	releaseUserAgent = "dujiao-next-update-checker"
-)
-
-// releasePayload GitHub Releases API 响应中本检测器关心的字段
-type releasePayload struct {
-	TagName     string         `json:"tag_name"`
-	Name        string         `json:"name"`
-	HTMLURL     string         `json:"html_url"`
-	Body        string         `json:"body"`
-	Draft       bool           `json:"draft"`
-	Prerelease  bool           `json:"prerelease"`
-	PublishedAt time.Time      `json:"published_at"`
-	Assets      []assetPayload `json:"assets"`
-}
-
-type assetPayload struct {
-	Name               string `json:"name"`
-	BrowserDownloadURL string `json:"browser_download_url"`
-	Size               int64  `json:"size"`
-}
-
-// Asset 发行版附件（goreleaser 产出的平台归档与 checksums.txt）
 type Asset struct {
 	Name        string `json:"name"`
 	DownloadURL string `json:"download_url"`
 	Size        int64  `json:"size"`
 }
 
-// Release GitHub 最新发行版的完整信息，供版本检测与一键升级共用
+// Release describes release metadata for local version comparison.
 type Release struct {
 	TagName     string
 	Name        string
@@ -69,96 +37,12 @@ type CheckResult struct {
 	Source         string     `json:"source"`
 }
 
-// ErrRateLimited 触发 GitHub 匿名调用速率限制时返回，便于上层映射成专用提示
-var ErrRateLimited = errors.New("github api rate limit exceeded")
-
-// CheckLatestRelease 通过 GitHub Releases API 获取最新发行版并与当前版本比较。
-// 仓库地址固定为 dujiao-next/dujiao-next，不接受外部传入，避免 SSRF。
-func CheckLatestRelease(ctx context.Context) (*CheckResult, error) {
-	release, err := FetchLatestRelease(ctx)
-	if err != nil {
-		return nil, err
-	}
-
+// CheckLatestRelease serves the installed version without contacting a release service.
+func CheckLatestRelease(_ context.Context) (*CheckResult, error) {
 	current := strings.TrimSpace(Version)
-	latest := strings.TrimSpace(release.TagName)
-	hasUpdate, compareErr := IsNewerVersion(latest, current)
-	if compareErr != nil {
-		return nil, fmt.Errorf("compare latest version %q with current %q: %w", latest, current, compareErr)
-	}
-
-	result := &CheckResult{
-		CurrentVersion: current,
-		LatestVersion:  latest,
-		HasUpdate:      hasUpdate,
-		ReleaseURL:     release.HTMLURL,
-		ReleaseName:    release.Name,
-		ReleaseNotes:   release.Body,
-		Source:         fmt.Sprintf("https://github.com/%s/%s/releases", repoOwner, repoName),
-	}
-	if !release.PublishedAt.IsZero() {
-		t := release.PublishedAt
-		result.PublishedAt = &t
-	}
-	return result, nil
+	return &CheckResult{CurrentVersion: current, LatestVersion: current, Source: "local"}, nil
 }
 
-// FetchLatestRelease 拉取最新发行版原始信息（含附件列表），供一键升级下载对应平台归档。
-func FetchLatestRelease(ctx context.Context) (*Release, error) {
-	url := fmt.Sprintf("%s/repos/%s/%s/releases/latest", githubAPIBaseURL, repoOwner, repoName)
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-	if err != nil {
-		return nil, fmt.Errorf("create request: %w", err)
-	}
-	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", releaseUserAgent)
-	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
-
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("request github api: %w", err)
-	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
-	if err != nil {
-		return nil, fmt.Errorf("read response: %w", err)
-	}
-
-	if resp.StatusCode == http.StatusForbidden && resp.Header.Get("X-RateLimit-Remaining") == "0" {
-		return nil, ErrRateLimited
-	}
-	if resp.StatusCode == http.StatusNotFound {
-		return nil, fmt.Errorf("github release not found for %s/%s", repoOwner, repoName)
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("github api returned %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
-	}
-
-	var payload releasePayload
-	if err := json.Unmarshal(body, &payload); err != nil {
-		return nil, fmt.Errorf("decode release: %w", err)
-	}
-
-	release := &Release{
-		TagName:     strings.TrimSpace(payload.TagName),
-		Name:        payload.Name,
-		HTMLURL:     payload.HTMLURL,
-		Body:        payload.Body,
-		PublishedAt: payload.PublishedAt,
-	}
-	for _, a := range payload.Assets {
-		release.Assets = append(release.Assets, Asset{
-			Name:        a.Name,
-			DownloadURL: a.BrowserDownloadURL,
-			Size:        a.Size,
-		})
-	}
-	return release, nil
-}
-
-// semver 一个解析后的版本号。prerelease 为空表示正式版。
 type semver struct {
 	// core 也用十进制字符串保存：SemVer 对数字位数没有上限，major/minor/patch
 	// 与预发布数字标识符一样不能依赖本机 int 宽度。

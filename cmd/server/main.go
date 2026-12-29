@@ -30,17 +30,13 @@ import (
 )
 
 const (
-	ansiReset     = "\033[0m"
-	ansiBold      = "\033[1m"
-	ansiDim       = "\033[2m"
-	ansiGreen     = "\033[32m"
-	ansiBlue      = "\033[34m"
-	ansiCyan      = "\033[36m"
-	ansiBrightMag = "\033[95m"
+	ansiReset = "\033[0m"
+	ansiBold  = "\033[1m"
+	ansiGreen = "\033[32m"
 )
 
 func main() {
-	// admin 子命令短路：./dujiao-api admin <subcommand>
+	// admin 子命令短路：./<服务程序> admin <subcommand>
 	// 在 banner / web 提示 / migrate / default admin / app.Run 之前处理，
 	// 避免运维操作时打印一堆无关日志。
 	if len(os.Args) >= 2 && os.Args[1] == "admin" {
@@ -206,7 +202,7 @@ func main() {
 // 之后一次普通回滚就会被错误放行。停在这里是对的 —— 但光报一句 permission denied，
 // 运维根本不知道该动哪个文件，服务就会一直起不来。
 func printUpdateStateRecoveryHint() {
-	backup, metadata := "<安装目录>/dujiao-next.backup", "<安装目录>/dujiao-next.backup.json"
+	backup, metadata := "<服务程序路径>.backup", "<服务程序路径>.backup.json"
 	if execPath, err := selfupdate.ExecutablePath(); err == nil {
 		backup = execPath + ".backup"
 		metadata = execPath + ".backup.json"
@@ -228,22 +224,8 @@ func printStartupBanner() {
 }
 
 func writeStartupBanner(w io.Writer) {
-	fmt.Fprintln(w, ansiBrightMag+"╔══════════════════════════════════════════════════════════════════════╗"+ansiReset)
-	fmt.Fprintln(w, ansiBrightMag+"║                      🚀 Dujiao-Next 启动中                  	      ║"+ansiReset)
-	fmt.Fprintln(w, ansiBrightMag+"╚══════════════════════════════════════════════════════════════════════╝"+ansiReset)
-	fmt.Fprintln(w, ansiCyan+"██████╗ ██╗   ██╗     ██╗ █████╗  ██████╗      ███╗   ██╗███████╗██╗  ██╗████████╗"+ansiReset)
-	fmt.Fprintln(w, ansiCyan+"██╔══██╗██║   ██║     ██║██╔══██╗██╔═══██╗     ████╗  ██║██╔════╝╚██╗██╔╝╚══██╔══╝"+ansiReset)
-	fmt.Fprintln(w, ansiCyan+"██║  ██║██║   ██║     ██║███████║██║   ██║     ██╔██╗ ██║█████╗   ╚███╔╝    ██║   "+ansiReset)
-	fmt.Fprintln(w, ansiCyan+"██║  ██║██║   ██║██   ██║██╔══██║██║   ██║     ██║╚██╗██║██╔══╝   ██╔██╗    ██║   "+ansiReset)
-	fmt.Fprintln(w, ansiCyan+"██████╔╝╚██████╔╝╚█████╔╝██║  ██║╚██████╔╝     ██║ ╚████║███████╗██╔╝ ██╗   ██║   "+ansiReset)
-	fmt.Fprintln(w, ansiCyan+"╚═════╝  ╚═════╝  ╚════╝ ╚═╝  ╚═╝ ╚═════╝      ╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝   ╚═╝   "+ansiReset)
-	fmt.Fprintln(w, ansiGreen+ansiBold+"Open Source Repositories"+ansiReset)
-	fmt.Fprintln(w, ansiBlue+"• Organization:  https://github.com/dujiao-next"+ansiReset)
-	fmt.Fprintln(w, ansiBlue+"• Main:    		 https://github.com/dujiao-next/dujiao-next"+ansiReset)
-	fmt.Fprintln(w, ansiBlue+"• Official:		 https://dujiao-next.com"+ansiReset)
-	fmt.Fprintln(w, ansiBlue+"• Discussion Group: https://t.me/dujiaonext_official"+ansiReset)
+	fmt.Fprintln(w, ansiGreen+ansiBold+"UuUAiGC 启动中"+ansiReset)
 	fmt.Fprintln(w, ansiGreen+"Version: "+version.Version+ansiReset)
-	fmt.Fprintln(w, ansiDim+"--------------------------------------------------------------"+ansiReset)
 }
 
 func isWeakSecret(secret string) bool {
@@ -319,7 +301,7 @@ func unsafeBootstrapAdminPassword(cfg *config.Config, password string) bool {
 	return cfg == nil || passwordpolicy.Validate(cfg.Security.PasswordPolicy.ValidationPolicy(), password) != nil
 }
 
-// runRollbackCommand 处理 ./dujiao-next rollback [--force]，把二进制换回升级前的备份。
+// runRollbackCommand 处理 ./<服务程序> rollback [--force]，把二进制换回升级前的备份。
 //
 // 这是「新版本起不来」时唯一还能用的恢复路径：后台的回滚接口挂在 HTTP 服务上，
 // 而 HTTP 服务恰恰就是起不来的那部分。所以这里刻意不加载 config、不连数据库，
@@ -368,7 +350,7 @@ func runRollbackCommand(args []string) {
 		} else {
 			fmt.Fprintln(os.Stderr, "已拒绝回滚：元数据不可信，无法确认数据库结构是否已升级。")
 		}
-		fmt.Fprintln(os.Stderr, "确认要承担不兼容风险时，请先备份数据库，再执行：dujiao-next rollback --force")
+		fmt.Fprintf(os.Stderr, "确认要承担不兼容风险时，请先备份数据库，再执行：%s rollback --force\n", os.Args[0])
 		os.Exit(1)
 	default:
 		fmt.Fprintf(os.Stderr, "回滚失败: %v\n", err)
@@ -376,7 +358,7 @@ func runRollbackCommand(args []string) {
 	}
 }
 
-// runAdminSubcommand 处理 ./dujiao-api admin <subcommand>，仅初始化 DB
+// runAdminSubcommand 处理 ./<服务程序> admin <subcommand>，仅初始化 DB
 // 后委托给 internal/admincmd 包，不启动 HTTP / worker / web 等服务。
 func runAdminSubcommand(args []string) {
 	cfg := config.Load()

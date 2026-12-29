@@ -1,8 +1,10 @@
 package domain
 
 import (
+	"strings"
 	"time"
 
+	"github.com/dujiao-next/internal/constants"
 	"github.com/dujiao-next/internal/shared/jsonmap"
 	"github.com/dujiao-next/internal/shared/jsonslice"
 	"github.com/dujiao-next/internal/shared/money"
@@ -35,4 +37,9 @@ type PaymentChannel struct {
 // TableName 指定表名
 func (PaymentChannel) TableName() string {
 	return "payment_channels"
+}
+
+// AcceptsPayments excludes providers retained solely for historical callbacks.
+func (c PaymentChannel) AcceptsPayments() bool {
+	return c.IsActive && !strings.EqualFold(strings.TrimSpace(c.ProviderType), constants.PaymentProviderDujiaoPay)
 }

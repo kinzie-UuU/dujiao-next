@@ -1,18 +1,12 @@
 package dujiaopay
 
 import (
-	"bytes"
-	"context"
 	"crypto/hmac"
-	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"net/http"
-	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -21,23 +15,17 @@ import (
 	"github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/common"
 )
 
-const (
-	createOrderPath       = "/v1/orders"
-	webhookTimeTolerance  = 5 * time.Minute
-	defaultNonceByteCount = 16
-)
+const webhookTimeTolerance = 5 * time.Minute
 
 var (
-	ErrConfigInvalid    = errors.New("dujiaopay config invalid")
-	ErrRequestFailed    = errors.New("dujiaopay request failed")
-	ErrResponseInvalid  = errors.New("dujiaopay response invalid")
-	ErrSignatureInvalid = errors.New("dujiaopay signature invalid")
-	ErrUnsupportedToken = errors.New("dujiaopay token unsupported")
+	ErrConfigInvalid = errors.New("legacy gateway config invalid")
+
+	ErrResponseInvalid  = errors.New("legacy gateway response invalid")
+	ErrSignatureInvalid = errors.New("legacy gateway signature invalid")
+	ErrUnsupportedToken = errors.New("legacy gateway token unsupported")
 )
 
-// Config 是 DujiaoPay 支付通道配置。
-// OrderMode 为 transaction 时固定 chain/token_id 建单；cashier 时两者留空，
-// 由付款人在 DujiaoPay 托管收银台自选链/币（延迟分配），AllowedMethods 可限定可选范围。
+// Config preserves legacy channel settings for receipt verification and deactivation.
 type Config struct {
 	APIBaseURL     string `json:"api_base_url"`
 	APIKeyID       string `json:"api_key_id"`
@@ -50,29 +38,6 @@ type Config struct {
 	FiatCurrency   string `json:"fiat_currency"`
 	SuccessURL     string `json:"success_url"`
 	CancelURL      string `json:"cancel_url"`
-}
-
-// CreateInput 创建 DujiaoPay 订单输入。
-type CreateInput struct {
-	MerchantOrderID string
-	FiatAmount      string
-	SuccessURL      string
-	CancelURL       string
-	Metadata        map[string]interface{}
-}
-
-// CreateResult 是 DujiaoPay 创建订单响应。
-type CreateResult struct {
-	OrderID       string                 `json:"order_id"`
-	Chain         string                 `json:"chain"`
-	TokenID       string                 `json:"token_id"`
-	PayAddress    string                 `json:"pay_address"`
-	PayableAmount string                 `json:"payable_amount"`
-	Status        string                 `json:"status"`
-	ExpiresAt     string                 `json:"expires_at"`
-	CheckoutToken string                 `json:"checkout_token"`
-	CheckoutURL   string                 `json:"checkout_url"`
-	Raw           map[string]interface{} `json:"-"`
 }
 
 // WebhookEvent 是通过签名校验后的 DujiaoPay Webhook 事件。
@@ -89,37 +54,6 @@ type WebhookEvent struct {
 	Status          string
 	PaidAt          *time.Time
 	Raw             map[string]interface{}
-}
-
-type createOptions struct {
-	now   func() time.Time
-	nonce func() string
-}
-
-// Option 覆盖创建订单时钟/nonce，主要用于测试。
-type Option func(*createOptions)
-
-func WithNowFunc(fn func() time.Time) Option {
-	return func(opts *createOptions) {
-		if fn != nil {
-			opts.now = fn
-		}
-	}
-}
-
-func WithNonceFunc(fn func() string) Option {
-	return func(opts *createOptions) {
-		if fn != nil {
-			opts.nonce = fn
-		}
-	}
-}
-
-func defaultCreateOptions() createOptions {
-	return createOptions{
-		now:   time.Now,
-		nonce: generateNonce,
-	}
 }
 
 // ParseConfig 把 channel.ConfigJSON 转为 Config。
@@ -268,133 +202,6 @@ var supportedTokenChains = map[string]string{
 	"aptos-usdt":     "aptos",
 }
 
-// SignHeaders 按 DujiaoPay 文档构造 API 请求 HMAC 头。
-func SignHeaders(secret, keyID, method, path, rawQuery string, body []byte, unixTimestamp int64, nonce string) map[string]string {
-	sum := sha256.Sum256(body)
-	timestamp := strconv.FormatInt(unixTimestamp, 10)
-	canonical := strings.Join([]string{
-		strings.ToUpper(strings.TrimSpace(method)),
-		normalizeCanonicalPath(path),
-		canonicalQuery(rawQuery),
-		hex.EncodeToString(sum[:]),
-		timestamp,
-		strings.TrimSpace(nonce),
-	}, "\n")
-
-	mac := hmac.New(sha256.New, []byte(secret))
-	mac.Write([]byte(canonical))
-
-	return map[string]string{
-		"DJP-Key-ID":    strings.TrimSpace(keyID),
-		"DJP-Timestamp": timestamp,
-		"DJP-Nonce":     strings.TrimSpace(nonce),
-		"DJP-Signature": hex.EncodeToString(mac.Sum(nil)),
-	}
-}
-
-// CreatePayment 创建 DujiaoPay 订单。
-func CreatePayment(ctx context.Context, cfg *Config, input CreateInput, options ...Option) (*CreateResult, error) {
-	if err := ValidateConfig(cfg); err != nil {
-		return nil, err
-	}
-	if strings.TrimSpace(input.MerchantOrderID) == "" || strings.TrimSpace(input.FiatAmount) == "" {
-		return nil, fmt.Errorf("%w: merchant_order_id and fiat_amount are required", ErrConfigInvalid)
-	}
-
-	opts := defaultCreateOptions()
-	for _, option := range options {
-		if option != nil {
-			option(&opts)
-		}
-	}
-
-	successURL := strings.TrimSpace(input.SuccessURL)
-	if successURL == "" {
-		successURL = cfg.SuccessURL
-	}
-	cancelURL := strings.TrimSpace(input.CancelURL)
-	if cancelURL == "" {
-		cancelURL = cfg.CancelURL
-	}
-
-	payload := map[string]interface{}{
-		"fiat_currency":     cfg.FiatCurrency,
-		"fiat_amount":       strings.TrimSpace(input.FiatAmount),
-		"merchant_order_id": strings.TrimSpace(input.MerchantOrderID),
-	}
-	if cfg.OrderMode == constants.PaymentDujiaoPayOrderModeCashier {
-		// 收银台模式（延迟分配）：不传 chain/token_id，付款人在托管收银台自选；
-		// allowed_methods 限定可选范围，留空表示不限制。
-		if methods := cfg.AllowedMethodList(); len(methods) > 0 {
-			allowed := make([]map[string]string, 0, len(methods))
-			for _, tokenID := range methods {
-				allowed = append(allowed, map[string]string{
-					"chain":    ResolveChain(tokenID),
-					"token_id": tokenID,
-				})
-			}
-			payload["allowed_methods"] = allowed
-		}
-	} else {
-		payload["chain"] = cfg.Chain
-		payload["token_id"] = cfg.TokenID
-	}
-	if successURL != "" {
-		payload["success_url"] = successURL
-	}
-	if cancelURL != "" {
-		payload["cancel_url"] = cancelURL
-	}
-	if len(input.Metadata) > 0 {
-		payload["metadata"] = input.Metadata
-	}
-
-	body, err := json.Marshal(payload)
-	if err != nil {
-		return nil, fmt.Errorf("%w: marshal create order payload failed", ErrConfigInvalid)
-	}
-
-	ctx, cancel := common.WithDefaultTimeout(ctx)
-	defer cancel()
-
-	endpoint := cfg.APIBaseURL + createOrderPath
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
-	if err != nil {
-		return nil, fmt.Errorf("%w: build request failed", ErrRequestFailed)
-	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("Idempotency-Key", strings.TrimSpace(input.MerchantOrderID))
-	for key, value := range SignHeaders(cfg.APISecret, cfg.APIKeyID, http.MethodPost, createOrderPath, "", body, opts.now().Unix(), opts.nonce()) {
-		req.Header.Set(key, value)
-	}
-
-	resp, err := (&http.Client{Timeout: common.DefaultTimeout}).Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("%w: %v", ErrRequestFailed, err)
-	}
-	defer resp.Body.Close()
-
-	respBody, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, fmt.Errorf("%w: read response failed", ErrRequestFailed)
-	}
-	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
-		return nil, fmt.Errorf("%w: status=%d", ErrRequestFailed, resp.StatusCode)
-	}
-
-	var raw map[string]interface{}
-	if err := json.Unmarshal(respBody, &raw); err != nil {
-		return nil, fmt.Errorf("%w: decode response failed", ErrResponseInvalid)
-	}
-	result := parseCreateResult(raw)
-	if result.OrderID == "" || result.CheckoutURL == "" {
-		return nil, fmt.Errorf("%w: missing order_id/checkout_url", ErrResponseInvalid)
-	}
-	result.Raw = raw
-	return result, nil
-}
-
 // ParseWebhook 校验 DujiaoPay webhook 签名并解析事件。
 func ParseWebhook(cfg *Config, headers map[string]string, body []byte, now time.Time) (*WebhookEvent, error) {
 	if cfg == nil {
@@ -495,24 +302,6 @@ type webhookData struct {
 	PaidAt string `json:"paid_at"`
 }
 
-func parseCreateResult(raw map[string]interface{}) *CreateResult {
-	source := raw
-	if data := common.ReadMap(raw, "data"); data != nil {
-		source = data
-	}
-	return &CreateResult{
-		OrderID:       common.ReadString(source, "order_id"),
-		Chain:         common.ReadString(source, "chain"),
-		TokenID:       common.ReadString(source, "token_id"),
-		PayAddress:    common.ReadString(source, "pay_address"),
-		PayableAmount: common.ReadString(source, "payable_amount"),
-		Status:        common.ReadString(source, "status"),
-		ExpiresAt:     common.ReadString(source, "expires_at"),
-		CheckoutToken: common.ReadString(source, "checkout_token"),
-		CheckoutURL:   common.ReadString(source, "checkout_url"),
-	}
-}
-
 func toPaymentStatus(eventType string) string {
 	switch strings.TrimSpace(eventType) {
 	case "order.paid":
@@ -524,37 +313,6 @@ func toPaymentStatus(eventType string) string {
 	default:
 		return ""
 	}
-}
-
-func generateNonce() string {
-	buf := make([]byte, defaultNonceByteCount)
-	if _, err := rand.Read(buf); err != nil {
-		return strconv.FormatInt(time.Now().UnixNano(), 36)
-	}
-	return hex.EncodeToString(buf)
-}
-
-func normalizeCanonicalPath(path string) string {
-	path = strings.TrimSpace(path)
-	if path == "" {
-		return "/"
-	}
-	if !strings.HasPrefix(path, "/") {
-		return "/" + path
-	}
-	return path
-}
-
-func canonicalQuery(rawQuery string) string {
-	rawQuery = strings.TrimSpace(rawQuery)
-	if rawQuery == "" {
-		return ""
-	}
-	values, err := url.ParseQuery(rawQuery)
-	if err != nil {
-		return rawQuery
-	}
-	return values.Encode()
 }
 
 func headerValue(headers map[string]string, name string) string {

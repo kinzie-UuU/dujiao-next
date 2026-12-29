@@ -6,8 +6,7 @@ var Version = "v1.0.0"
 
 // BuildType 标识二进制来源。CI 正式发布（goreleaser / Dockerfile）注入 "release"，
 // 本地 go build / go run 保持默认 "source"。
-// 一键升级只对 release 产物开放 —— 本地构建的版本号是占位值，
-// 自动替换会把开发者自己编译的二进制覆盖掉。
+// Release provenance is used by the local startup and rollback guards.
 var BuildType = BuildTypeSource
 
 const (

@@ -2,7 +2,6 @@ package systemhttp
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	ginutil "github.com/dujiao-next/internal/platform/http/ginutil"
@@ -42,7 +41,7 @@ func NewAdminHandler(releases ReleaseChecker) *AdminHandler {
 	}
 }
 
-// CheckSystemUpdate 通过 GitHub Releases API 检测是否有新版本发布
+// CheckSystemUpdate 返回本地版本信息
 // GET /api/v1/admin/system/version/check
 func (h *AdminHandler) CheckSystemUpdate(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 12*time.Second)
@@ -50,10 +49,6 @@ func (h *AdminHandler) CheckSystemUpdate(c *gin.Context) {
 
 	result, err := h.releases.CheckLatestRelease(ctx)
 	if err != nil {
-		if errors.Is(err, version.ErrRateLimited) {
-			ginutil.RespondError(c, response.CodeTooManyRequests, "error.update_check_rate_limited", err)
-			return
-		}
 		ginutil.RespondError(c, response.CodeInternal, "error.update_check_failed", err)
 		return
 	}

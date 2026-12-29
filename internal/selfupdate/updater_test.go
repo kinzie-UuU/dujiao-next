@@ -5,7 +5,7 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
-	"net/url"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -85,31 +85,16 @@ func TestSelectAssetsMissingPlatform(t *testing.T) {
 	}
 }
 
-func TestValidateDownloadURL(t *testing.T) {
-	cases := []struct {
-		raw     string
-		wantErr bool
-	}{
-		{"https://github.com/dujiao-next/dujiao-next/releases/download/v1/x.tar.gz", false},
-		{"https://objects.githubusercontent.com/foo", false},
-		{"https://release-assets.githubusercontent.com/foo", false},
-		// 非 HTTPS 一律拒绝
-		{"http://github.com/foo", true},
-		// 第三方主机：即便 GitHub API 响应被篡改也不会下载
-		{"https://evil.com/foo", true},
-		// 后缀伪装成白名单域名
-		{"https://github.com.evil.com/foo", true},
-		{"file:///etc/passwd", true},
-	}
-
-	for _, c := range cases {
-		u, err := url.Parse(c.raw)
-		if err != nil {
-			t.Fatalf("parse %q: %v", c.raw, err)
-		}
-		gotErr := validateDownloadURL(u) != nil
-		if gotErr != c.wantErr {
-			t.Errorf("validateDownloadURL(%q) error = %v, want error = %v", c.raw, gotErr, c.wantErr)
+func TestRejectAllRemoteUpdates(t *testing.T) {
+	for _, raw := range []string{
+		"https://github.com/dujiao-next/dujiao-next/releases/download/v1/x.tar.gz",
+		"https://objects.githubusercontent.com/foo",
+		"https://release-assets.githubusercontent.com/foo",
+		"http://github.com/foo", "https://evil.com/foo", "https://github.com.evil.com/foo", "file:///etc/passwd",
+	} {
+		release := &version.Release{TagName: "v999.0.0", Assets: []version.Asset{{Name: binaryName + "_" + PlatformAssetSuffix(), DownloadURL: raw}}}
+		if err := NewUpdater().Apply(t.Context(), release, func(Stage, int) { t.Fatal("started external update") }); !errors.Is(err, ErrNotSupported) {
+			t.Fatalf("external install permitted for %q: %v", raw, err)
 		}
 	}
 }

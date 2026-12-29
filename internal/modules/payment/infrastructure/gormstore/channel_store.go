@@ -4,6 +4,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/dujiao-next/internal/constants"
 	paymentcontract "github.com/dujiao-next/internal/modules/payment/contract"
 	paymentdomain "github.com/dujiao-next/internal/modules/payment/domain"
 	"github.com/dujiao-next/internal/persistence/gormutil"
@@ -77,7 +78,7 @@ func (r *ChannelStore) List(filter paymentcontract.ChannelListFilter) ([]payment
 		query = query.Where("channel_type = ?", filter.ChannelType)
 	}
 	if filter.ActiveOnly {
-		query = query.Where("is_active = ?", true)
+		query = query.Where("is_active = ? AND LOWER(TRIM(provider_type)) <> ?", true, constants.PaymentProviderDujiaoPay)
 	}
 
 	var total int64

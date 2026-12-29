@@ -161,3 +161,10 @@ func TestCompareNumericIdentifiers(t *testing.T) {
 		}
 	}
 }
+
+func TestVersionCheckUsesOnlyTheInstalledBuild(t *testing.T) {
+	got, err := CheckLatestRelease(t.Context())
+	if err != nil || got == nil || got.CurrentVersion != Version || got.LatestVersion != Version || got.HasUpdate || got.Source != "local" || got.ReleaseURL != "" {
+		t.Fatalf("unexpected local version response: %+v (%v)", got, err)
+	}
+}

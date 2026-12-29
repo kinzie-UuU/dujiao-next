@@ -113,7 +113,7 @@ func (s *PaymentService) CreatePayment(input CreatePaymentInput) (*CreatePayment
 				if resolvedChannel == nil {
 					return ErrPaymentChannelNotFound
 				}
-				if !resolvedChannel.IsActive {
+				if !resolvedChannel.AcceptsPayments() {
 					return ErrPaymentChannelInactive
 				}
 				resolvedFeeRate := resolvedChannel.FeeRate.Decimal.Round(2)

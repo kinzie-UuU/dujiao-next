@@ -5,7 +5,8 @@ import (
 	"fmt"
 )
 
-const PublicConfigCachePrefix = "public:config"
+// Keep older contact defaults and retired channels out of cached public responses.
+const PublicConfigCachePrefix = "public:config:v2"
 
 func PublicConfigCacheKey(resellerID *uint) string {
 	if resellerID == nil {

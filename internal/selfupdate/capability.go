@@ -1,10 +1,4 @@
-// Package selfupdate 实现后台一键升级：从 GitHub Release 拉取当前平台的二进制归档，
-// 校验 sha256 后原子替换正在运行的可执行文件，并在具备进程守护时自动重启。
-//
-// 明确不支持容器部署。容器内替换 /app/dujiao-next 只对当前容器生命周期有效，
-// 一旦 docker restart / compose up / 宿主重启，进程又会回到镜像层里的旧二进制，
-// 表现为「升级成功后过几天自己变回旧版」。容器的正确升级路径是拉新镜像重建容器，
-// 因此这里探测到容器环境时直接阻断，由前端改为展示 compose 升级命令。
+// Package selfupdate keeps local startup and rollback guards. External updates are disabled.
 package selfupdate
 
 import (
@@ -37,6 +31,7 @@ type BlockReason string
 
 const (
 	BlockNone           BlockReason = ""
+	BlockManagedRelease BlockReason = "managed_release"
 	BlockContainer      BlockReason = "container"
 	BlockUnsupportedOS  BlockReason = "unsupported_os"
 	BlockSourceBuild    BlockReason = "source_build"
@@ -125,8 +120,7 @@ func Detect() Capability {
 		return c
 	}
 
-	c.CanUpdate = true
-	c.AssetName = PlatformAssetSuffix()
+	c.BlockReason = BlockManagedRelease
 	c.Supervisor = detectSupervisor()
 	// 只确认「由 systemd 启动」是不够的：unit 的 Restart= 策略才决定进程退出后会不会被拉起。
 	// Restart=no 的 unit 一样会注入 INVOCATION_ID，但点重启就是永久停服。
@@ -337,7 +331,7 @@ func restartConfigRelaunches(cfg unitRestartConfig) bool {
 // 不用 unix.Access：进程可能以非 root 运行且属主/属组与 stat 位的组合难以准确推断，
 // 直接试一次最可靠。
 func dirWritable(dir string) bool {
-	f, err := os.CreateTemp(dir, ".dujiao-update-probe-*")
+	f, err := os.CreateTemp(dir, ".uuuaigc-probe-*")
 	if err != nil {
 		return false
 	}
