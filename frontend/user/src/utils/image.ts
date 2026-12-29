@@ -6,10 +6,10 @@ import { isLegacySiteUrl } from './storefrontBrand'
  * 如果传入的是完整 URL（如 http://...），则直接返回
  */
 export function getImageUrl(path: string | undefined | null): string {
-    if (!path || (/^(?:https?:)?\/\//i.test(path) && isLegacySiteUrl(path))) return ''
+    if (!path || isLegacySiteUrl(path)) return ''
 
     // 如果已经是完整 URL，直接返回
-    if (path.startsWith('http://') || path.startsWith('https://')) {
+    if (/^https?:\/\//i.test(path)) {
         return path
     }
 
@@ -19,7 +19,8 @@ export function getImageUrl(path: string | undefined | null): string {
     // 确保路径以 / 开头
     const normalizedPath = path.startsWith('/') ? path : `/${path}`
 
-    return `${apiBaseUrl}${normalizedPath}`
+    const src = `${apiBaseUrl}${normalizedPath}`
+    return isLegacySiteUrl(src) ? '' : src
 }
 
 /**

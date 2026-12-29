@@ -1,3 +1,4 @@
+import { filterLegacyHtml } from '../utils/storefrontBrand'
 import { computed, ref, type Ref } from 'vue'
 import DOMPurify from 'dompurify'
 import { useI18n } from 'vue-i18n'
@@ -92,7 +93,7 @@ export function useOrderDisplayHelpers(order: Ref<any>) {
     return jsonData[locale] || jsonData['zh-CN'] || jsonData['en-US'] || ''
   }
 
-  const sanitizeInstructionsHtml = (raw: string) => DOMPurify.sanitize(raw, {
+  const sanitizeInstructionsHtml = (raw: string) => DOMPurify.sanitize(filterLegacyHtml(raw), {
     ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'u', 's', 'code', 'pre', 'blockquote', 'ul', 'ol', 'li', 'a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span', 'div', 'img', 'hr'],
     ALLOWED_ATTR: ['href', 'target', 'rel', 'src', 'alt', 'title'],
     FORBID_ATTR: ['style', 'class', 'id'],

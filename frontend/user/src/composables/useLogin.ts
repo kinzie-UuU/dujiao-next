@@ -1,3 +1,4 @@
+import { isLegacySiteUrl } from '../utils/storefrontBrand'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserAuthStore } from '../stores/userAuth'
@@ -387,7 +388,7 @@ export function useLogin() {
       }
       const res = await userAuthAPI.telegramOidcStart()
       const url = String(res?.data?.data?.auth_url || '')
-      if (!url) {
+      if (!url || isLegacySiteUrl(url)) {
         error.value = t('auth.login.telegramLoginFailed')
         return
       }

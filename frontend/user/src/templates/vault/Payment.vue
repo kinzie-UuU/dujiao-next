@@ -40,7 +40,7 @@
       <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 class="text-lg font-bold">{{ paymentResultTitle }}</h2>
-          <p class="mt-1 text-[13px] text-muted-foreground">{{ paymentGuideTip }}</p>
+          <p v-if="showQRCode || showPayLink" class="mt-1 text-[13px] text-muted-foreground">{{ paymentGuideTip }}</p>
           <p class="mt-1.5 text-xs text-muted-foreground">{{ t('payment.methodLabel') }}：{{ resultChannelName }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -69,7 +69,7 @@
           </div>
 
           <!-- 跳转链接 -->
-          <div v-else class="rounded-xl border bg-secondary p-[22px]">
+          <div v-else-if="showPayLink" class="rounded-xl border bg-secondary p-[22px]">
             <div class="mb-2.5 text-[13px] text-muted-foreground">{{ t('payment.openPayLink') }}</div>
             <Button size="sm" class="rounded-full" @click="handleOpenPayLink">{{ t('payment.openPayLink') }}</Button>
             <div v-if="openedPayWindow" class="mt-2.5 text-xs text-[color:var(--teal-strong)]">{{ payLinkOpenedTip }}</div>
@@ -80,6 +80,7 @@
             </div>
             <div class="mt-2.5 break-all text-xs text-muted-foreground">{{ t('payment.payLinkLabel') }}：{{ paymentResult.pay_url }}</div>
           </div>
+          <p v-else role="alert" class="text-sm text-muted-foreground">{{ t('payment.linkUnavailable') }}</p>
         </div>
 
         <div class="grid content-start gap-3.5">

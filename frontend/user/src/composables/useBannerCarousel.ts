@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { bannerAPI } from '../api'
 import { getImageUrl } from '../utils/image'
+import { isLegacySiteUrl } from '../utils/storefrontBrand'
 import { useLocalized } from './useProduct'
 
 export function useBannerCarousel() {
@@ -103,7 +104,7 @@ export function useBannerCarousel() {
 
   const heroLink = computed(() => {
     const banner = heroBanner.value
-    if (!banner || banner.link_type === 'none') return ''
+    if (!banner || banner.link_type === 'none' || isLegacySiteUrl(banner.link_value)) return ''
     return banner.link_value || ''
   })
 

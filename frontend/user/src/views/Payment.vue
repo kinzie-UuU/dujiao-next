@@ -70,7 +70,7 @@
           <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <h2 class="text-xl font-bold text-foreground">{{ paymentResultTitle }}</h2>
-              <p class="text-sm text-muted-foreground mt-1">{{ paymentGuideTip }}</p>
+              <p v-if="showQRCode || showPayLink" class="text-sm text-muted-foreground mt-1">{{ paymentGuideTip }}</p>
               <div class="mt-2 text-xs text-muted-foreground">
                 {{ t('payment.methodLabel') }}：{{ resultChannelName }}
               </div>
@@ -117,7 +117,7 @@
                 </div>
               </div>
 
-              <div v-else class="bg-secondary border rounded-2xl p-6">
+              <div v-else-if="showPayLink" class="bg-secondary border rounded-2xl p-6">
                 <div class="text-sm text-muted-foreground mb-3">{{ t('payment.openPayLink') }}</div>
                 <Button type="button" variant="secondary" class="font-semibold" @click="handleOpenPayLink">
                   {{ t('payment.openPayLink') }}
@@ -138,6 +138,7 @@
                   {{ t('payment.payLinkLabel') }}：{{ paymentResult.pay_url }}
                 </div>
               </div>
+              <p v-else role="alert" class="text-sm text-muted-foreground">{{ t('payment.linkUnavailable') }}</p>
             </div>
 
             <div class="space-y-4">

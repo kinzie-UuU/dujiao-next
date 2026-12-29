@@ -5,6 +5,7 @@ import QRCode from 'qrcode'
 import { walletAPI } from '../api/wallet'
 import { useTelegramMiniAppStore } from '../stores/telegramMiniApp'
 import { copyText } from '../utils/clipboard'
+import { filterPaymentTargets } from '../utils/storefrontBrand'
 import { basisPointsToPercent, rateToBasisPoints } from '../utils/money'
 import type { BadgeTone } from '../utils/status'
 
@@ -147,7 +148,7 @@ export function useRechargeOrderDetail() {
       status: payload.status,
     } : undefined)
     if (paymentData) {
-      payment.value = paymentData
+      payment.value = filterPaymentTargets(paymentData)
     }
   }
 

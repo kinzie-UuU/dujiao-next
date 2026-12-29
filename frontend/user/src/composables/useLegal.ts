@@ -1,3 +1,4 @@
+import { filterLegacyHtml } from '../utils/storefrontBrand'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '../stores/app'
@@ -32,9 +33,9 @@ export function useLegal(type: () => 'terms' | 'privacy') {
     const lang = locale.value
 
     if (type() === 'terms' && legal.terms) {
-      return legal.terms[lang] || ''
+      return filterLegacyHtml(legal.terms[lang] || '')
     } else if (type() === 'privacy' && legal.privacy) {
-      return legal.privacy[lang] || ''
+      return filterLegacyHtml(legal.privacy[lang] || '')
     }
     return ''
   })

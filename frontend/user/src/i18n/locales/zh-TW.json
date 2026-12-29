@@ -1282,6 +1282,7 @@
     },
     "modeQr": "二維碼支付",
     "modeRedirect": "跳轉支付",
+    "linkUnavailable": "目前付款連結無法使用，請先重新整理訂單狀態，再選擇其他付款方式。",
     "payLinkLabel": "跳轉連結",
     "openPayLink": "開啟支付連結",
     "copyPayLink": "複製支付連結",

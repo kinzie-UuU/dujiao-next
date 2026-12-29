@@ -7,14 +7,50 @@ export function isLegacySiteUrl(value: unknown): boolean {
     const link = String(value || '').trim()
     if (!link) return false
     try {
-        const { hostname, pathname } = new URL(link, 'https://example.invalid')
-        const host = hostname.replace(/\.$/, '').replace(/^www\./, '')
+        const { hostname, pathname: encodedPath } = new URL(link, 'https://example.invalid')
+        const host = hostname.toLowerCase().replace(/\.+$/, '').replace(/^www\./, '')
+        const pathname = encodedPath.replace(/%([\da-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
         return /(?:^|\.)(?:dujiao(?:-?next|ka|pay)\.com|dujiao(?:-api)?\.ymd\.cc)$/i.test(host) ||
             (/^(?:github\.com|raw\.githubusercontent\.com|codeload\.github\.com|api\.github\.com)$/.test(host) &&
                 /^\/(?:repos\/|orgs\/)?dujiao-next(?:\/|$)/i.test(pathname)) ||
             (/^(?:telegram\.me|t\.me)$/.test(host) && /^\/(?:dujiaoka|dujiaonext_official)(?:\/|$)/i.test(pathname))
     } catch {
         return false
+    }
+}
+
+// Template contents are inert. Review decoded attributes before inserting
+// store-managed markup, keeping unrelated HTML byte-for-byte unchanged.
+export function filterLegacyHtml(html: string): string {
+    if (!html || typeof document === 'undefined' || !/(?:src(?:set)?|href|poster)\s*=/i.test(html)) return html
+    const template = document.createElement('template')
+    template.innerHTML = html
+    let changed = false
+    for (const element of template.content.querySelectorAll('[href],[src],[poster],[srcset]')) {
+        for (const name of ['href', 'src', 'poster', 'srcset']) {
+            const raw = element.getAttribute(name)
+            if (!raw) continue
+            const urls = name === 'srcset' ? raw.split(',').map(item => item.trim().split(/\s+/)[0]) : [raw]
+            if (urls.some(isLegacySiteUrl)) {
+                element.removeAttribute(name)
+                changed = true
+            }
+        }
+    }
+    return changed ? template.innerHTML : html
+}
+
+// Only clear the disallowed fields on a display copy. The payment ID and status
+// are still needed for polling even if no payable link remains.
+export function filterPaymentTargets<T extends { pay_url?: unknown; qr_code?: unknown }>(payment: T): T {
+    if (!payment) return payment
+    const blockLink = isLegacySiteUrl(payment.pay_url)
+    const blockQR = isLegacySiteUrl(payment.qr_code)
+    if (!blockLink && !blockQR) return payment
+    return {
+        ...payment,
+        ...(blockLink ? { pay_url: '' } : {}),
+        ...(blockQR ? { qr_code: '' } : {}),
     }
 }
 
@@ -32,8 +68,8 @@ export function resolveStorefrontBrand(brand?: { site_name?: string; site_icon?:
 
 // Ignore legacy links embedded in previously saved script snippets without rewriting the source.
 export function hasLegacyEmbed(code: string): boolean {
-    const urls = code.match(/(?:https?:)?\/\/[^\s"'<>]+/gi)
-    return urls?.some(isLegacySiteUrl) ?? false
+    const urls = code.replace(/\\\//g, '/').match(/(?:https?:)?\/\/[^\s"'<>]+/gi)
+    return Boolean(urls?.some(isLegacySiteUrl)) || (code.includes('<') && filterLegacyHtml(code) !== code)
 }
 
 export function resolveStoreTitle(value: unknown, fallback: string): string {
