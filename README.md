@@ -1,29 +1,7 @@
-# Dujiao-Next
+# UuUAiGC
 
-Dujiao-Next is a digital goods e-commerce platform. This repository contains the complete
-application: the Go backend, the customer storefront, and the admin panel.
-
-## ❤️ Brand Partners (Sponsors)
-
-<table>
-
-<tr>
-<td width="180"><a href="https://www.vmrack.net/?ref_code=5iXmGUMf5f5"><img src="assets/partners/vmrack.jpeg" alt="CCTK.AI" width="150"></a></td>
-<td><a href="https://www.vmrack.net/?ref_code=5iXmGUMf5f5">Vmrack.com</a> 全球自动化云基础设施服务商 提供先进的云服务器、裸金属、CDN、媒体处理、对象存储和网络解决方案，助力企业轻松上云。
-⚡️官方合作闪购款，仅需76刀/年，三网优化线路，助力您业务起飞，<a href="https://www.vmrack.net/vps/flash-deals/2082383856451452928?ref_code=5iXmGUMf5f5">👉点我直达</a>
-</td>
-</tr>
-
-<tr>
-<td width="180"><a href="https://www.99cdn.com/"><img src="assets/partners/99cdn.jpg" alt="openmodel" width="150"></a></td>
-<td>99CDN 自建 CDN 平台，自主管理节点 · 智能流量调度 · 多级缓存加速。 <a href="https://www.99cdn.com/">99CDN</a> 是 EasyLink 旗下的商业化自建 CDN 与 DNS 智能调度平台，支持边缘缓存、分片缓存、多级回源、GTM 调度与边缘计算能力。</td>
-</tr>
-
-
-
-
-
-</table>
+UuUAiGC is a digital goods e-commerce platform. This repository contains the Go backend,
+the customer storefront, and the admin panel.
 
 ## Tech Stack
 
@@ -47,7 +25,7 @@ application: the Go backend, the customer storefront, and the admin panel.
 │   │   ├── httpserver/       # Gin router, route groups, middleware
 │   │   └── jobs/             # asynq worker service and consumers
 │   ├── bootstrap/            # per-module wiring (adapters.go + wiring.go)
-│   ├── modules/              # 35 business modules — one vertical slice per domain
+│   ├── modules/              # business modules, organized by domain
 │   ├── workflows/            # use cases that span several modules
 │   ├── platform/             # framework-facing infrastructure
 │   │   ├── database/gormdb/  # connection, auto-migration
@@ -81,8 +59,7 @@ own layers:
 | `transport/` | HTTP handlers, presenters | `application` contracts |
 | `contract/` | port interfaces the application layer depends on, and the module's public surface for other modules | — |
 
-**These rules are enforced by tests, not convention.** `internal/architecture/` parses every
-import in the tree and fails the build on violations. The main ones:
+Tests in `internal/architecture/` check the following import rules.
 
 - `domain` must not reach into `application`, `infrastructure`, or `transport`
 - `application` must not import Gin or asynq — no transport libraries in use cases
@@ -91,7 +68,7 @@ import in the tree and fails the build on violations. The main ones:
 - `internal/shared` stays free of modules, GORM, Gin, and asynq
 - `internal/platform` must not depend on business modules
 
-Run them with the rest of the suite: `go test ./internal/architecture/...`
+Run these checks with `go test ./internal/architecture/...`.
 
 Modules never import each other's internals — they talk through `contract/`, and the wiring
 lives in `internal/bootstrap/<module>/`.
@@ -120,17 +97,17 @@ does not compile `embed_fullstack.go` — after touching `internal/web/`, verify
 ## Run Modes
 
 ```bash
-./dujiao-next                 # all    — HTTP server + background worker (default)
-./dujiao-next -mode api       # HTTP server only
-./dujiao-next -mode worker    # background worker only
+./uuuaigc                 # all    — HTTP server + background worker (default)
+./uuuaigc -mode api       # HTTP server only
+./uuuaigc -mode worker    # background worker only
 ```
 
 Operator subcommands ship in the same binary, so a container needs no extra tooling:
 
 ```bash
-./dujiao-next admin list-admins
-./dujiao-next admin reset-password
-./dujiao-next admin reset-2fa
+./uuuaigc admin list-admins
+./uuuaigc admin reset-password
+./uuuaigc admin reset-2fa
 ```
 
 ## Frontend Notes
@@ -142,9 +119,8 @@ Two independent SPAs, both built with Vite and embedded at release time.
 path under them returns 404 instead of falling through to the SPA shell. Adding a new
 top-level backend prefix means updating `reservedPaths` in `internal/web/handler.go`.
 
-**The admin base path is resolved at runtime, not at build time.** Since `web.admin_path` is
-configurable, `pnpm run build:fullstack` only injects a `<base href="__DJ_ADMIN_BASE__/">`
-placeholder, which the server rewrites on startup. Consequences for admin code:
+**Admin base path.** The full-stack build injects a base URL placeholder that the server
+rewrites on startup using `web.admin_path`. Follow these rules for navigation.
 
 - native `<a href>` and `window.location` navigation must go through `adminUrl()` in
   `src/utils/adminBase.ts`
@@ -159,76 +135,81 @@ version; see `src/templates/registry.ts`. Append `?template=vault` to preview on
 **i18n.** Both frontends and all API responses are localized — Simplified Chinese, Traditional
 Chinese, and English. Do not hard-code user-facing strings on either side.
 
-## Quick Start (Deploy)
+## Local Development
 
-Download the latest `dujiao-next_*.tar.gz` from [Releases](https://github.com/dujiao-next/dujiao-next/releases):
+Use the Go version in [go.mod](go.mod), Node.js 24 and Corepack. Run the commands from the
+repository root. Each frontend pins its own pnpm version in `package.json`.
 
-```bash
-tar -xzf dujiao-next_*.tar.gz
-cp config.yml.example config.yml
-# edit config.yml: set jwt.secret, user_jwt.secret, and web.admin_path
-./dujiao-next
-```
+### Configure a local instance
 
-Full instructions: https://dujiao-next.com/deploy/
-
-Or with Docker:
+Start with [config.yml.example](config.yml.example). Keep existing configuration files
+and credentials private.
 
 ```bash
-docker run -d -p 8080:8080 -v $PWD/config.yml:/app/config.yml:ro dujiaonext/dujiao-next:latest
+test -e config.yml || cp config.yml.example config.yml
 ```
 
-## Quick Start (Develop)
+Before the first launch, set `app.secret_key`, `jwt.secret`, and `user_jwt.secret` to three
+distinct random values. Run `openssl rand -hex 32` separately for each one. The server
+rejects weak, duplicate, or placeholder secrets. Keep the encryption key stable for an
+existing database.
 
-Run the backend and the two frontends separately for hot reload:
+Use `server.host: 127.0.0.1` for local development. The example uses SQLite and enables
+Redis for caching and background jobs. If developing without Redis, set both
+`redis.enabled` and `queue.enabled` to `false` and use API mode. To create a local admin
+on first launch, set `bootstrap.default_admin_username` and `bootstrap.default_admin_password`.
+A blank password skips admin creation.
+
+### Install dependencies
 
 ```bash
-go mod tidy && go run ./cmd/server   # :8080 — API only, no SPAs mounted
-
-cd frontend/user  && pnpm install && pnpm run dev   # :5173
-cd frontend/admin && pnpm install && pnpm run dev   # :5174
+go mod download
+(cd frontend/user && corepack pnpm install --frozen-lockfile)
+(cd frontend/admin && corepack pnpm install --frozen-lockfile)
 ```
 
-Both dev servers proxy `/api`, `/uploads`, `/sitemap.xml`, and `/robots.txt` to
-`localhost:8080`. In production everything is same-origin, so these proxies are a
-development-only concern.
+### Start the development servers
 
-> Use `pnpm` via corepack. `pnpm --dir X` does not read the `packageManager` field of the
-> target directory and will pick the wrong version — `cd` into the package first.
+Run each command in its own terminal. Both frontends proxy `/api` and `/uploads` to
+`localhost:8080`. The storefront also proxies `/sitemap.xml` and `/robots.txt`.
+
+```bash
+go run ./cmd/server -mode api              # backend on port 8080
+(cd frontend/user && corepack pnpm run dev)   # storefront on port 5173
+(cd frontend/admin && corepack pnpm run dev)  # admin on port 5174
+```
+
+Check the running API with `GET /health`.
 
 ## Building the Full-Stack Binary
 
-```bash
-goreleaser build --snapshot --single-target --clean
-```
-
-This builds both frontends, embeds them, and compiles with `-tags fullstack` — the same path
-CI uses for releases. The manual equivalent:
+Install the dependencies above, then run the following in a clean checkout. Start with an
+empty `internal/web/dist` directory to avoid embedding stale bundles. The admin build needs
+`build:fullstack` so that custom `web.admin_path` settings work.
 
 ```bash
-(cd frontend/admin && pnpm run build:fullstack)   # injects the <base> placeholder
-(cd frontend/user  && pnpm run build)
-rm -rf internal/web/dist && mkdir -p internal/web/dist
-cp -r frontend/admin/dist internal/web/dist/admin
-cp -r frontend/user/dist  internal/web/dist/user
-go build -tags release,fullstack -o dujiao-next ./cmd/server
+(
+  set -e
+  (cd frontend/admin && corepack pnpm run build:fullstack)
+  (cd frontend/user && corepack pnpm run build)
+  mkdir -p internal/web/dist
+  cp -R frontend/admin/dist internal/web/dist/admin
+  cp -R frontend/user/dist internal/web/dist/user
+  go build -tags release,fullstack -o uuuaigc ./cmd/server
+)
 ```
 
-Note that admin uses `build:fullstack`, not `build`. Plain `build` produces a bundle pinned to
-`/`, which silently breaks a custom `web.admin_path`.
+Use the configuration above and choose a [run mode](#run-modes).
 
 ## Testing
 
 ```bash
-go test ./...                              # full suite
-go test ./internal/architecture/...        # dependency and layering guards
-go test ./internal/modules/order/...       # one module
-
-cd frontend/user  && pnpm run build        # includes vue-tsc type checking
-cd frontend/admin && pnpm run build
+go test ./...
+go test ./internal/architecture/...
+go test ./internal/modules/order/...
+(cd frontend/user && corepack pnpm run test)
+(cd frontend/admin && corepack pnpm run test)
 ```
-
-Health check endpoint: `GET /health`
 
 ## Notes on Data Access
 
@@ -240,6 +221,7 @@ the process — including indirectly, by calling a service that queries on its o
 settings you need *before* opening the transaction, and keep outbound HTTP calls (payment
 gateways and the like) outside it.
 
-## Online Documentation
+## License and Attribution
 
-- https://dujiao-next.com
+UuUAiGC is based on the work of the original Dujiao-Next authors and contributors.
+See [LICENSE](LICENSE) for the GNU General Public License, version 3.
