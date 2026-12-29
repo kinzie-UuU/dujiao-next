@@ -65,11 +65,14 @@ func (s *PaymentService) enqueueOrderPaidAsync(order *orderdomain.Order, payment
 		}
 	}
 
-	if s.queue == nil || !s.queue.Enabled() {
+	if s.queue == nil || !s.queue.Enabled() || order.DeliveryVersion != 1 {
 		return
 	}
 	if len(order.Children) > 0 {
 		for _, child := range order.Children {
+			if child.DeliveryVersion != 1 {
+				continue
+			}
 			if (child.Status == constants.OrderStatusPaid || child.Status == constants.OrderStatusFulfilling) && hasManualFulfillmentItems(&child) {
 				if isFangFangBackupPinOrder(&child) {
 					s.enqueueBackupPaidAsync(&child, log)
@@ -137,9 +140,8 @@ func isFangFangBackupPinOrder(order *orderdomain.Order) bool {
 		return false
 	}
 	item := order.Items[0]
-	return (item.ProductID == backupstate.LocalMuseProductID && item.SKUID == backupstate.LocalMuseSKUID) ||
-		(item.ProductID == backupstate.LocalGmailProductID && item.SKUID == backupstate.LocalGmailSKUID) ||
-		(item.ProductID == backupstate.LocalPlusProductID && item.SKUID == backupstate.LocalPlusSKUID)
+	_, ok := backupstate.PaidProductForPin(item.ProductID, item.SKUID)
+	return ok
 }
 
 // enqueueBackupPaidAsync claims Fang Fang backup procurement after payment confirmation.

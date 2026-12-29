@@ -8,6 +8,7 @@ import (
 	"github.com/dujiao-next/internal/constants"
 	mappingcontract "github.com/dujiao-next/internal/modules/catalog/mapping/contract"
 	mappingdomain "github.com/dujiao-next/internal/modules/catalog/mapping/domain"
+	productdomain "github.com/dujiao-next/internal/modules/catalog/product/domain"
 	"github.com/shopspring/decimal"
 )
 
@@ -164,23 +165,26 @@ func (s *Service) BindReadOnlySupplier(ctx context.Context, input ReadOnlyBindin
 	}
 	// Only the reviewed Fang Fang ready-made account pins may be associated.
 	// Keep local IDs/slugs aligned with backupstate catalog pins.
-	slug, nativeID := "", ""
+	slug, nativeID, maxUSD := "", "", ""
 	switch input.UpstreamProductID {
 	case 1:
 		if input.LocalProductID != 50 || input.LocalSKUID != 85 {
 			return nil, mappingcontract.ErrReadOnlyBindingInvalid
 		}
 		slug, nativeID = "muse-31b-first-login", "6aeedc6cadf360530f5faf80"
-	case 2:
-		if input.LocalProductID != 41 || input.LocalSKUID != 74 {
-			return nil, mappingcontract.ErrReadOnlyBindingInvalid
-		}
-		slug, nativeID = "gpt-plus-account-preorder", "6a4b4d7d1827db4ca39bb8be"
 	case 3:
 		if input.LocalProductID != 51 || input.LocalSKUID != 86 {
 			return nil, mappingcontract.ErrReadOnlyBindingInvalid
 		}
 		slug, nativeID = "gmail-aged-2010-2022", "6ae37dc5ed8e0e40e4de28b7"
+	case 2, 4:
+		// Use the same active identity and cap as stock sync and reservation.
+		// Historical Plus IDs 5 and 6 cannot be bound or refreshed.
+		policy, ok := productdomain.GmailStockPolicyForProduct(input.LocalProductID)
+		if !ok || policy.UpstreamID != input.UpstreamProductID || policy.SKUID != input.LocalSKUID || input.ConnectionID != 4 {
+			return nil, mappingcontract.ErrReadOnlyBindingInvalid
+		}
+		slug, nativeID, maxUSD = policy.Slug, policy.SupplierProductID, policy.MaxUSD
 	default:
 		return nil, mappingcontract.ErrReadOnlyBindingInvalid
 	}
@@ -188,14 +192,14 @@ func (s *Service) BindReadOnlySupplier(ctx context.Context, input ReadOnlyBindin
 	if err != nil {
 		return nil, err
 	}
-	if conn == nil || conn.Protocol != constants.ConnectionProtocolFangfang {
+	if conn == nil || conn.Protocol != constants.ConnectionProtocolFangfang || (maxUSD != "" && (conn.DeletedAt != nil || conn.Status != constants.ConnectionStatusActive || conn.BaseURL != "https://canboso.com")) {
 		return nil, mappingcontract.ErrReadOnlyBindingInvalid
 	}
 	product, err := s.products.GetByID(strconv.FormatUint(uint64(input.LocalProductID), 10))
 	if err != nil {
 		return nil, err
 	}
-	if product == nil || product.DeletedAt != nil || product.Slug != slug {
+	if product == nil || product.DeletedAt != nil || product.Slug != slug || (maxUSD != "" && product.FulfillmentType != constants.FulfillmentTypeManual) {
 		return nil, mappingcontract.ErrReadOnlyBindingInvalid
 	}
 	sku, err := s.skus.GetByID(input.LocalSKUID)
@@ -224,7 +228,7 @@ func (s *Service) BindReadOnlySupplier(ctx context.Context, input ReadOnlyBindin
 	}
 	upstreamSKU := upstreamProduct.SKUs[0]
 	price, err := decimal.NewFromString(upstreamSKU.PriceAmount)
-	if err != nil || !price.IsPositive() || upstreamSKU.ID != input.UpstreamProductID || upstreamSKU.SKUCode != nativeID || !upstreamSKU.IsActive || upstreamSKU.StockQuantity < 0 {
+	if err != nil || !price.IsPositive() || (maxUSD != "" && price.GreaterThan(decimal.RequireFromString(maxUSD))) || upstreamSKU.ID != input.UpstreamProductID || upstreamSKU.SKUCode != nativeID || !upstreamSKU.IsActive || upstreamSKU.StockQuantity < 0 {
 		return nil, mappingcontract.ErrReadOnlyBindingInvalid
 	}
 	row := &mappingdomain.ReadOnlyBinding{ConnectionID: input.ConnectionID, LocalProductID: input.LocalProductID, LocalSKUID: input.LocalSKUID, UpstreamProductID: input.UpstreamProductID, UpstreamSKUCode: nativeID, UpstreamPrice: price.String(), Currency: "USD", UpstreamStock: upstreamSKU.StockQuantity, QuotedAt: quoteStartedAt}

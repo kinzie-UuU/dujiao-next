@@ -51,6 +51,10 @@ type CreateOrderResult struct {
 }
 
 type UpstreamOrder struct {
+	// Present only for normalized deliveries that require matching the original purchase.
+	DeliverySKUID    uint `json:"-"`
+	DeliveryQuantity int  `json:"-"`
+
 	OrderID        uint
 	OrderNo        string
 	Status         string

@@ -1,6 +1,7 @@
 package gormstore
 
 import (
+	"crypto/sha256"
 	"errors"
 	"strings"
 	"time"
@@ -490,4 +491,48 @@ func (r *Store) MarkUsed(ids []uint, orderID uint, usedAt time.Time) (int64, err
 			"updated_at":  usedAt,
 		})
 	return result.RowsAffected, result.Error
+}
+
+// UniqueForDelivery checks encrypted stock in bounded pages without persisting
+// plaintext or fingerprints. Only the earliest live copy can be issued and a
+// prior use blocks every copy, including a later reimport after soft deletion.
+func (r *Store) UniqueForDelivery(secrets []cardsecretdomain.Secret) (bool, error) {
+	products := make(map[uint]bool)
+	var productIDs []uint
+	ids := make(map[[sha256.Size]byte]uint, len(secrets))
+	for _, row := range secrets {
+		value := strings.TrimSpace(row.Secret)
+		if row.ID == 0 || row.ProductID == 0 || value == "" || strings.ContainsAny(row.Secret, "\r\n") {
+			return false, nil
+		}
+		key := sha256.Sum256([]byte(value))
+		if ids[key] != 0 {
+			return false, nil
+		}
+		ids[key] = row.ID
+		if !products[row.ProductID] {
+			products[row.ProductID] = true
+			productIDs = append(productIDs, row.ProductID)
+		}
+	}
+	if len(ids) == 0 {
+		return false, nil
+	}
+	var rows []cardsecretdomain.Secret
+	conflict := errors.New("card already allocated")
+	err := r.db.Unscoped().Select("id", "secret", "status", "used_at").
+		Where("product_id IN ? AND (deleted_at IS NULL OR status = ? OR used_at IS NOT NULL)", productIDs, cardsecretdomain.StatusUsed).
+		FindInBatches(&rows, 200, func(_ *gorm.DB, _ int) error {
+			for _, row := range rows {
+				id := ids[sha256.Sum256([]byte(strings.TrimSpace(row.Secret)))]
+				if id != 0 && (row.ID < id || row.Status == cardsecretdomain.StatusUsed || row.UsedAt != nil) {
+					return conflict
+				}
+			}
+			return nil
+		}).Error
+	if errors.Is(err, conflict) {
+		return false, nil
+	}
+	return err == nil, err
 }

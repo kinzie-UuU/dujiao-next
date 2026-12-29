@@ -43,6 +43,9 @@ type Order struct {
 	UpdatedAt               time.Time    `gorm:"index" json:"updated_at"`                                                // 更新时间
 	DeletedAt               *time.Time   `gorm:"index" json:"-"`                                                         // 软删除时间
 
+	// Only new orders created by the store opt in. Never backfill historical rows.
+	DeliveryVersion uint `gorm:"not null;default:0;<-:create" json:"-"`
+
 	Items []OrderItem `gorm:"foreignKey:OrderID" json:"items,omitempty"` // 订单项
 	// 关联
 	Fulfillment *fulfillmentdomain.Fulfillment `gorm:"foreignKey:OrderID" json:"fulfillment,omitempty"` // 交付记录

@@ -38,6 +38,11 @@ func ClaimGmail(db *gorm.DB, orderID uint) (*backupstate.Claim, error) {
 	return claim(db, claimInput{orderID: orderID, product: backupstate.Gmail, trigger: backupstate.Automatic, productID: backupstate.LocalGmailProductID, skuID: backupstate.LocalGmailSKUID})
 }
 
+// ClaimGmailVIP creates a separate claim for the reviewed VIP product.
+func ClaimGmailVIP(db *gorm.DB, orderID uint) (*backupstate.Claim, error) {
+	return claim(db, claimInput{orderID: orderID, product: backupstate.GmailVIP, trigger: backupstate.Automatic, productID: backupstate.LocalGmailVIPProductID, skuID: backupstate.LocalGmailVIPSKUID})
+}
+
 // ClaimMuse creates a durable Muse backup claim for paid auto-buy (no primary)
 // or after verified primary never-sent / no-purchase evidence.
 func ClaimMuse(db *gorm.DB, orderID uint) (*backupstate.Claim, error) {
@@ -70,7 +75,7 @@ func claim(db *gorm.DB, in claimInput) (*backupstate.Claim, error) {
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&order, in.orderID).Error; err != nil {
 			return err
 		}
-		if root.DeletedAt != nil || order.DeletedAt != nil || root.RefundedAmount.IsPositive() || order.RefundedAmount.IsPositive() ||
+		if root.DeliveryVersion != 1 || order.DeliveryVersion != 1 || root.DeletedAt != nil || order.DeletedAt != nil || root.RefundedAmount.IsPositive() || order.RefundedAmount.IsPositive() ||
 			(order.Status != constants.OrderStatusPaid && order.Status != constants.OrderStatusFulfilling) ||
 			(root.Status != constants.OrderStatusPaid && root.Status != constants.OrderStatusFulfilling && root.Status != constants.OrderStatusPartiallyDelivered && root.Status != constants.OrderStatusPartiallyRefunded) {
 			return errDenied

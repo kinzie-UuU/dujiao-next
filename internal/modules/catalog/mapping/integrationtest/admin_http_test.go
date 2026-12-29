@@ -366,16 +366,20 @@ func TestBatchImportUpstreamProductsRestoresSoftDeletedAutoCategory(t *testing.T
 
 type readonlyQuoteAdapter struct {
 	upstream.Adapter
-	price      string
-	stock      int
-	reads      int
-	observedAt time.Time
+	price          string
+	stock          int
+	reads          int
+	observedAt     time.Time
+	nativeOverride string
 }
 
 func (a *readonlyQuoteAdapter) GetProduct(_ context.Context, id uint) (*upstream.UpstreamProduct, error) {
 	a.reads++
 	a.observedAt = time.Now().UTC()
-	native := map[uint]string{1: "6aeedc6cadf360530f5faf80", 2: "6a4b4d7d1827db4ca39bb8be", 3: "6ae37dc5ed8e0e40e4de28b7"}[id]
+	native := map[uint]string{1: "6aeedc6cadf360530f5faf80", 2: "6a4b4d7d1827db4ca39bb8be", 3: "6ae37dc5ed8e0e40e4de28b7", 4: "fixture-gmail-vip-example", 5: "fixture-plus-legacy", 6: "fixture-plus-vip"}[id]
+	if a.nativeOverride != "" {
+		native = a.nativeOverride
+	}
 	return &upstream.UpstreamProduct{ID: id, Currency: "USD", IsActive: true, SKUs: []upstream.UpstreamSKU{{ID: id, SKUCode: native, PriceAmount: a.price, StockQuantity: a.stock, IsActive: true}}}, nil
 }
 
@@ -536,20 +540,146 @@ func TestReadOnlyBindingCannotRetargetExistingAssociation(t *testing.T) {
 	}
 }
 
-func TestPlusBindingPreservesManualFulfillmentAndActivationTime(t *testing.T) {
-	service, db, adapter := readonlyBindingFixture(t)
-	before := snapshotReadOnlyProtected(t, db)
-	adapter.price = "5.29"
-	input := mappingapp.ReadOnlyBindingInput{ConnectionID: 1, LocalProductID: 41, LocalSKUID: 74, UpstreamProductID: 2}
-	binding, err := service.BindReadOnlySupplier(context.Background(), input)
-	if err != nil || binding.CreatedAt.IsZero() || binding.UpstreamSKUCode != "6a4b4d7d1827db4ca39bb8be" {
-		t.Fatalf("binding=%v err=%v", binding, err)
+func TestPlusHistoricalBindingsCannotBeCreatedOrRefreshed(t *testing.T) {
+	for id, native := range map[uint]string{6: "fixture-plus-vip", 5: "fixture-plus-legacy"} {
+		service, db, adapter := readonlyBindingFixture(t)
+		if err := db.Create(&siteconnectiondomain.Connection{ID: 4, Protocol: constants.ConnectionProtocolFangfang, Status: constants.ConnectionStatusActive, BaseURL: "https://canboso.com"}).Error; err != nil {
+			t.Fatal(err)
+		}
+		input := mappingapp.ReadOnlyBindingInput{ConnectionID: 4, LocalProductID: 41, LocalSKUID: 74, UpstreamProductID: id}
+		if _, err := service.BindReadOnlySupplier(context.Background(), input); !errors.Is(err, mappingcontract.ErrReadOnlyBindingInvalid) {
+			t.Fatalf("historical binding %d accepted: %v", id, err)
+		}
+		old := mappingdomain.ReadOnlyBinding{ConnectionID: 4, LocalProductID: 41, LocalSKUID: 74, UpstreamProductID: id, UpstreamSKUCode: native, Currency: "USD", UpstreamPrice: "3.59", QuotedAt: time.Now().Add(-time.Hour)}
+		if err := db.Create(&old).Error; err != nil {
+			t.Fatal(err)
+		}
+		if _, err := service.RefreshReadOnlyBinding(context.Background(), old.ID); !errors.Is(err, mappingcontract.ErrReadOnlyBindingInvalid) || adapter.reads != 0 {
+			t.Fatalf("historical binding %d refreshed: %v reads=%d", id, err, adapter.reads)
+		}
+		input.UpstreamProductID = 2
+		if _, err := service.BindReadOnlySupplier(context.Background(), input); !errors.Is(err, mappingcontract.ErrReadOnlyBindingConflict) {
+			t.Fatalf("historical binding %d retargeted without migration: %v", id, err)
+		}
 	}
-	refreshed, err := service.RefreshReadOnlyBinding(context.Background(), binding.ID)
-	if err != nil || !refreshed.CreatedAt.Equal(binding.CreatedAt) {
-		t.Fatal("refresh changed activation time")
+}
+
+func TestGmailVIPBindingUsesOnlyItsReviewedIdentity(t *testing.T) {
+	service, db, adapter := readonlyBindingFixture(t)
+	for _, row := range []any{
+		&siteconnectiondomain.Connection{ID: 4, Protocol: constants.ConnectionProtocolFangfang, Status: constants.ConnectionStatusActive, BaseURL: "https://canboso.com"},
+		&productdomain.Product{ID: 9053, Slug: "gmail-vip-example", CategoryID: 1, TitleJSON: jsonmap.JSON{"en-US": "Gmail VIP"}, FulfillmentType: constants.FulfillmentTypeManual, IsActive: true},
+		&productdomain.ProductSKU{ID: 9090, ProductID: 9053, SKUCode: "gmail-vip-example", PriceAmount: money.FromDecimal(decimal.NewFromInt(42)), IsActive: true},
+	} {
+		if err := db.Create(row).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	before := snapshotReadOnlyProtected(t, db)
+	for _, input := range []mappingapp.ReadOnlyBindingInput{
+		{ConnectionID: 1, LocalProductID: 9053, LocalSKUID: 9090, UpstreamProductID: 4},
+		{ConnectionID: 4, LocalProductID: 51, LocalSKUID: 86, UpstreamProductID: 4},
+		{ConnectionID: 4, LocalProductID: 9053, LocalSKUID: 86, UpstreamProductID: 4},
+		{ConnectionID: 4, LocalProductID: 9053, LocalSKUID: 9090, UpstreamProductID: 3},
+	} {
+		if _, err := service.BindReadOnlySupplier(context.Background(), input); !errors.Is(err, mappingcontract.ErrReadOnlyBindingInvalid) {
+			t.Fatalf("wrong association allowed: %v", err)
+		}
+	}
+	if adapter.reads != 0 {
+		t.Fatal("wrong binding performed supplier request")
+	}
+	input := mappingapp.ReadOnlyBindingInput{ConnectionID: 4, LocalProductID: 9053, LocalSKUID: 9090, UpstreamProductID: 4}
+	adapter.price = "1.87000001"
+	if _, err := service.BindReadOnlySupplier(context.Background(), input); !errors.Is(err, mappingcontract.ErrReadOnlyBindingInvalid) {
+		t.Fatalf("overprice binding accepted: %v", err)
+	}
+	adapter.price = "1.87"
+	b, err := service.BindReadOnlySupplier(context.Background(), input)
+	if err != nil || b.PurchaseEnabled || b.UpstreamSKUCode != productdomain.GmailVIPSupplierProductID || b.LocalProductID != 9053 || b.LocalSKUID != 9090 {
+		t.Fatalf("VIP bind %+v %v", b, err)
 	}
 	if snapshotReadOnlyProtected(t, db) != before {
-		t.Fatal("binding changed fulfillment or catalog")
+		t.Fatal("binding changed product/stock")
+	}
+}
+
+func TestPlusVIPBindingAndRefreshPreserveActivationBoundary(t *testing.T) {
+	service, db, adapter := readonlyBindingFixture(t)
+	if err := db.Create(&siteconnectiondomain.Connection{ID: 4, Protocol: constants.ConnectionProtocolFangfang, Status: constants.ConnectionStatusActive, BaseURL: "https://canboso.com"}).Error; err != nil {
+		t.Fatal(err)
+	}
+	before := snapshotReadOnlyProtected(t, db)
+	for _, input := range []mappingapp.ReadOnlyBindingInput{
+		{ConnectionID: 1, LocalProductID: 41, LocalSKUID: 74, UpstreamProductID: 2},
+		{ConnectionID: 4, LocalProductID: 51, LocalSKUID: 86, UpstreamProductID: 2},
+		{ConnectionID: 4, LocalProductID: 41, LocalSKUID: 86, UpstreamProductID: 2},
+	} {
+		if _, err := service.BindReadOnlySupplier(context.Background(), input); !errors.Is(err, mappingcontract.ErrReadOnlyBindingInvalid) {
+			t.Fatalf("wrong identity accepted: %v", err)
+		}
+	}
+	if adapter.reads != 0 {
+		t.Fatal("invalid binding contacted supplier")
+	}
+	input := mappingapp.ReadOnlyBindingInput{ConnectionID: 4, LocalProductID: 41, LocalSKUID: 74, UpstreamProductID: 2}
+	adapter.price = "10"
+	if _, err := service.BindReadOnlySupplier(context.Background(), input); !errors.Is(err, mappingcontract.ErrReadOnlyBindingInvalid) {
+		t.Fatal("above cap binding accepted")
+	}
+	adapter.price = "5.28999999"
+	for _, native := range []string{"fixture-plus-vip", "fixture-plus-legacy"} {
+		adapter.nativeOverride = native
+		if _, err := service.BindReadOnlySupplier(context.Background(), input); !errors.Is(err, mappingcontract.ErrReadOnlyBindingInvalid) {
+			t.Fatal("old native ID accepted for VIP")
+		}
+	}
+	adapter.nativeOverride = ""
+	binding, err := service.BindReadOnlySupplier(context.Background(), input)
+	if err != nil || binding.CreatedAt.IsZero() || binding.UpstreamProductID != 2 || binding.UpstreamSKUCode != upstream.FangfangPlusPasskeyProductID || binding.UpstreamPrice != "5.28999999" || binding.PurchaseEnabled {
+		t.Fatalf("VIP binding=%+v err=%v", binding, err)
+	}
+	adapter.stock = 101
+	refreshed, err := service.RefreshReadOnlyBinding(context.Background(), binding.ID)
+	if err != nil || refreshed.ID != binding.ID || !refreshed.CreatedAt.Equal(binding.CreatedAt) || refreshed.UpstreamStock != 101 {
+		t.Fatalf("VIP refresh changed identity/activation: %+v %v", refreshed, err)
+	}
+	if snapshotReadOnlyProtected(t, db) != before {
+		t.Fatal("binding changed catalog/stock/price")
+	}
+	for _, id := range []uint{6, 5} {
+		input.UpstreamProductID = id
+		if _, err := service.BindReadOnlySupplier(context.Background(), input); !errors.Is(err, mappingcontract.ErrReadOnlyBindingInvalid) {
+			t.Fatalf("retarget to historical ID %d accepted: %v", id, err)
+		}
+	}
+}
+
+func TestPlusVIPBindingRejectsUnusableConnectionAndFulfillment(t *testing.T) {
+	for _, kind := range []string{"inactive", "http", "deleted", "not manual"} {
+		t.Run(kind, func(t *testing.T) {
+			service, db, adapter := readonlyBindingFixture(t)
+			conn := siteconnectiondomain.Connection{ID: 4, Protocol: constants.ConnectionProtocolFangfang, Status: constants.ConnectionStatusActive, BaseURL: "https://canboso.com"}
+			switch kind {
+			case "inactive":
+				conn.Status = "disabled"
+			case "http":
+				conn.BaseURL = "http://canboso.com"
+			case "deleted":
+				now := time.Now()
+				conn.DeletedAt = &now
+			case "not manual":
+				if err := db.Model(&productdomain.Product{}).Where("id = ?", 41).Update("fulfillment_type", constants.FulfillmentTypeAuto).Error; err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := db.Create(&conn).Error; err != nil {
+				t.Fatal(err)
+			}
+			_, err := service.BindReadOnlySupplier(context.Background(), mappingapp.ReadOnlyBindingInput{ConnectionID: 4, LocalProductID: 41, LocalSKUID: 74, UpstreamProductID: 2})
+			if !errors.Is(err, mappingcontract.ErrReadOnlyBindingInvalid) || adapter.reads != 0 {
+				t.Fatalf("invalid binding allowed supplier read: %v reads=%d", err, adapter.reads)
+			}
+		})
 	}
 }

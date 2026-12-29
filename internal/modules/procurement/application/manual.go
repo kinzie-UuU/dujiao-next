@@ -32,6 +32,13 @@ func (s *Service) RetryManual(id uint) error {
 		return procurementcontract.ErrStatusInvalid
 	}
 
+	local, err := s.deliveryOrder(procOrder.LocalOrderID)
+	if err != nil {
+		return err
+	}
+	if local == nil {
+		return procurementcontract.ErrStatusInvalid
+	}
 	now := time.Now()
 	updates := map[string]interface{}{
 		"retry_count":   0,

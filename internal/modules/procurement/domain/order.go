@@ -72,17 +72,18 @@ func (o *Order) TruncateUpstreamPayload(maxLines int) {
 
 // LocalOrder 是采购应用读取的订单最小快照，同时保持管理端所需的 JSON 形状。
 type LocalOrder struct {
-	ID             uint             `json:"id"`
-	OrderNo        string           `json:"order_no"`
-	ParentID       *uint            `json:"parent_id,omitempty"`
-	UserID         uint             `json:"user_id,omitempty"`
-	GuestEmail     string           `json:"guest_email,omitempty"`
-	Status         string           `json:"status"`
-	Currency       string           `json:"currency"`
-	TotalAmount    money.Amount     `json:"total_amount"`
-	RefundedAmount money.Amount     `json:"refunded_amount"`
-	Items          []LocalOrderItem `json:"items,omitempty"`
-	Children       []LocalOrder     `json:"children,omitempty"`
+	DeliveryVersion uint             `json:"-"`
+	ID              uint             `json:"id"`
+	OrderNo         string           `json:"order_no"`
+	ParentID        *uint            `json:"parent_id,omitempty"`
+	UserID          uint             `json:"user_id,omitempty"`
+	GuestEmail      string           `json:"guest_email,omitempty"`
+	Status          string           `json:"status"`
+	Currency        string           `json:"currency"`
+	TotalAmount     money.Amount     `json:"total_amount"`
+	RefundedAmount  money.Amount     `json:"refunded_amount"`
+	Items           []LocalOrderItem `json:"items,omitempty"`
+	Children        []LocalOrder     `json:"children,omitempty"`
 }
 
 type LocalOrderItem struct {

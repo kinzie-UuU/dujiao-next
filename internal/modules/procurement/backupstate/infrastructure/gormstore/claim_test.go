@@ -29,7 +29,8 @@ func claimDB(t *testing.T) *gorm.DB {
 }
 func seedClaim(t *testing.T, db *gorm.DB, product backupstate.Product) claimInput {
 	t.Helper()
-	order := orderdomain.Order{OrderNo: "order", Status: "paid", Currency: "CNY"}
+	paid := time.Date(2025, 8, 12, 5, 0, 0, 0, time.UTC)
+	order := orderdomain.Order{DeliveryVersion: 1, OrderNo: "order", Status: "paid", Currency: "CNY", PaidAt: &paid}
 	if err := db.Create(&order).Error; err != nil {
 		t.Fatal(err)
 	}
@@ -39,6 +40,9 @@ func seedClaim(t *testing.T, db *gorm.DB, product backupstate.Product) claimInpu
 	}
 	if product == backupstate.Gmail {
 		productID, skuID = backupstate.LocalGmailProductID, backupstate.LocalGmailSKUID
+	}
+	if product == backupstate.GmailVIP {
+		productID, skuID = backupstate.LocalGmailVIPProductID, backupstate.LocalGmailVIPSKUID
 	}
 	item := orderdomain.OrderItem{OrderID: order.ID, ProductID: productID, SKUID: skuID, Quantity: 1, FulfillmentType: "upstream", TitleJSON: map[string]interface{}{"zh-CN": "test"}}
 	if err := db.Create(&item).Error; err != nil {
@@ -122,7 +126,7 @@ func TestManualPlusRequiresAdministrator(t *testing.T) {
 
 func TestPaidPinsAllowNoPrimaryAutomaticClaim(t *testing.T) {
 	db := claimDB(t)
-	order := orderdomain.Order{OrderNo: "muse-paid", Status: "paid", Currency: "CNY"}
+	order := orderdomain.Order{DeliveryVersion: 1, OrderNo: "muse-paid", Status: "paid", Currency: "CNY"}
 	if err := db.Create(&order).Error; err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +139,7 @@ func TestPaidPinsAllowNoPrimaryAutomaticClaim(t *testing.T) {
 	}
 
 	db = claimDB(t)
-	order = orderdomain.Order{OrderNo: "plus-paid", Status: "paid", Currency: "CNY"}
+	order = orderdomain.Order{DeliveryVersion: 1, OrderNo: "plus-paid", Status: "paid", Currency: "CNY"}
 	if err := db.Create(&order).Error; err != nil {
 		t.Fatal(err)
 	}

@@ -16,20 +16,24 @@ import (
 	"github.com/shopspring/decimal"
 )
 
+const FangfangPlusPasskeyProductID = "6a4b4d7d1827db4ca39bb8be"
+const FangfangPlusVIPProductID = "fixture-plus-vip"
+
 const fangfangOrigin = "https://canboso.com"
 const fangfangResponseLimit = 8 << 20
 
 // These stable adapter IDs are not truncated supplier IDs. Never reassign one:
 // existing product/SKU mappings persist these values in the local database.
 var fangfangReviewedProducts = map[string]uint{
-	FangfangGmailProductID:     3, // Aged Gmail, random 2010–2022; recovery email and/or 2FA.
-	"6aeedc6cadf360530f5faf80": 1, // Muse 31B, first-login warranty only.
-	"6a4b4d7d1827db4ca39bb8be": 2, // ChatGPT Plus Apple Pay Gmail 30 days, full warranty.
+	FangfangGmailProductID:       3, // Aged Gmail, random 2010–2022; recovery email and/or 2FA.
+	"6aeedc6cadf360530f5faf80":   1, // Muse 31B, first-login warranty only.
+	FangfangPlusPasskeyProductID: 2, // Reissued 30-day full warranty with Passkey.
 }
 
 type fangfangAdapter struct {
-	key    string
-	client *http.Client
+	products map[string]uint
+	key      string
+	client   *http.Client
 }
 
 var _ Adapter = (*fangfangAdapter)(nil)
@@ -42,7 +46,7 @@ func newFangfangAdapter(conn *siteconnectiondomain.Connection) (*fangfangAdapter
 	if key == "" || strings.ContainsAny(key, "\r\n") {
 		return nil, errors.New("Fang Fang API credential is required")
 	}
-	return &fangfangAdapter{key: key, client: newImageHTTPClient()}, nil
+	return &fangfangAdapter{products: fangfangReviewedProducts, key: key, client: newImageHTTPClient()}, nil
 }
 
 // Only documented, read-only endpoints are reachable through this client.
@@ -70,10 +74,27 @@ func (a *fangfangAdapter) read(ctx context.Context, endpoint string, out any) er
 		return errors.New("invalid Fang Fang response")
 	}
 	var envelope struct {
-		Success  bool   `json:"success"`
-		Currency string `json:"walletCurrency"`
+		Success        bool            `json:"success"`
+		WalletCurrency json.RawMessage `json:"walletCurrency"`
+		Currency       json.RawMessage `json:"currency"`
 	}
-	if json.Unmarshal(body, &envelope) != nil || !envelope.Success || envelope.Currency != "USD" {
+	if json.Unmarshal(body, &envelope) != nil || !envelope.Success {
+		return errors.New("invalid Fang Fang Global USD response")
+	}
+	isUSD := func(raw json.RawMessage) bool {
+		var value string
+		return json.Unmarshal(raw, &value) == nil && value == "USD"
+	}
+	validCurrency := isUSD(envelope.WalletCurrency)
+	if endpoint == "/balance" {
+		// Balance now uses currency; retain the historical walletCurrency form.
+		// Every supplied currency field must explicitly agree on USD. Products
+		// still requires walletCurrency and never falls back to currency.
+		validCurrency = (len(envelope.Currency) > 0 || len(envelope.WalletCurrency) > 0) &&
+			(len(envelope.Currency) == 0 || isUSD(envelope.Currency)) &&
+			(len(envelope.WalletCurrency) == 0 || isUSD(envelope.WalletCurrency))
+	}
+	if !validCurrency {
 		return errors.New("invalid Fang Fang Global USD response")
 	}
 	if json.Unmarshal(body, out) != nil {
@@ -110,22 +131,26 @@ func (a *fangfangAdapter) ListCategories(context.Context) (*CategoryListResult, 
 	return &CategoryListResult{Supported: false}, nil
 }
 
-func (a *fangfangAdapter) ListProducts(ctx context.Context, opts ListProductsOpts) (*ProductListResult, error) {
+type fangfangCatalogProduct struct {
+	ID          string `json:"productId"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Type        string `json:"productType"`
+	Price       struct {
+		Amount   json.Number `json:"amount"`
+		Currency string      `json:"currency"`
+	} `json:"price"`
+	Availability struct {
+		Available *int `json:"available"`
+	} `json:"availability"`
+	Requirements json.RawMessage `json:"purchaseRequirements"`
+}
+
+// onlyID zero requests the full reviewed catalog. For a stock check or purchase
+// preflight, validate every matching row (including duplicates) and no others.
+func (a *fangfangAdapter) reviewedProducts(ctx context.Context, onlyID uint) ([]UpstreamProduct, error) {
 	var response struct {
-		Products []struct {
-			ID          string `json:"productId"`
-			Name        string `json:"name"`
-			Description string `json:"description"`
-			Type        string `json:"productType"`
-			Price       struct {
-				Amount   json.Number `json:"amount"`
-				Currency string      `json:"currency"`
-			} `json:"price"`
-			Availability struct {
-				Available *int `json:"available"`
-			} `json:"availability"`
-			Requirements json.RawMessage `json:"purchaseRequirements"`
-		} `json:"products"`
+		Products []json.RawMessage `json:"products"`
 	}
 	if err := a.read(ctx, "/products", &response); err != nil {
 		return nil, err
@@ -133,12 +158,51 @@ func (a *fangfangAdapter) ListProducts(ctx context.Context, opts ListProductsOpt
 	if response.Products == nil {
 		return nil, errors.New("invalid Fang Fang catalog")
 	}
-	items := make([]UpstreamProduct, 0, len(fangfangReviewedProducts))
+	items := make([]UpstreamProduct, 0, len(a.products))
 	seen := map[uint]bool{}
-	for _, p := range response.Products {
-		id, ok := fangfangReviewedProducts[p.ID]
-		if !ok {
+	for _, raw := range response.Products {
+		var identity struct {
+			ID string `json:"productId"`
+		}
+		if err := json.Unmarshal(raw, &identity); err != nil {
+			if onlyID != 0 {
+				continue
+			}
+			return nil, errors.New("invalid Fang Fang data")
+		}
+		id, ok := a.products[identity.ID]
+		if !ok || (onlyID != 0 && id != onlyID) {
 			continue
+		}
+		var p fangfangCatalogProduct
+		if err := json.Unmarshal(raw, &p); err != nil {
+			return nil, errors.New("invalid reviewed Fang Fang product")
+		}
+		// The supplier reused the VIP ID for a different delivery contract.
+		// Stop before taking an order if the advertised fields change again.
+		if p.ID == FangfangPlusPasskeyProductID {
+			// The previous three-field account shared this supplier ID.
+			formats := 0
+			for line := range strings.SplitSeq(p.Description, "\n") {
+				line = strings.TrimPrefix(strings.Join(strings.Fields(line), ""), "📌")
+				if strings.HasPrefix(line, "格式") {
+					if line != "格式：电子邮件|通过GPT|2FA|万能钥匙" {
+						return nil, errors.New("unexpected Plus delivery fields")
+					}
+					formats++
+				}
+			}
+			if formats != 1 || !strings.HasSuffix(strings.TrimSpace(p.Name), "ChatGPT Plus Apple Pay 带 Passkey 30D - 全面保修") {
+				return nil, errors.New("unexpected Plus delivery contract")
+			}
+		}
+		if p.ID == FangfangGmailVIPProductID {
+			format, _, _ := strings.Cut(p.Description, "\n")
+			switch strings.Join(strings.Fields(format), "") {
+			case "格式：Gmail|密码|双重验证", "格式：Gmail|pass|2FA":
+			default:
+				return nil, errors.New("unexpected Fang Fang Gmail VIP delivery format")
+			}
 		}
 		price, err := fangfangAmount(p.Price.Amount, false)
 		requirements := strings.TrimSpace(string(p.Requirements))
@@ -152,6 +216,14 @@ func (a *fangfangAdapter) ListProducts(ctx context.Context, opts ListProductsOpt
 		}
 		description := html.EscapeString(p.Description)
 		items = append(items, UpstreamProduct{ID: id, Title: jsonmap.JSON{"zh-CN": p.Name}, Description: jsonmap.JSON{"zh-CN": description}, Content: jsonmap.JSON{"zh-CN": description}, PriceAmount: price.String(), Currency: "USD", FulfillmentType: constants.FulfillmentTypeAuto, IsActive: true, SKUs: []UpstreamSKU{{ID: id, SKUCode: p.ID, PriceAmount: price.String(), StockStatus: stock, StockQuantity: *p.Availability.Available, IsActive: true}}})
+	}
+	return items, nil
+}
+
+func (a *fangfangAdapter) ListProducts(ctx context.Context, opts ListProductsOpts) (*ProductListResult, error) {
+	items, err := a.reviewedProducts(ctx, 0)
+	if err != nil {
+		return nil, err
 	}
 	total := len(items)
 	if opts.PageSize > 0 {
@@ -171,16 +243,17 @@ func (a *fangfangAdapter) ListProducts(ctx context.Context, opts ListProductsOpt
 	return &ProductListResult{Total: total, Items: items, IncludesInactive: false}, nil
 }
 func (a *fangfangAdapter) GetProduct(ctx context.Context, id uint) (*UpstreamProduct, error) {
-	list, err := a.ListProducts(ctx, ListProductsOpts{})
+	if id == 0 {
+		return nil, ErrUpstreamProductUnavailable
+	}
+	items, err := a.reviewedProducts(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	for i := range list.Items {
-		if list.Items[i].ID == id {
-			return &list.Items[i], nil
-		}
+	if len(items) != 1 {
+		return nil, ErrUpstreamProductUnavailable
 	}
-	return nil, ErrUpstreamProductUnavailable
+	return &items[0], nil
 }
 func (a *fangfangAdapter) CreateOrder(context.Context, CreateUpstreamOrderReq) (*CreateUpstreamOrderResp, error) {
 	return &CreateUpstreamOrderResp{OK: false, ErrorCode: "invalid_request", ErrorMessage: "Fang Fang purchasing is not enabled; read-only integration"}, nil

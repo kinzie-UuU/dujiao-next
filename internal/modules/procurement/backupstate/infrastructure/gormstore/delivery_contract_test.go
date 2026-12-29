@@ -2,6 +2,7 @@ package gormstore
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	backupstate "github.com/dujiao-next/internal/modules/procurement/backupstate"
@@ -13,16 +14,26 @@ func TestParseVerifiedDeliveryPayloadMuseAndPlus(t *testing.T) {
 	if err != nil || got != "muse@example.com----https://mail.example/access/abc" {
 		t.Fatalf("muse: %q %v", got, err)
 	}
+	for _, invalid := range []string{
+		strings.Replace(string(muse), "ORDER1", "bad code", 1),
+		strings.Replace(string(muse), "0.96", "0", 1),
+		strings.Replace(string(muse), "muse@example.com", "Buyer <muse@example.com>", 1),
+		strings.Replace(string(muse), "access/abc", `access/abc\n`, 1),
+	} {
+		if _, err := parseVerifiedDeliveryPayload(backupstate.Muse, backupstate.UpstreamMuseProductID, 1, backupstate.MusePreflightMaxUSD, []byte(invalid)); err == nil {
+			t.Fatal("malformed saved Muse response accepted")
+		}
+	}
 	plus := []byte(`{"success":true,"order":{"orderCode":"ORDER2","status":"completed","productId":"6a4b4d7d1827db4ca39bb8be","productType":"account","quantity":1,"bonusQuantity":0,"finalQuantity":1},"payment":{"amount":"5.29","currency":"USD"},"delivery":{"accounts":[{"user":"plus@example.com","password":"secret-pass","otherInfo":"JBSWY3DPEHPK3PXP","expiryText":"2026-12-18"}]}}`)
-	got, err = parseVerifiedDeliveryPayload(backupstate.Plus, backupstate.UpstreamPlusProductID, 1, backupstate.PlusPreflightMaxUSD, plus)
+	got, err = parseVerifiedDeliveryPayload(backupstate.Plus, "6a4b4d7d1827db4ca39bb8be", 1, "5.29", plus)
 	if err != nil || got != "plus@example.com----secret-pass----JBSWY3DPEHPK3PXP----2026-12-18" {
 		t.Fatalf("plus: %q %v", got, err)
 	}
-	if _, err := parseVerifiedDeliveryPayload(backupstate.Plus, backupstate.UpstreamPlusProductID, 1, backupstate.PlusPreflightMaxUSD, []byte(`{"success":true,"order":{"orderCode":"ORDER3","status":"completed","productId":"6a4b4d7d1827db4ca39bb8be","productType":"account","quantity":1,"bonusQuantity":0,"finalQuantity":1},"payment":{"amount":"5.29","currency":"USD"},"delivery":{"accounts":[{"user":"plus@example.com","password":"secret-pass"}]}}`)); err == nil {
+	if _, err := parseVerifiedDeliveryPayload(backupstate.Plus, "6a4b4d7d1827db4ca39bb8be", 1, "5.29", []byte(`{"success":true,"order":{"orderCode":"ORDER3","status":"completed","productId":"6a4b4d7d1827db4ca39bb8be","productType":"account","quantity":1,"bonusQuantity":0,"finalQuantity":1},"payment":{"amount":"5.29","currency":"USD"},"delivery":{"accounts":[{"user":"plus@example.com","password":"secret-pass"}]}}`)); err == nil {
 		t.Fatal("plus without 2FA accepted")
 	}
 	over := []byte(`{"success":true,"order":{"orderCode":"ORDER4","status":"completed","productId":"6a4b4d7d1827db4ca39bb8be","productType":"account","quantity":1,"bonusQuantity":0,"finalQuantity":1},"payment":{"amount":"5.30","currency":"USD"},"delivery":{"accounts":[{"user":"plus@example.com","password":"secret-pass","otherInfo":"JBSWY3DPEHPK3PXP"}]}}`)
-	if _, err := parseVerifiedDeliveryPayload(backupstate.Plus, backupstate.UpstreamPlusProductID, 1, backupstate.PlusPreflightMaxUSD, over); err == nil {
+	if _, err := parseVerifiedDeliveryPayload(backupstate.Plus, "6a4b4d7d1827db4ca39bb8be", 1, "5.29", over); err == nil {
 		t.Fatal("over-cap delivery accepted")
 	}
 }
@@ -75,6 +86,28 @@ func TestPlusDeliveryUsesSupplierVerifyEmailTOTP(t *testing.T) {
 		}
 		if tc.ok && got != "plus@example.com----secret-pass----JBSWY3DPEHPK3PXP" {
 			t.Fatal("Plus delivery incomplete")
+		}
+	}
+}
+
+func TestFangfangMuseMailboxLinks(t *testing.T) {
+	const link = "https://mail.example/inbox/abc"
+	for _, tc := range []struct {
+		password, verify string
+		ok               bool
+	}{
+		{link, "", true},
+		{"separate-password", link, true},
+		{link, link, true},
+		{link, "https://mail.example/inbox/other", false},
+		{"https://mail.example@other.example/inbox", "", false},
+		{"https://:443/inbox", "", false},
+		{"separate-password", "https://mail.example/inbox/abc extra", false},
+	} {
+		raw, _ := json.Marshal(map[string]string{"user": "muse@example.com", "password": tc.password, "verifyEmail": tc.verify})
+		got, _, err := formatAccountLine(backupstate.Muse, raw)
+		if tc.ok != (err == nil) || tc.ok && got != "muse@example.com----"+link {
+			t.Error("incorrect Muse mailbox delivery")
 		}
 	}
 }

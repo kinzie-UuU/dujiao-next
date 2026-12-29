@@ -72,3 +72,31 @@ func TestEveryExistingBackupPreventsAnotherClaim(t *testing.T) {
 		}
 	}
 }
+
+func TestGmailVIPOnlyAllowsNewPaidAutomaticClaim(t *testing.T) {
+	base := Snapshot{Product: GmailVIP, Trigger: Automatic, Paid: true, PrimaryEvidence: NoPrimary, ExistingBackup: NoBackup}
+	if Evaluate(base) != AllowClaim {
+		t.Fatal("new VIP claim refused")
+	}
+	for _, edit := range []func(*Snapshot){
+		func(s *Snapshot) { s.Trigger = Manual; s.AdminAuthorized = true },
+		func(s *Snapshot) { s.PrimaryEvidence = NeverSent },
+		func(s *Snapshot) { s.Paid = false },
+		func(s *Snapshot) { s.Refunded = true },
+		func(s *Snapshot) { s.AlreadyDelivered = true },
+		func(s *Snapshot) { s.PrimaryAttempted = true },
+	} {
+		s := base
+		edit(&s)
+		if Evaluate(s) == AllowClaim {
+			t.Fatal("unsafe VIP claim accepted")
+		}
+	}
+	for _, state := range []BackupState{Claimed, Submitted, Uncertain, Completed, PreflightRejected, NotSent, "unknown"} {
+		s := base
+		s.ExistingBackup = state
+		if Evaluate(s) != RejectDuplicate {
+			t.Fatal("VIP terminal claim replay accepted")
+		}
+	}
+}

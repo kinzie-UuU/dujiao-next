@@ -60,6 +60,8 @@ func prepareSnapshot(db *gorm.DB, id uint, now time.Time) error {
 		switch c.Product {
 		case backupstate.Muse:
 			expected, limit = backupstate.UpstreamMuseProductID, backupstate.MusePreflightMaxUSD
+		case backupstate.GmailVIP:
+			expected, limit = backupstate.UpstreamGmailVIPProductID, backupstate.GmailVIPPreflightMaxUSD
 		case backupstate.Gmail:
 			expected, limit = backupstate.UpstreamGmailProductID, backupstate.GmailPreflightMaxUSD
 		case backupstate.Plus:
@@ -68,6 +70,15 @@ func prepareSnapshot(db *gorm.DB, id uint, now time.Time) error {
 			return errors.New("snapshot unavailable")
 		}
 		b := bindings[0]
+		if c.Product == backupstate.GmailVIP && (c.ProductID != backupstate.LocalGmailVIPProductID || c.SKUID != backupstate.LocalGmailVIPSKUID || b.ConnectionID != 4 || b.UpstreamProductID != backupstate.UpstreamGmailVIPStableID) {
+			return errors.New("snapshot unavailable")
+		}
+		if c.Product == backupstate.Plus && (c.ProductID != backupstate.LocalPlusProductID || c.SKUID != backupstate.LocalPlusSKUID || b.ConnectionID != 4 || b.UpstreamProductID != backupstate.UpstreamPlusStableID) {
+			return errors.New("snapshot unavailable")
+		}
+		if (c.Product == backupstate.Plus || c.Product == backupstate.GmailVIP) && !backupstate.PaymentAfterBinding(c.Product, order.PaidAt, order.CreatedAt, b.CreatedAt) {
+			return errors.New("snapshot unavailable")
+		}
 		if b.UpstreamSKUCode != expected || b.Currency != "USD" {
 			return errors.New("snapshot unavailable")
 		}

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/dujiao-next/internal/constants"
 	"github.com/dujiao-next/internal/logger"
 	procurementcontract "github.com/dujiao-next/internal/modules/procurement/contract"
 	procurementdomain "github.com/dujiao-next/internal/modules/procurement/domain"
@@ -52,7 +53,10 @@ func (s *Service) PollUpstreamStatus(procurementOrderID uint) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
-	detail, err := connection.GetOrder(ctx, procOrder.UpstreamOrderID, procOrder.UpstreamOrderNo)
+	detail, err := s.lookupDelivery(ctx, connection, procOrder)
+	if err == procurementcontract.ErrInvalidDelivery {
+		return s.markSubmissionUncertain(procOrder, err.Error())
+	}
 	if err != nil {
 		logger.Warnw("procurement_poll_status_error",
 			"procurement_order_id", procOrder.ID,
@@ -149,9 +153,15 @@ func (s *Service) SyncAcceptedOrders() {
 		}
 
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-		detail, err := connection.GetOrder(ctx, procOrder.UpstreamOrderID, procOrder.UpstreamOrderNo)
+		detail, err := s.lookupDelivery(ctx, connection, procOrder)
 		cancel()
 
+		if err == procurementcontract.ErrInvalidDelivery {
+			err = s.markSubmissionUncertain(procOrder, err.Error())
+			if err == nil {
+				continue
+			}
+		}
 		if err != nil {
 			logger.Warnw("procurement_sync_accepted_poll_error",
 				"procurement_order_id", procOrder.ID,
@@ -229,6 +239,9 @@ func mapProcurementUpstreamStatus(status string) string {
 // deliverSubmissionReceipt never contacts the supplier. A process restart or
 // failed local transaction can safely resume delivery from the encrypted receipt.
 func (s *Service) deliverSubmissionReceipt(order *procurementdomain.Order) (bool, error) {
+	if local, err := s.deliveryOrder(order.LocalOrderID); err != nil || local == nil {
+		return true, err
+	}
 	if order.SubmissionFulfillment == "" {
 		return false, nil
 	}
@@ -237,4 +250,42 @@ func (s *Service) deliverSubmissionReceipt(order *procurementdomain.Order) (bool
 		return true, fmt.Errorf("saved supplier delivery receipt is invalid")
 	}
 	return true, s.HandleUpstreamCallback(order.ID, "delivered", &fulfillment)
+}
+
+// Both scheduled sync and short polls must bind a normalized delivery to
+// the original submission. Legacy purchases do not have that proof.
+func (s *Service) lookupDelivery(ctx context.Context, conn procurementcontract.UpstreamConnection, proc *procurementdomain.Order) (*procurementcontract.UpstreamOrder, error) {
+	detail, err := conn.GetOrder(ctx, proc.UpstreamOrderID, proc.UpstreamOrderNo)
+	if err != nil {
+		return nil, err
+	}
+	mismatch := procurementcontract.ErrInvalidDelivery
+	if detail == nil {
+		return nil, mismatch
+	}
+	if detail.DeliverySKUID == 0 && detail.DeliveryQuantity == 0 {
+		return detail, nil
+	}
+	if proc.SubmissionVersion != 1 || proc.SubmittedAt == nil || proc.SubmissionConnectionSHA256 != conn.IdentitySHA256() || detail.OrderNo != proc.UpstreamOrderNo {
+		return nil, mismatch
+	}
+	local, err := s.orderRepo.GetByID(proc.LocalOrderID)
+	if err != nil {
+		return nil, err
+	}
+	if local == nil || local.OrderNo != proc.LocalOrderNo || len(local.Items) != 1 || local.Items[0].Quantity != detail.DeliveryQuantity || (local.Status != constants.OrderStatusPaid && local.Status != constants.OrderStatusFulfilling) {
+		return nil, mismatch
+	}
+	sku, found, err := s.skuMapRepo.FindUpstreamSKUID(local.Items[0].SKUID)
+	if err != nil {
+		return nil, err
+	}
+	if !found || sku != detail.DeliverySKUID {
+		return nil, mismatch
+	}
+	_, digest, err := submissionRequest(proc, local, sku, conn)
+	if err != nil || digest != proc.SubmissionRequestSHA256 {
+		return nil, mismatch
+	}
+	return detail, nil
 }

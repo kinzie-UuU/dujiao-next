@@ -53,6 +53,7 @@ func TestCreateAutoFulfillmentRespectsSKUBoundary(t *testing.T) {
 
 	order := &orderdomain.Order{
 		OrderNo:                 "FULFILL-SKU-001",
+		DeliveryVersion:         1,
 		UserID:                  1,
 		Status:                  constants.OrderStatusPaid,
 		Currency:                "CNY",
@@ -150,5 +151,101 @@ func TestCreateAutoFulfillmentRespectsSKUBoundary(t *testing.T) {
 	}
 	if orderAfter.Status != constants.OrderStatusCompleted {
 		t.Fatalf("order status want completed got %s", orderAfter.Status)
+	}
+}
+
+func TestAutoDeliveryNewOrdersAndInventory(t *testing.T) {
+	for _, tc := range []struct {
+		name                        string
+		parentVersion, childVersion uint
+		want                        error
+	}{
+		{"normal", 1, 1, nil},
+		{"legacy", 0, 0, ErrOrderStatusInvalid},
+		{"legacy parent", 0, 1, ErrOrderStatusInvalid},
+		{"legacy child", 1, 0, ErrOrderStatusInvalid},
+		{"closed parent", 1, 1, ErrOrderStatusInvalid},
+		{"multiple copies", 1, 1, ErrCardSecretInsufficient},
+		{"used in previous batch", 1, 1, ErrCardSecretInsufficient},
+		{"deleted used in previous batch", 1, 1, ErrCardSecretInsufficient},
+		{"older reserved copy", 1, 1, ErrCardSecretInsufficient},
+		{"missing", 1, 1, ErrCardSecretInsufficient},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			db := setupFulfillmentServiceTestDB(t)
+			sqlDB, _ := db.DB()
+			defer sqlDB.Close()
+			create := func(value any) {
+				t.Helper()
+				if err := db.Create(value).Error; err != nil {
+					t.Fatal(err)
+				}
+			}
+			parent := orderdomain.Order{OrderNo: "TEST-PARENT", DeliveryVersion: tc.parentVersion, Status: constants.OrderStatusPaid, Currency: "CNY"}
+			if tc.name == "closed parent" {
+				parent.Status = constants.OrderStatusDelivered
+			}
+			create(&parent)
+			order := orderdomain.Order{OrderNo: "TEST-CHILD", ParentID: &parent.ID, DeliveryVersion: tc.childVersion, Status: constants.OrderStatusPaid, Currency: "CNY"}
+			create(&order)
+			create(&orderdomain.OrderItem{OrderID: order.ID, ProductID: 8, SKUID: 9, TitleJSON: jsonmap.JSON{"en": "sample"}, Quantity: 3, FulfillmentType: constants.FulfillmentTypeAuto})
+			prev, batch, other := uint(1), uint(2), uint(500)
+			now := time.Now()
+			if strings.Contains(tc.name, "previous batch") || tc.name == "older reserved copy" {
+				// The conflicting card may not be in the first page of historical stock.
+				filler := make([]cardsecretdomain.Secret, 200)
+				for i := range filler {
+					filler[i] = cardsecretdomain.Secret{ProductID: 8, SKUID: 9, Secret: fmt.Sprintf("fixture-old-%d", i), Status: cardsecretdomain.StatusUsed, OrderID: &other}
+				}
+				create(&filler)
+				old := cardsecretdomain.Secret{ProductID: 8, SKUID: 9, BatchID: &prev, Secret: " fixture-1 ", Status: cardsecretdomain.StatusUsed, OrderID: &other, UsedAt: &now}
+				if tc.name == "older reserved copy" {
+					old.Status = cardsecretdomain.StatusReserved
+					old.UsedAt = nil
+				}
+				if strings.HasPrefix(tc.name, "deleted") {
+					old.DeletedAt = &now
+				}
+				create(&old)
+			}
+			for i := 0; i < 3; i++ {
+				card := cardsecretdomain.Secret{ProductID: 8, SKUID: 9, BatchID: &batch, Secret: fmt.Sprintf("fixture-%d", i), Status: cardsecretdomain.StatusAvailable}
+				if i == 0 {
+					card.OrderID = &order.ID
+					card.Status = cardsecretdomain.StatusReserved
+				}
+				if tc.name == "multiple copies" && i == 2 {
+					card.Secret = "fixture-0"
+				}
+				if tc.name == "missing" && i == 2 {
+					continue
+				}
+				create(&card)
+			}
+			svc := New(Options{OrderStore: ordergormstore.New(db, "test-guest-credential-secret-with-32-bytes"), FulfillmentStore: fulfillmentgormstore.New(db)})
+			result, err := svc.CreateAuto(order.ID)
+			if err != tc.want {
+				t.Fatalf("wrong result %v", err)
+			}
+			var delivered, used int64
+			if tc.want == nil {
+				delivered, used = 1, 3
+				if result == nil || result.Payload != "fixture-0\nfixture-1\nfixture-2" {
+					t.Fatal("unexpected delivery")
+				}
+				if _, err := svc.CreateAuto(order.ID); err != ErrOrderStatusInvalid {
+					t.Fatalf("replay: %v", err)
+				}
+			} else if result != nil {
+				t.Fatal("unexpected delivery")
+			}
+			var n int64
+			if err := db.Model(&fulfillmentdomain.Fulfillment{}).Where("order_id=?", order.ID).Count(&n).Error; err != nil || n != delivered {
+				t.Fatalf("fulfillments=%d err=%v", n, err)
+			}
+			if err := db.Model(&cardsecretdomain.Secret{}).Where("order_id=? AND status=?", order.ID, cardsecretdomain.StatusUsed).Count(&n).Error; err != nil || n != used {
+				t.Fatalf("used=%d err=%v", n, err)
+			}
+		})
 	}
 }

@@ -23,7 +23,7 @@ func TestBeginSubmissionBlocksAnyBackupClaim(t *testing.T) {
 			if err := db.AutoMigrate(&orderdomain.Order{}, &procurementdomain.Order{}, &backupstate.Claim{}); err != nil {
 				t.Fatal(err)
 			}
-			order := orderdomain.Order{OrderNo: "test", Status: "paid", Currency: "CNY"}
+			order := orderdomain.Order{DeliveryVersion: 1, OrderNo: "test", Status: "paid", Currency: "CNY"}
 			if err := db.Create(&order).Error; err != nil {
 				t.Fatal(err)
 			}
@@ -56,7 +56,7 @@ func TestBeginSubmissionAllowsProvenNotSentBackup(t *testing.T) {
 	if err := db.AutoMigrate(&orderdomain.Order{}, &procurementdomain.Order{}, &backupstate.Claim{}); err != nil {
 		t.Fatal(err)
 	}
-	order := orderdomain.Order{OrderNo: "test", Status: "paid", Currency: "CNY"}
+	order := orderdomain.Order{DeliveryVersion: 1, OrderNo: "test", Status: "paid", Currency: "CNY"}
 	if err := db.Create(&order).Error; err != nil {
 		t.Fatal(err)
 	}

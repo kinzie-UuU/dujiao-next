@@ -1,6 +1,8 @@
 package queueadapter
 
 import (
+	"errors"
+	"strconv"
 	"strings"
 	"time"
 
@@ -39,7 +41,22 @@ func (q *Queue) EnqueueOrderAutoFulfill(orderID uint) error {
 	if q == nil || q.client == nil {
 		return nil
 	}
-	return q.client.EnqueueOrderAutoFulfill(queue.OrderAutoFulfillPayload{OrderID: orderID}, asynq.MaxRetry(3))
+	return enqueueAutoFulfill(orderID, q.client.EnqueueOrderAutoFulfill)
+}
+
+// An enqueue error may be a lost acknowledgement. Retry the same task ID
+// once. The worker also checks the order and fulfillment inside its transaction.
+func enqueueAutoFulfill(orderID uint, enqueue func(queue.OrderAutoFulfillPayload, ...asynq.Option) error) error {
+	payload := queue.OrderAutoFulfillPayload{OrderID: orderID}
+	id := asynq.TaskID("order-auto-" + strconv.FormatUint(uint64(orderID), 10))
+	err := enqueue(payload, id, asynq.MaxRetry(3))
+	if err != nil && !errors.Is(err, asynq.ErrTaskIDConflict) {
+		err = enqueue(payload, id, asynq.MaxRetry(3))
+	}
+	if errors.Is(err, asynq.ErrTaskIDConflict) {
+		return nil
+	}
+	return err
 }
 
 func (q *Queue) EnqueueAffiliateOrderPaid(orderID uint) error {

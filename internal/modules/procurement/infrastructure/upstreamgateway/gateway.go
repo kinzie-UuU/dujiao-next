@@ -78,11 +78,18 @@ func (s *session) CreateOrder(ctx context.Context, request procurementcontract.C
 }
 
 func (s *session) GetOrder(ctx context.Context, orderID uint, orderNo string) (*procurementcontract.UpstreamOrder, error) {
-	detail, err := upstream.LookupOrder(ctx, s.adapter, orderID, orderNo)
+	detail, err := upstream.LookupDelivery(ctx, s.adapter, orderID, orderNo)
+	if err == upstream.ErrInvalidDelivery {
+		return nil, procurementcontract.ErrInvalidDelivery
+	}
 	if err != nil {
 		return nil, err
 	}
+	if s.connection.Protocol == constants.ConnectionProtocolNewzoe && detail.Status == constants.OrderStatusDelivered && (detail.DeliverySKUID == 0 || detail.DeliveryQuantity <= 0) {
+		return nil, procurementcontract.ErrInvalidDelivery
+	}
 	result := &procurementcontract.UpstreamOrder{
+		DeliverySKUID: detail.DeliverySKUID, DeliveryQuantity: detail.DeliveryQuantity,
 		OrderID: detail.OrderID, OrderNo: detail.OrderNo, Status: detail.Status,
 		Amount: detail.Amount, RefundedAmount: detail.RefundedAmount,
 		Currency: detail.Currency, RefundRecords: detail.RefundRecords,

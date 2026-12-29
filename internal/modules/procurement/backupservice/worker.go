@@ -12,6 +12,8 @@ import (
 
 var ErrReconcile = errors.New("backup purchase requires reconciliation")
 
+var ErrPreflightRejected = errors.New("backup purchase preflight rejected; no supplier purchase submitted")
+
 // ErrDeferred means the claim is still safe to retry without contacting the
 // supplier again: either still Claimed (e.g. gate closed) or Submitted with a
 // durable receipt awaiting delivery-only completion.
@@ -39,6 +41,7 @@ type Store interface {
 	ResumeSubmitted(ctx context.Context, claimID uint) (Attempt, bool, error)
 	SaveReceipt(ctx context.Context, attempt Attempt, httpStatus int, raw []byte) error
 	MarkUncertain(ctx context.Context, attempt Attempt) error
+	MarkPreflightRejected(ctx context.Context, attempt Attempt) error
 	// DeliverSaved must read the encrypted receipt and atomically create delivery,
 	// complete the claim and advance the order. It must never purchase again.
 	DeliverSaved(ctx context.Context, attempt Attempt) error
@@ -57,14 +60,13 @@ func (w Worker) Run(ctx context.Context, claimID uint) error {
 		return errors.New("invalid backup worker")
 	}
 	if attempt, resume, err := w.Store.ResumeSubmitted(ctx, claimID); err != nil {
+		if errors.Is(err, ErrDenied) {
+			return ErrDenied
+		}
 		// Submitted claims must not fall through to Begin on transient read errors.
 		return ErrDeferred
 	} else if resume {
-		if err := w.Store.DeliverSaved(ctx, attempt); err != nil {
-			// Receipt stays durable; queue may retry delivery without PurchaseOnce.
-			return ErrDeferred
-		}
-		return nil
+		return w.deliver(ctx, attempt)
 	}
 	attempt, started, err := w.Store.Begin(ctx, claimID)
 	if err != nil {
@@ -81,6 +83,14 @@ func (w Worker) Run(ctx context.Context, claimID uint) error {
 		return ErrReconcile
 	}
 	result, purchaseErr := attempt.Client.PurchaseOnce(ctx, attempt.Request)
+	var preflightErr *upstream.FangfangPurchaseError
+	if result == nil && errors.As(purchaseErr, &preflightErr) && preflightErr.BeforeSubmission() {
+		if err := w.Store.MarkPreflightRejected(ctx, attempt); err != nil {
+			_ = w.Store.MarkUncertain(ctx, attempt)
+			return ErrReconcile
+		}
+		return ErrPreflightRejected
+	}
 	if result != nil {
 		// Store every response, including malformed and over-threshold results,
 		// before interpreting it. Never put its contents in an error or log.
@@ -93,8 +103,16 @@ func (w Worker) Run(ctx context.Context, claimID uint) error {
 		_ = w.Store.MarkUncertain(ctx, attempt)
 		return ErrReconcile
 	}
+	return w.deliver(ctx, attempt)
+}
+
+// Only transient delivery failures may retry using the saved receipt.
+// Replaying an immutable malformed response cannot repair it.
+func (w Worker) deliver(ctx context.Context, attempt Attempt) error {
 	if err := w.Store.DeliverSaved(ctx, attempt); err != nil {
-		// Durable response remains; next Run resumes delivery only.
+		if errors.Is(err, ErrReconcile) {
+			return ErrReconcile
+		}
 		return ErrDeferred
 	}
 	return nil
