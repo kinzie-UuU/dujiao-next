@@ -1,9 +1,11 @@
 export function isLegacySiteUrl(value: string): boolean {
   try {
     const { hostname, pathname } = new URL(value, 'https://example.invalid')
-    return /(?:^|\.)(?:dujiao-?next\.com|dujiao(?:-api)?\.ymd\.cc|dujiaopay\.com)$/i.test(hostname) ||
-      (hostname === 'github.com' && /^\/dujiao-next(?:\/|$)/i.test(pathname)) ||
-      (/^(?:telegram\.me|t\.me)$/.test(hostname) && /^\/dujiaoka\/?$/i.test(pathname))
+    const host = hostname.replace(/\.$/, '').replace(/^www\./, '')
+    return /(?:^|\.)(?:dujiao(?:-?next|ka|pay)\.com|dujiao(?:-api)?\.ymd\.cc)$/i.test(host) ||
+      (/^(?:github\.com|raw\.githubusercontent\.com|codeload\.github\.com|api\.github\.com)$/.test(host) &&
+        /^\/(?:repos\/|orgs\/)?dujiao-next(?:\/|$)/i.test(pathname)) ||
+      (/^(?:telegram\.me|t\.me)$/.test(host) && /^\/(?:dujiaoka|dujiaonext_official)(?:\/|$)/i.test(pathname))
   } catch {
     return false
   }

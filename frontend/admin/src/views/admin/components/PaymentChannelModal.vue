@@ -173,18 +173,6 @@ const okpayConfig = reactive({
   display_name: '',
 })
 
-const dujiaopayConfig = reactive({
-  api_base_url: '',
-  api_key_id: '',
-  api_secret: '',
-  webhook_secret: '',
-  order_mode: 'transaction',
-  allowed_methods: '',
-  fiat_currency: 'CNY',
-  success_url: '',
-  cancel_url: '',
-})
-
 const epayChannelOptions = [
   { value: 'wechat', label: 'admin.paymentChannels.channelTypes.wechat' },
   { value: 'alipay', label: 'admin.paymentChannels.channelTypes.alipay' },
@@ -208,10 +196,6 @@ const okpayChannelOptions = [
   { value: 'usdt', label: 'admin.paymentChannels.channelTypes.usdt' },
   { value: 'trx', label: 'admin.paymentChannels.channelTypes.trx' },
 ]
-
-// DujiaoPay 的 token_id 由管理员手动填写（形如 tron-usdt），不在前端维护固定列表，
-// 上游新增链或代币时无需同步改代码。默认值仅用于新建渠道时的初始填充。
-const dujiaopayDefaultTokenID = 'tron-usdt'
 
 const channelOptions = [
   ...epayChannelOptions,
@@ -282,17 +266,6 @@ const interactionModeOptions = computed(() => {
     ]
   }
   if (form.provider_type === 'okpay') {
-    return [
-      { value: 'qr', label: 'admin.paymentChannels.interactionModes.qr' },
-      { value: 'redirect', label: 'admin.paymentChannels.interactionModes.redirect' },
-    ]
-  }
-  if (form.provider_type === 'dujiaopay') {
-    if (dujiaopayConfig.order_mode === 'cashier') {
-      return [
-        { value: 'redirect', label: 'admin.paymentChannels.interactionModes.redirect' },
-      ]
-    }
     return [
       { value: 'qr', label: 'admin.paymentChannels.interactionModes.qr' },
       { value: 'redirect', label: 'admin.paymentChannels.interactionModes.redirect' },
@@ -442,18 +415,6 @@ const resetOkpayConfig = () => {
   okpayConfig.display_name = ''
 }
 
-const resetDujiaoPayConfig = () => {
-  dujiaopayConfig.api_base_url = ''
-  dujiaopayConfig.api_key_id = ''
-  dujiaopayConfig.api_secret = ''
-  dujiaopayConfig.webhook_secret = ''
-  dujiaopayConfig.order_mode = 'transaction'
-  dujiaopayConfig.allowed_methods = ''
-  dujiaopayConfig.fiat_currency = 'CNY'
-  dujiaopayConfig.success_url = 'https://yourdomain.com/pay'
-  dujiaopayConfig.cancel_url = 'https://yourdomain.com/pay'
-}
-
 const resetAllConfigs = () => {
   resetEpayConfig()
   resetPaypalConfig()
@@ -464,7 +425,6 @@ const resetAllConfigs = () => {
   resetEpusdtConfig()
   resetTokenpayConfig()
   resetOkpayConfig()
-  resetDujiaoPayConfig()
 }
 
 // --- Apply functions ---
@@ -580,19 +540,6 @@ const applyOkpayConfig = (raw: Record<string, unknown>) => {
   okpayConfig.return_url = String(raw.return_url || '')
   okpayConfig.callback_url = String(raw.callback_url || '')
   okpayConfig.display_name = String(raw.display_name || '')
-}
-
-const applyDujiaoPayConfig = (raw: Record<string, unknown>) => {
-  dujiaopayConfig.api_base_url = String(raw.api_base_url || '')
-  dujiaopayConfig.api_key_id = String(raw.api_key_id || '')
-  dujiaopayConfig.api_secret = String(raw.api_secret || '')
-  dujiaopayConfig.webhook_secret = String(raw.webhook_secret || '')
-  dujiaopayConfig.order_mode = String(raw.order_mode || 'transaction') === 'cashier' ? 'cashier' : 'transaction'
-  dujiaopayConfig.allowed_methods =
-    dujiaopayConfig.order_mode === 'cashier' ? String(raw.allowed_methods || '') : ''
-  dujiaopayConfig.fiat_currency = String(raw.fiat_currency || 'CNY').toUpperCase()
-  dujiaopayConfig.success_url = String(raw.success_url || '')
-  dujiaopayConfig.cancel_url = String(raw.cancel_url || '')
 }
 
 // --- Build functions ---
@@ -802,42 +749,6 @@ const buildOkpayConfig = () => {
   return config
 }
 
-const buildDujiaoPayConfig = () => {
-  const config: Record<string, unknown> = {}
-  const setIfNotEmpty = (key: string, value: string) => {
-    const trimmed = String(value || '').trim()
-    if (trimmed !== '') {
-      config[key] = trimmed
-    }
-  }
-  setIfNotEmpty('api_base_url', dujiaopayConfig.api_base_url)
-  setIfNotEmpty('api_key_id', dujiaopayConfig.api_key_id)
-  setIfNotEmpty('api_secret', dujiaopayConfig.api_secret)
-  setIfNotEmpty('webhook_secret', dujiaopayConfig.webhook_secret)
-  setIfNotEmpty('fiat_currency', dujiaopayConfig.fiat_currency.toUpperCase())
-  setIfNotEmpty('success_url', dujiaopayConfig.success_url)
-  setIfNotEmpty('cancel_url', dujiaopayConfig.cancel_url)
-  config.order_mode = String(dujiaopayConfig.order_mode || 'transaction') === 'cashier' ? 'cashier' : 'transaction'
-  if (config.order_mode === 'cashier') {
-    const methods = String(dujiaopayConfig.allowed_methods || '')
-      .split(',')
-      .map((item) => item.trim().toLowerCase())
-      .filter((item) => item !== '')
-    if (methods.length > 0) {
-      config.allowed_methods = methods.join(',')
-    }
-  } else if (form.channel_type) {
-    config.token_id = String(form.channel_type).trim().toLowerCase()
-  }
-  return config
-}
-
-// token_id 由管理员手动输入，提交前统一规范化，避免大小写或空格写进 channel_type。
-const resolveDujiaopayChannelType = () =>
-  dujiaopayConfig.order_mode === 'cashier'
-    ? 'dujiaopay'
-    : String(form.channel_type || '').trim().toLowerCase()
-
 // --- Watchers for provider_type / channel_type ---
 
 watch(
@@ -864,13 +775,6 @@ watch(
       const allowed = okpayChannelOptions.map((option) => option.value)
       if (!allowed.includes(form.channel_type)) {
         form.channel_type = allowed[0] || 'usdt'
-      }
-    } else if (value === 'dujiaopay') {
-      if (dujiaopayConfig.order_mode === 'cashier') {
-        form.channel_type = 'dujiaopay'
-      } else if (String(form.channel_type || '').trim() === '' || form.channel_type === 'dujiaopay') {
-        // token_id 由管理员手动输入，这里只在为空或残留 cashier 值时填一个默认值。
-        form.channel_type = dujiaopayDefaultTokenID
       }
     } else if (value === 'tokenpay') {
       form.channel_type = 'usdt'
@@ -934,27 +838,6 @@ watch(
     }
     if (String(epusdtConfig.network || '').trim() === '') {
       epusdtConfig.network = 'tron'
-    }
-  }
-)
-
-watch(
-  () => dujiaopayConfig.order_mode,
-  () => {
-    if (form.provider_type !== 'dujiaopay' || applyingChannelData.value) {
-      return
-    }
-    if (dujiaopayConfig.order_mode === 'cashier') {
-      form.channel_type = 'dujiaopay'
-    } else {
-      dujiaopayConfig.allowed_methods = ''
-      if (String(form.channel_type || '').trim() === '' || form.channel_type === 'dujiaopay') {
-        form.channel_type = dujiaopayDefaultTokenID
-      }
-    }
-    const allowedModes = interactionModeOptions.value.map((item) => item.value)
-    if (!allowedModes.includes(form.interaction_mode)) {
-      form.interaction_mode = pickDefaultInteractionMode()
     }
   }
 )
@@ -1036,7 +919,6 @@ watch(
           applyEpusdtConfig(channel.config_json)
           applyTokenpayConfig(channel.config_json)
           applyOkpayConfig(channel.config_json)
-          applyDujiaoPayConfig(channel.config_json)
           if (channel.provider_type === 'okpay' && !String(form.channel_type || '').trim()) {
             form.channel_type = resolveOkpayChannelTypeFromConfig(channel.config_json)
           }
@@ -1144,18 +1026,6 @@ const handleSubmit = async () => {
       ...configJson,
       ...buildOkpayConfig(),
     }
-  } else if (form.provider_type === 'dujiaopay') {
-    // chain 一律删除，由后端按 token_id 重新推导，避免切换 token 后残留旧链；
-    // allowed_methods 一律删除，build 在 cashier 且非空时重新写入，清空即保存为不限制
-    delete configJson.chain
-    delete configJson.allowed_methods
-    if (dujiaopayConfig.order_mode === 'cashier') {
-      delete configJson.token_id
-    }
-    configJson = {
-      ...configJson,
-      ...buildDujiaoPayConfig(),
-    }
   }
 
   // 专用表单构建器可能会重写同名字段；高级 JSON 中的显式 null
@@ -1175,9 +1045,7 @@ const handleSubmit = async () => {
           ? resolveBepusdtChannelType()
           : form.provider_type === 'epusdt'
             ? 'epusdt'
-            : form.provider_type === 'dujiaopay'
-              ? resolveDujiaopayChannelType()
-          : form.channel_type,
+            : form.channel_type,
     interaction_mode: form.interaction_mode,
     fee_rate: String(form.fee_rate || '0').trim(),
     fixed_fee: String(form.fixed_fee || '0').trim(),
@@ -1232,7 +1100,6 @@ const closeModal = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="official">{{ t('admin.paymentChannels.providerTypes.official') }}</SelectItem>
-                <SelectItem v-if="isEditing && form.provider_type === 'dujiaopay'" value="dujiaopay">{{ t('admin.paymentChannels.providerTypes.dujiaopay') }}</SelectItem>
                 <SelectItem value="epay">{{ t('admin.paymentChannels.providerTypes.epay') }}</SelectItem>
                 <SelectItem value="bepusdt">{{ t('admin.paymentChannels.providerTypes.bepusdt') }}</SelectItem>
                 <SelectItem value="epusdt">{{ t('admin.paymentChannels.providerTypes.epusdt') }}</SelectItem>
@@ -1241,7 +1108,7 @@ const closeModal = () => {
               </SelectContent>
             </Select>
           </div>
-          <div v-if="form.provider_type !== 'tokenpay' && form.provider_type !== 'bepusdt' && form.provider_type !== 'epusdt' && form.provider_type !== 'dujiaopay'" class="min-w-0">
+          <div v-if="form.provider_type !== 'tokenpay' && form.provider_type !== 'bepusdt' && form.provider_type !== 'epusdt'" class="min-w-0">
             <label class="block text-xs font-medium text-muted-foreground mb-1.5">{{ t('admin.paymentChannels.modal.channelType') }}</label>
             <Select v-model="form.channel_type">
               <SelectTrigger class="h-9 w-full">
@@ -1736,61 +1603,6 @@ const closeModal = () => {
             </div>
           </div>
           <div class="mt-3 text-xs text-muted-foreground">{{ t('admin.paymentChannels.modal.okpayHint') }}</div>
-        </div>
-
-        <div v-if="form.provider_type === 'dujiaopay'" class="min-w-0 rounded-xl border border-border bg-muted/20 p-4 overflow-hidden">
-          <div class="text-sm font-semibold text-foreground mb-3">{{ t('admin.paymentChannels.modal.dujiaopaySection') }}</div>
-          <div class="grid grid-cols-1 gap-4 md:grid-cols-2 [&>*]:min-w-0">
-            <div class="min-w-0">
-              <label class="block text-xs font-medium text-muted-foreground mb-1.5">{{ t('admin.paymentChannels.modal.dujiaopayOrderMode') }}</label>
-              <Select v-model="dujiaopayConfig.order_mode">
-                <SelectTrigger class="h-9 w-full">
-                  <SelectValue :placeholder="t('admin.paymentChannels.modal.dujiaopayOrderModeTransaction')" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="transaction">{{ t('admin.paymentChannels.modal.dujiaopayOrderModeTransaction') }}</SelectItem>
-                  <SelectItem value="cashier">{{ t('admin.paymentChannels.modal.dujiaopayOrderModeCashier') }}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div v-if="dujiaopayConfig.order_mode !== 'cashier'" class="min-w-0">
-              <label class="block text-xs font-medium text-muted-foreground mb-1.5">{{ t('admin.paymentChannels.modal.dujiaopayFixedMethod') }}</label>
-              <Input v-model="form.channel_type" :placeholder="t('admin.paymentChannels.modal.dujiaopayFixedMethodPlaceholder')" />
-            </div>
-            <div v-if="dujiaopayConfig.order_mode === 'cashier'" class="min-w-0 md:col-span-2">
-              <label class="block text-xs font-medium text-muted-foreground mb-1.5">{{ t('admin.paymentChannels.modal.dujiaopayAllowedMethods') }}</label>
-              <Input v-model="dujiaopayConfig.allowed_methods" :placeholder="t('admin.paymentChannels.modal.dujiaopayAllowedMethodsPlaceholder')" />
-            </div>
-            <div class="min-w-0 md:col-span-2">
-              <label class="block text-xs font-medium text-muted-foreground mb-1.5">{{ t('admin.paymentChannels.modal.dujiaopayApiBaseUrl') }}</label>
-              <Input v-model="dujiaopayConfig.api_base_url" :placeholder="t('admin.paymentChannels.modal.dujiaopayApiBaseUrlPlaceholder')" />
-            </div>
-            <div class="min-w-0">
-              <label class="block text-xs font-medium text-muted-foreground mb-1.5">{{ t('admin.paymentChannels.modal.dujiaopayApiKeyId') }}</label>
-              <Input v-model="dujiaopayConfig.api_key_id" :placeholder="t('admin.paymentChannels.modal.dujiaopayApiKeyIdPlaceholder')" />
-            </div>
-            <div class="min-w-0">
-              <label class="block text-xs font-medium text-muted-foreground mb-1.5">{{ t('admin.paymentChannels.modal.dujiaopayFiatCurrency') }}</label>
-              <Input v-model="dujiaopayConfig.fiat_currency" :placeholder="t('admin.paymentChannels.modal.dujiaopayFiatCurrencyPlaceholder')" />
-            </div>
-            <div class="min-w-0 md:col-span-2">
-              <label class="block text-xs font-medium text-muted-foreground mb-1.5">{{ t('admin.paymentChannels.modal.dujiaopayApiSecret') }}</label>
-              <Textarea v-model="dujiaopayConfig.api_secret" rows="3" :placeholder="t('admin.paymentChannels.modal.dujiaopayApiSecretPlaceholder')" />
-            </div>
-            <div class="min-w-0 md:col-span-2">
-              <label class="block text-xs font-medium text-muted-foreground mb-1.5">{{ t('admin.paymentChannels.modal.dujiaopayWebhookSecret') }}</label>
-              <Textarea v-model="dujiaopayConfig.webhook_secret" rows="3" :placeholder="t('admin.paymentChannels.modal.dujiaopayWebhookSecretPlaceholder')" />
-            </div>
-            <div class="min-w-0">
-              <label class="block text-xs font-medium text-muted-foreground mb-1.5">{{ t('admin.paymentChannels.modal.dujiaopaySuccessUrl') }}</label>
-              <Input v-model="dujiaopayConfig.success_url" :placeholder="t('admin.paymentChannels.modal.dujiaopaySuccessUrlPlaceholder')" />
-            </div>
-            <div class="min-w-0">
-              <label class="block text-xs font-medium text-muted-foreground mb-1.5">{{ t('admin.paymentChannels.modal.dujiaopayCancelUrl') }}</label>
-              <Input v-model="dujiaopayConfig.cancel_url" :placeholder="t('admin.paymentChannels.modal.dujiaopayCancelUrlPlaceholder')" />
-            </div>
-          </div>
-          <div class="mt-3 text-xs text-muted-foreground">{{ t('admin.paymentChannels.modal.dujiaopayHint') }}</div>
         </div>
 
         <div>

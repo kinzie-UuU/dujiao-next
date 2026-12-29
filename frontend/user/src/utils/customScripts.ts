@@ -1,3 +1,5 @@
+import { hasLegacyEmbed } from './storefrontBrand'
+
 type ScriptPosition = 'head' | 'body_end'
 
 type CustomScript = {
@@ -33,7 +35,7 @@ const normalizeCustomScripts = (raw: unknown): CustomScript[] => {
       if (!item || typeof item !== 'object') return null
       const value = item as Record<string, unknown>
       const code = typeof value.code === 'string' ? value.code.trim() : ''
-      if (code === '') return null
+      if (code === '' || hasLegacyEmbed(code)) return null
 
       return {
         name: typeof value.name === 'string' ? value.name.trim() : '',

@@ -1,6 +1,5 @@
 export const CALLBACK_ROUTE_KEYS = [
   'payment_callback',
-  'dujiaopay_webhook',
   'paypal_webhook',
   'stripe_webhook',
   'upstream_callback',
@@ -12,7 +11,6 @@ export type CallbackRoutesValue = Record<CallbackRouteKey, string>
 
 export const DEFAULT_CALLBACK_ROUTE_PATHS: CallbackRoutesValue = {
   payment_callback: '/api/v1/payments/callback',
-  dujiaopay_webhook: '/api/v1/payments/webhook/dujiaopay',
   paypal_webhook: '/api/v1/payments/webhook/paypal',
   stripe_webhook: '/api/v1/payments/webhook/stripe',
   upstream_callback: '/api/v1/upstream/callback',

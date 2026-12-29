@@ -18,7 +18,6 @@ const { t } = useI18n()
 
 const form = reactive({
   payment_callback: '',
-  dujiaopay_webhook: '',
   paypal_webhook: '',
   stripe_webhook: '',
   upstream_callback: '',
@@ -36,7 +35,6 @@ const load = async () => {
     const data = res.data?.data as Record<string, string> | null
     if (data) {
       form.payment_callback = data.payment_callback || ''
-      form.dujiaopay_webhook = data.dujiaopay_webhook || ''
       form.paypal_webhook = data.paypal_webhook || ''
       form.stripe_webhook = data.stripe_webhook || ''
       form.upstream_callback = data.upstream_callback || ''

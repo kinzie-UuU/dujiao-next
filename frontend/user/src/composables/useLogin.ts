@@ -109,7 +109,7 @@ export function useLogin() {
   ))
   const telegramMiniAppEntryLink = computed(() => buildTelegramMiniAppEntryLink(telegramBotUsername.value, telegramMiniAppURL.value))
   const showTelegramMiniAppEntry = computed(() => !isTelegramMiniApp.value && telegramMiniAppEntryLink.value !== '')
-  const telegramCallbackName = '__dujiaoUserTelegramLogin'
+  const telegramCallbackName = '__uuuaigcUserTelegramLogin'
   const miniAppLoginAttempted = ref(false)
   const attemptingMiniAppLogin = ref(false)
 

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { configAPI } from '../api'
 import { applyCustomScripts } from '../utils/customScripts'
 import { getImageUrl } from '../utils/image'
-import { isLegacySiteUrl, resolveStorefrontBrand } from '../utils/storefrontBrand'
+import { isLegacySiteUrl, resolveStorefrontBrand, resolveStoreTitle } from '../utils/storefrontBrand'
 import wordmark from '../assets/uuuaigc-logo.svg'
 import { getLocalizedText } from '../utils/resellerSiteConfig'
 import { detectLocale, setI18nLocale } from '../i18n'
@@ -42,8 +42,7 @@ export const useAppStore = defineStore('app', () => {
             const seo = config.value?.seo
             const lang = locale.value
             const localized = getLocalizedText(seo?.title, lang)
-            if (localized) return String(localized).trim() || undefined
-            return brand.value.siteName
+            return resolveStoreTitle(localized, brand.value.siteName)
         },
         link: () => [{ key: 'favicon', rel: 'icon', href: siteIconHref.value }],
         meta: () => {
@@ -81,12 +80,16 @@ export const useAppStore = defineStore('app', () => {
             const requestTime = Date.now()
             const response = await configAPI.get()
             const data = response.data.data
-            config.value = data
-            if (isLegacySiteUrl(data?.contact?.telegram)) {
-                config.value = { ...data, contact: { ...data.contact, telegram: '' } }
-            }
-            if (Array.isArray(data?.footer_links)) {
-                config.value = { ...config.value, footer_links: data.footer_links.filter((link: { url?: string }) => !isLegacySiteUrl(link?.url)) }
+            if (data) {
+                const display = { ...data }
+                if (isLegacySiteUrl(data.brand?.site_url)) display.brand = { ...data.brand, site_url: '' }
+                if (isLegacySiteUrl(data.contact?.telegram)) display.contact = { ...data.contact, telegram: '' }
+                if (Array.isArray(data.footer_links)) {
+                    display.footer_links = data.footer_links.filter((link: { url?: string }) => !isLegacySiteUrl(link?.url))
+                }
+                config.value = display
+            } else {
+                config.value = data
             }
             // 计算服务器与客户端的时间偏移量
             if (config.value?.server_time) {

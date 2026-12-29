@@ -23,7 +23,7 @@
 
         <template v-else>
         <div class="mb-8 text-center">
-          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-primary">{{ brandSiteName }}</p>
+          <p class="text-xs font-semibold tracking-[0.22em] text-primary">{{ brandSiteName }}</p>
           <h1 class="mt-3 text-3xl font-black text-foreground">{{ t('auth.register.title') }}</h1>
           <p class="mt-2 text-sm text-muted-foreground">{{ t('auth.register.subtitle') }}</p>
         </div>

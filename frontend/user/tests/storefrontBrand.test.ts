@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isLegacySiteUrl, resolveStorefrontBrand } from '../src/utils/storefrontBrand.ts'
+import { hasLegacyEmbed, isLegacySiteUrl, resolveStorefrontBrand, resolveStoreTitle } from '../src/utils/storefrontBrand.ts'
 
 test('stock branding uses the store wordmark without requesting a remote icon', () => {
     const expected = { siteName: 'UuUAiGC', icon: '', logo: '', useWordmark: true }
@@ -20,4 +20,14 @@ test('custom reseller names, images and links are preserved', () => {
     assert.equal(resolveStorefrontBrand({ site_name: custom.site_name }).useWordmark, false)
     assert.equal(isLegacySiteUrl('https://telegram.me/another_store'), false)
     assert.equal(isLegacySiteUrl('https://example.com/dujiao-next'), false)
+})
+
+test('legacy script tags, release feeds and promotional links are excluded without blocking other hosts', () => {
+    assert.equal(hasLegacyEmbed('<script src="//ads-gateway.dujiao-next.com/banner.js"></script>'), true)
+    assert.equal(hasLegacyEmbed("fetch('https://api.github.com/repos/dujiao-next/releases')"), true)
+    assert.equal(hasLegacyEmbed('<script src="https://example.com/banner.js"></script>'), false)
+    assert.equal(isLegacySiteUrl('https://t.me/dujiaonext_official'), true)
+    assert.equal(isLegacySiteUrl('https://dujiao-next.com.example.org/'), false)
+    assert.equal(resolveStoreTitle('Dujiao-Next', 'UuUAiGC'), 'UuUAiGC')
+    assert.equal(resolveStoreTitle('Example Shop', 'UuUAiGC'), 'Example Shop')
 })

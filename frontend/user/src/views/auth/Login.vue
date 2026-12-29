@@ -15,7 +15,7 @@
 
       <Card class="rounded-3xl p-7 shadow-lg backdrop-blur-sm sm:p-9">
         <div class="mb-8 text-center">
-          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-primary">{{ brandSiteName }}</p>
+          <p class="text-xs font-semibold tracking-[0.22em] text-primary">{{ brandSiteName }}</p>
           <h1 class="mt-3 text-3xl font-black text-foreground">
             {{ step === 'totp' ? t('auth.login.totp.title') : t('auth.login.title') }}
           </h1>

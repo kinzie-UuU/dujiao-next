@@ -1,11 +1,9 @@
-# Dujiao-Next Admin
+# UuUAiGC Admin
 
 The management console for operating products, orders, users, payment channels, and system settings.
 
-> This directory is part of the [dujiao-next](https://github.com/dujiao-next/dujiao-next)
-> single repository and is no longer released on its own. Production assets are embedded
-> into the server binary via `go:embed` and served by the same process, on the same port,
-> as `frontend/user`.
+The fullstack build embeds both web applications in the server binary using `go:embed`.
+See the [repository documentation](../../README.md) and [license](../../LICENSE).
 
 ## Tech Stack
 
@@ -33,7 +31,3 @@ artifact can be mounted under any custom prefix. See `internal/web/handler.go`.
 
 You normally don't run these by hand — `make build-fullstack`, the Docker build, and the
 GitHub Actions release workflow all build and embed the frontends for you.
-
-## Documentation
-
-https://dujiao-next.com
