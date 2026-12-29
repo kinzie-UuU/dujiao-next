@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -39,7 +40,21 @@ func (PaymentChannel) TableName() string {
 	return "payment_channels"
 }
 
-// AcceptsPayments excludes providers retained solely for historical callbacks.
+// SupportedChannelProviders lists gateways with active adapters and the two local payment methods.
+func SupportedChannelProviders() []string {
+	return []string{
+		constants.PaymentProviderOfficial, constants.PaymentProviderEpay,
+		constants.PaymentProviderEpusdt, constants.PaymentProviderBepusdt,
+		constants.PaymentProviderOkpay, constants.PaymentProviderTokenpay,
+		constants.PaymentProviderWallet, constants.PaymentProviderManualQR,
+	}
+}
+
+func (c PaymentChannel) Supported() bool {
+	return slices.Contains(SupportedChannelProviders(), strings.ToLower(strings.TrimSpace(c.ProviderType)))
+}
+
+// AcceptsPayments rejects stale channel records before any new payment is written.
 func (c PaymentChannel) AcceptsPayments() bool {
-	return c.IsActive && !strings.EqualFold(strings.TrimSpace(c.ProviderType), constants.PaymentProviderDujiaoPay)
+	return c.IsActive && c.Supported()
 }

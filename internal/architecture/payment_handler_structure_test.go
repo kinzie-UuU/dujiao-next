@@ -48,7 +48,7 @@ func TestPaymentHTTPLivesInTransport(t *testing.T) {
 		"WebhookHandler", "PaymentWebhookService", "ExceptionAlerter", "WebhookCallbackInput",
 	})
 	assertFileDeclaresFunctions(t, filepath.Join(transportRoot, "webhook_handler.go"), []string{
-		"NewWebhookHandler", "PaypalWebhook", "StripeWebhook", "DujiaoPayWebhook",
+		"NewWebhookHandler", "PaypalWebhook", "StripeWebhook",
 	})
 	assertDirectoryGoFileBudget(t, transportRoot, 9)
 

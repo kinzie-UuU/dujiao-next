@@ -9,7 +9,6 @@ import (
 
 	alipayadapter "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/adapters/alipay"
 	bepusdtadapter "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/adapters/bepusdt"
-	dujiaopayadapter "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/adapters/dujiaopay"
 	epayadapter "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/adapters/epay"
 	epusdtadapter "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/adapters/epusdt"
 	okpayadapter "github.com/dujiao-next/internal/modules/payment/infrastructure/gateway/adapters/okpay"
@@ -41,7 +40,6 @@ func buildMinimalPaymentServiceWithRegistry(t *testing.T) *paymentapp.PaymentSer
 	reg.Register(constants.PaymentProviderEpay, "", epayadapter.NewEpayAdapter())
 	reg.Register(constants.PaymentProviderEpusdt, "", epusdtadapter.NewEpusdtAdapter())
 	reg.Register(constants.PaymentProviderBepusdt, "", bepusdtadapter.NewBepusdtAdapter())
-	reg.Register(constants.PaymentProviderDujiaoPay, "", dujiaopayadapter.NewDujiaoPayAdapter())
 	reg.Register(constants.PaymentProviderTokenpay, "", tokenpayadapter.NewTokenpayAdapter())
 	reg.Register(constants.PaymentProviderOkpay, "", okpayadapter.NewOkpayAdapter())
 	return paymentapp.NewPaymentService(paymentapp.PaymentServiceOptions{PaymentProviderRegistry: reg})

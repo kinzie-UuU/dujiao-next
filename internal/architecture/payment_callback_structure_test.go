@@ -15,8 +15,7 @@ func TestPaymentCallbackImplementationIsSplitByResponsibility(t *testing.T) {
 		"payment_service_callback.go": {
 			"HandleCallback", "applyPaymentUpdate",
 			"mergeProviderPayload", "markOrderPaid", "validateCallbackPaymentFacts",
-			"updateCallbackMetaWithRepo", "canAdoptVerifiedLegacyDujiaoPayCurrency",
-			"adoptVerifiedLegacyDujiaoPayCurrency",
+			"updateCallbackMetaWithRepo",
 		},
 		"payment_service_callback_wallet.go": {
 			"handleWalletRechargeCallback", "applyWalletRechargePaymentUpdate", "canApplyWalletRechargeCallback",
@@ -92,7 +91,6 @@ func TestPaymentCallbackTransportDoesNotLogRawAuthenticationMaterial(t *testing.
 		`"raw_form"`,
 		`"paypal_transmission_sig"`,
 		`"stripe_signature"`,
-		`"dujiaopay_webhook_signature"`,
 		`"wechatpay_signature"`,
 		`"wechatpay_nonce"`,
 	}

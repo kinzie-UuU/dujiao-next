@@ -110,7 +110,7 @@ func buildPaymentReturnQuery(input CreatePaymentInput, order *orderdomain.Order,
 
 func (s *PaymentService) applyProviderPayment(input CreatePaymentInput, order *orderdomain.Order, channel *paymentdomain.PaymentChannel, payment *paymentdomain.Payment) (err error) {
 	providerType := strings.ToLower(strings.TrimSpace(channel.ProviderType))
-	if providerType == constants.PaymentProviderDujiaoPay {
+	if !channel.Supported() {
 		return ErrPaymentProviderNotSupported
 	}
 	channelType := strings.ToLower(strings.TrimSpace(channel.ChannelType))
@@ -268,7 +268,7 @@ func (s *PaymentService) ValidateChannel(channel *paymentdomain.PaymentChannel) 
 
 	providerType := strings.ToLower(strings.TrimSpace(channel.ProviderType))
 	channelType := strings.ToLower(strings.TrimSpace(channel.ChannelType))
-	if providerType == constants.PaymentProviderDujiaoPay && (channel.ID == 0 || channel.IsActive) {
+	if providerType != "" && !channel.Supported() {
 		return ErrPaymentProviderNotSupported
 	}
 	if providerType == "" {

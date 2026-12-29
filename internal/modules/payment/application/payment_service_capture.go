@@ -26,7 +26,7 @@ type CapturePaymentInput struct {
 	Context   context.Context
 }
 
-const manualQRProviderType = "manual_qr"
+const manualQRProviderType = constants.PaymentProviderManualQR
 
 const (
 	manualReceivedAmountKey    = "verified_settlement_amount"

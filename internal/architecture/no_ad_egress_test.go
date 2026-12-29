@@ -57,12 +57,12 @@ func TestNoVendorLinksOrRemoteInstaller(t *testing.T) {
 			}
 			rel = filepath.ToSlash(rel)
 			source := strings.ToLower(string(raw))
-			for _, forbidden := range []string{"dujiao-next.com", "dujiaopay.com", "github.com/repos/dujiao-next", "https://github.com/dujiao-next", "t.me/dujiao", "telegram.me/dujiao"} {
+			for _, forbidden := range []string{"dujiao-next.com", "dujiaopay", "github.com/repos/dujiao-next", "https://github.com/dujiao-next", "t.me/dujiao", "telegram.me/dujiao"} {
 				if strings.Contains(source, forbidden) {
 					t.Errorf("vendor link %q reintroduced in %s", forbidden, rel)
 				}
 			}
-			if strings.HasPrefix(rel, "internal/version/") || strings.HasPrefix(rel, "internal/selfupdate/") || strings.Contains(rel, "/gateway/dujiaopay/") || strings.Contains(rel, "/gateway/adapters/dujiaopay/") {
+			if strings.HasPrefix(rel, "internal/version/") || strings.HasPrefix(rel, "internal/selfupdate/") {
 				for _, forbidden := range []string{`"net/http"`, `"net"`, `"net/rpc"`} {
 					if strings.Contains(source, forbidden) {
 						t.Errorf("network import %s in local-only component %s", forbidden, rel)

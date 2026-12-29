@@ -200,7 +200,7 @@ func (s *PaymentService) GetChannel(id uint) (*paymentdomain.PaymentChannel, err
 	if err != nil {
 		return nil, err
 	}
-	if channel == nil {
+	if channel == nil || !channel.Supported() {
 		return nil, ErrPaymentChannelNotFound
 	}
 	return channel, nil

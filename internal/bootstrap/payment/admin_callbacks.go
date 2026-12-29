@@ -171,16 +171,6 @@ func (a webhookServiceAdapter) HandleStripeWebhook(input paymenttransport.Webhoo
 	return payment, eventType, mapTransportError(err)
 }
 
-func (a webhookServiceAdapter) HandleDujiaoPayWebhook(input paymenttransport.WebhookCallbackInput) (*paymentdomain.Payment, string, error) {
-	payment, eventType, err := a.payments.HandleDujiaoPayWebhook(paymentapp.WebhookCallbackInput{
-		ChannelID: input.ChannelID,
-		Headers:   input.Headers,
-		Body:      input.Body,
-		Context:   input.Context,
-	})
-	return payment, eventType, mapTransportError(err)
-}
-
 type exceptionAlerterAdapter struct {
 	notifications notificationcontract.NotificationEnqueuer
 }
