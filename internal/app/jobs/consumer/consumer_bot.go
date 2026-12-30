@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
 	"time"
 
@@ -98,9 +97,7 @@ func (c *Consumer) handleBotNotify(_ context.Context, task *asynq.Task) error {
 		return fmt.Errorf("create bot notify request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Dujiao-Next-Channel-Key", channelEndpoint.ChannelKey)
-	req.Header.Set("Dujiao-Next-Channel-Timestamp", strconv.FormatInt(timestamp, 10))
-	req.Header.Set("Dujiao-Next-Channel-Signature", signature)
+	upstream.SetChannelHeaders(req, channelEndpoint.ChannelKey, timestamp, signature)
 
 	if egress.BlockedURL(requestURL) {
 		return asynq.SkipRetry

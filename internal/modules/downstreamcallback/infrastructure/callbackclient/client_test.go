@@ -18,24 +18,36 @@ import (
 )
 
 func TestClientSendsSignedCallback(t *testing.T) {
+	t.Run("default", func(t *testing.T) { checkSignedCallback(t, false) })
+	t.Run("confirmed", func(t *testing.T) { checkSignedCallback(t, true) })
+}
+
+func checkSignedCallback(t *testing.T, confirmed bool) {
+	prefix := "Dujiao-Next-"
+	if confirmed {
+		prefix = "UuUAiGC-"
+	}
 	const secret = "downstream-secret"
-	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		body, err := io.ReadAll(request.Body)
 		if err != nil {
 			t.Errorf("read callback body: %v", err)
 			return
 		}
-		if request.Method != http.MethodPost || request.Header.Get(upstream.HeaderApiKey) != "downstream-key" {
-			t.Errorf("unexpected request: method=%s api_key=%q", request.Method, request.Header.Get(upstream.HeaderApiKey))
+		if request.Method != http.MethodPost || request.Header.Get(prefix+"Api-Key") != "downstream-key" {
+			t.Error("unexpected method or API key")
 		}
-		timestamp, err := strconv.ParseInt(request.Header.Get(upstream.HeaderTimestamp), 10, 64)
+		if _, _, _, ok := upstream.ReadAPIHeaders(request.Header); !ok {
+			t.Error("ambiguous callback headers")
+		}
+		timestamp, err := strconv.ParseInt(request.Header.Get(prefix+"Timestamp"), 10, 64)
 		if err != nil {
 			t.Errorf("parse timestamp: %v", err)
 			return
 		}
 		wantSignature := upstream.Sign(secret, http.MethodPost, signaturePath, timestamp, body)
-		if request.Header.Get(upstream.HeaderSignature) != wantSignature {
-			t.Errorf("signature mismatch: got=%q want=%q", request.Header.Get(upstream.HeaderSignature), wantSignature)
+		if request.Header.Get(prefix+"Signature") != wantSignature {
+			t.Error("signature mismatch")
 		}
 		var payload downstreamcontract.CallbackPayload
 		if err := json.Unmarshal(body, &payload); err != nil || payload.Event != "order.fulfilled" {
@@ -45,6 +57,10 @@ func TestClientSendsSignedCallback(t *testing.T) {
 		_, _ = writer.Write([]byte(`{"ok":true}`))
 	}))
 	t.Cleanup(server.Close)
+	t.Setenv("UUUAIGC_CALLBACK_HEADER_ORIGINS", "")
+	if confirmed {
+		t.Setenv("UUUAIGC_CALLBACK_HEADER_ORIGINS", server.URL)
+	}
 
 	client := NewWithHTTPClient(server.Client())
 	err := client.Send(context.Background(), downstreamcontract.DeliveryRequest{

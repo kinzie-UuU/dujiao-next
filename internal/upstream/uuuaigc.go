@@ -308,9 +308,7 @@ func (a *UUUAIGCAdapter) doRequest(ctx context.Context, method, path string, bod
 		return fmt.Errorf("create request: %w", err)
 	}
 
-	req.Header.Set(HeaderApiKey, a.apiKey)
-	req.Header.Set(HeaderTimestamp, fmt.Sprintf("%d", timestamp))
-	req.Header.Set(HeaderSignature, signature)
+	SetSupplierHeaders(req, a.apiKey, timestamp, signature)
 	if bodyBytes != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}

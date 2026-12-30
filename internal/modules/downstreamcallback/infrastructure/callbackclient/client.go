@@ -49,9 +49,7 @@ func (c *Client) Send(ctx context.Context, request downstreamcontract.DeliveryRe
 		return errors.New("callback request construction failed")
 	}
 	httpRequest.Header.Set("Content-Type", "application/json")
-	httpRequest.Header.Set(upstream.HeaderApiKey, request.APIKey)
-	httpRequest.Header.Set(upstream.HeaderTimestamp, fmt.Sprintf("%d", request.Payload.Timestamp))
-	httpRequest.Header.Set(upstream.HeaderSignature, signature)
+	upstream.SetCallbackHeaders(httpRequest, request.APIKey, request.Payload.Timestamp, signature)
 
 	response, err := c.httpClient.Do(httpRequest)
 	if err != nil {
