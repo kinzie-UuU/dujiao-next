@@ -81,6 +81,29 @@ from the live route table, but the **built-in roles are hand-maintained** in
 that route reachable only by the super admin. `internal/app/httpserver/rbac_coverage_test.go`
 checks that every registered route is covered.
 
+### Signed integration headers
+
+For upstream requests and fulfillment callbacks, send `UuUAiGC-Api-Key`,
+`UuUAiGC-Timestamp` and `UuUAiGC-Signature`. Channels use `UuUAiGC-Channel-Key`,
+`UuUAiGC-Channel-Timestamp` and `UuUAiGC-Channel-Signature`. Receivers still accept a
+complete set with the legacy prefix. Mixed, incomplete and repeated fields are rejected.
+The signature, timestamp window and replay checks are unchanged across both sets.
+
+Outgoing requests keep the legacy headers by default, including for existing
+`uuuaigc` connections. Once a peer confirms support, set its exact HTTPS origin
+for the appropriate role on the API and worker processes.
+
+```sh
+export UUUAIGC_SUPPLIER_HEADER_ORIGINS=https://supplier.example,https://partner.example:8443
+export UUUAIGC_CALLBACK_HEADER_ORIGINS=https://downstream.example
+export UUUAIGC_CHANNEL_HEADER_ORIGINS=https://bot.example
+```
+
+Each entry covers all paths at that host and port. Omit credentials, wildcards,
+paths, queries and fragments. Port 443 is the default. Each request uses one set,
+with no negotiation probe or retry under another prefix. To revert, remove the
+origin and restart the affected processes.
+
 ## Build Tags
 
 | Tag | Effect |

@@ -14,9 +14,14 @@ import (
 	"github.com/alicebob/miniredis/v2"
 	"github.com/gin-gonic/gin"
 	"github.com/redis/go-redis/v9"
+	"uuuaigc.com/api/internal/app/container"
 	"uuuaigc.com/api/internal/config"
 	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/crypto"
 	credentialdomain "uuuaigc.com/api/internal/modules/apicredential/domain"
+	channelapp "uuuaigc.com/api/internal/modules/channelclient/application"
+	channelcontract "uuuaigc.com/api/internal/modules/channelclient/contract"
+	channeldomain "uuuaigc.com/api/internal/modules/channelclient/domain"
 	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 	"uuuaigc.com/api/internal/upstream"
 )
@@ -266,5 +271,97 @@ func TestUpstreamReplayGuardFailsClosedWithoutConsumingInvalidSignatures(t *test
 	router.ServeHTTP(w, signedUpstreamRequest(http.MethodPost, "/api/v1/upstream/orders", time.Now().Unix()))
 	if w.Code != 503 {
 		t.Fatalf("disabled Redis passed mutation: %d", w.Code)
+	}
+}
+
+func TestUpstreamSignedHeadersShareReplayReservation(t *testing.T) {
+	server := miniredis.RunT(t)
+	client := redis.NewClient(&redis.Options{Addr: server.Addr()})
+	defer client.Close()
+	router := gin.New()
+	const path = "/api/v1/upstream/orders"
+	router.POST(path, UpstreamAPIAuthMiddleware(replayTestCredentials{}, client), func(c *gin.Context) { c.Status(http.StatusNoContent) })
+	stamp := time.Now().Unix()
+	for i, tc := range []struct {
+		family string
+		stamp  int64
+		want   int
+	}{
+		{"mixed", stamp, 401}, {"duplicate", stamp, 401},
+		{"legacy", stamp, 204}, {"current", stamp, 409},
+		{"current", stamp + 1, 204}, {"legacy", stamp + 1, 409},
+	} {
+		req := signedUpstreamRequest(http.MethodPost, path, tc.stamp)
+		switch tc.family {
+		case "mixed":
+			req.Header.Set("Dujiao-Next-Signature", req.Header.Get(upstream.HeaderSignature))
+		case "duplicate":
+			req.Header.Add(upstream.HeaderApiKey, req.Header.Get(upstream.HeaderApiKey))
+		case "legacy":
+			for _, suffix := range []string{"Api-Key", "Signature", "Timestamp"} {
+				req.Header.Set("Dujiao-Next-"+suffix, req.Header.Get("UuUAiGC-"+suffix))
+				req.Header.Del("UuUAiGC-" + suffix)
+			}
+		}
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		if rec.Code != tc.want {
+			t.Fatalf("%s attempt %d: got %d, want %d", tc.family, i, rec.Code, tc.want)
+		}
+	}
+	if len(server.Keys()) != 2 {
+		t.Fatal("header spelling changed the replay scope")
+	}
+}
+
+type signingChannelStore struct {
+	channelcontract.Store
+	record *channeldomain.Client
+}
+
+func (s signingChannelStore) FindByChannelKey(key string) (*channeldomain.Client, error) {
+	if key != s.record.ChannelKey {
+		return nil, nil
+	}
+	return s.record, nil
+}
+func (signingChannelStore) UpdateLastUsed(uint, time.Time) error { return nil }
+
+func TestChannelSignedHeadersAcceptOnlyOneVerifiedSet(t *testing.T) {
+	const path = "/api/v1/channel/me"
+	secret, err := crypto.Encrypt(crypto.DeriveKey("test-app"), "test-channel")
+	if err != nil {
+		t.Fatal("could not create channel fixture")
+	}
+	store := signingChannelStore{record: &channeldomain.Client{ID: 1, ChannelKey: "synthetic", ChannelSecret: secret, Status: 1}}
+	app := &container.Container{ChannelClientService: channelapp.NewService(store, "test-app")}
+	router := gin.New()
+	router.GET(path, ChannelAPIAuthMiddleware(app), func(c *gin.Context) { c.Status(204) })
+	for _, prefix := range []string{"UuUAiGC-Channel-", "Dujiao-Next-Channel-"} {
+		for _, tc := range []string{"valid", "mixed", "duplicate", "invalid"} {
+			req := httptest.NewRequest(http.MethodGet, path, nil)
+			stamp := time.Now().Unix()
+			req.Header.Set(prefix+"Key", "synthetic")
+			req.Header.Set(prefix+"Timestamp", fmt.Sprint(stamp))
+			req.Header.Set(prefix+"Signature", upstream.Sign("test-channel", http.MethodGet, path, stamp, nil))
+			want := 401
+			switch tc {
+			case "valid":
+				want = 204
+			case "mixed":
+				for _, p := range []string{"UuUAiGC-Channel-", "Dujiao-Next-Channel-"} {
+					req.Header.Set(p+"Key", "synthetic")
+				}
+			case "duplicate":
+				req.Header.Add(prefix+"Timestamp", fmt.Sprint(stamp))
+			case "invalid":
+				req.Header.Set(prefix+"Signature", "invalid")
+			}
+			rec := httptest.NewRecorder()
+			router.ServeHTTP(rec, req)
+			if rec.Code != want {
+				t.Fatalf("%s %s: got %d, want %d", prefix, tc, rec.Code, want)
+			}
+		}
 	}
 }

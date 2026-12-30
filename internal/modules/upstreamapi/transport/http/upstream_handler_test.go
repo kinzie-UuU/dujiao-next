@@ -290,3 +290,39 @@ func TestRejectRetiredCallbackDestination(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestCallbackSingleSignedHeaderFamily(t *testing.T) {
+	const path = "/api/v1/upstream/callback"
+	for _, prefix := range []string{"UuUAiGC-", "Dujiao-Next-"} {
+		for _, tc := range []string{"valid", "mixed", "duplicate", "invalid"} {
+			orders := &stubProcurements{order: &procurementdomain.Order{ID: 7, ConnectionID: 1, LocalOrderNo: "LOCAL-1", UpstreamOrderID: 88}}
+			h := &Handler{Dependencies: Dependencies{
+				Connections:       stubConnections{conn: &siteconnectiondomain.Connection{ID: 1, ApiKey: "key-1", ApiSecret: "secret-1", Status: "active"}},
+				ConnectionSecrets: stubSecrets{}, Procurements: orders,
+			}}
+			ts := time.Now().Unix()
+			body, _ := json.Marshal(callbackPayload{Event: "order.fulfilled", OrderID: 88, DownstreamOrderNo: "LOCAL-1", Status: "delivered", Timestamp: ts})
+			req := httptest.NewRequest(http.MethodPost, path, bytes.NewReader(body))
+			req.Header.Set(prefix+"Api-Key", "key-1")
+			req.Header.Set(prefix+"Timestamp", fmt.Sprint(ts))
+			req.Header.Set(prefix+"Signature", upstreamadapter.Sign("secret-1", http.MethodPost, path, ts, body))
+			switch tc {
+			case "mixed":
+				for _, p := range []string{"UuUAiGC-", "Dujiao-Next-"} {
+					req.Header.Set(p+"Api-Key", "key-1")
+				}
+			case "duplicate":
+				req.Header.Add(prefix+"Signature", req.Header.Get(prefix+"Signature"))
+			case "invalid":
+				req.Header.Set(prefix+"Signature", "invalid")
+			}
+			rec := httptest.NewRecorder()
+			c, _ := gin.CreateTestContext(rec)
+			c.Request = req
+			h.HandleCallback(c)
+			if rec.Code != 200 || orders.handled != (tc == "valid") {
+				t.Fatalf("unexpected callback disposition for %s %s", prefix, tc)
+			}
+		}
+	}
+}
