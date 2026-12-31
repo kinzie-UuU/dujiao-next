@@ -60,8 +60,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish immutable binary carrier for reviewed deployment
         run: |
-          printf 'FROM scratch\nCOPY uuuaigc /app/dujiao-next\nCOPY admin-dist /app/admin-dist\nCOPY build-info.txt embedded-assets.sha256 SHA256SUMS /evidence/\n' > dist/Dockerfile
-          image="ghcr.io/kinzie-uuu/dujiao-next:notify-binary-$GITHUB_SHA"
-          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" --label 'org.opencontainers.image.source=https://github.com/kinzie-UuU/dujiao-next' -t "$image" dist
+          printf 'FROM scratch\nCOPY uuuaigc /app/uuuaigc\nCOPY admin-dist /app/admin-dist\nCOPY build-info.txt embedded-assets.sha256 SHA256SUMS /evidence/\n' > dist/Dockerfile
+          image="ghcr.io/kinzie-uuu/uuuaigc-api:notify-binary-$GITHUB_SHA"
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -t "$image" dist
           docker push "$image"
           docker image inspect --format '{{json .RepoDigests}}' "$image"

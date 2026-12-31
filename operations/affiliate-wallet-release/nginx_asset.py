@@ -35,7 +35,7 @@ def main():
         if not args.production_write:
             print('Plan: add only uuuaigc-affiliate-wallet.js to two existing root allowlists')
             return
-        backup=Path('/opt/dujiao-next/backups/affiliate-wallet-20261017')/('nginx-'+str(time.time_ns()))
+        backup=Path('/opt/uuuaigc/backups/affiliate-wallet-20261017')/('nginx-'+str(time.time_ns()))
         backup.mkdir(mode=0o700)
         shutil.copy2(CONFIG,backup/'card-site')
         temporary=CONFIG.with_name(CONFIG.name+'.affiliate.tmp')

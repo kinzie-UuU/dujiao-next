@@ -12,9 +12,9 @@ import tempfile
 import time
 import yaml
 
-APP = Path('/opt/dujiao-next')
+APP = Path('/opt/uuuaigc')
 COMPOSE = APP / 'docker-compose.sqlite.yml'
-CONTAINER = 'dujiaonext-user'
+CONTAINER = 'uuuaigc-user'
 ROOT = '/usr/share/nginx/html'
 ASSET = 'uuuaigc-affiliate-wallet.js'
 
