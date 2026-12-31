@@ -50,8 +50,12 @@ jobs:
       - name: Run tests
         run: go test ./...
 
-      - name: Build server
-        run: go build ./cmd/server
+      - name: Build API without embedded frontends
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          test "$(go list -tags release -f '{{len .EmbedFiles}}' ./internal/web)" = 0
+          go build -trimpath -tags release -o "$RUNNER_TEMP/uuuaigc" ./cmd/server
 
   # 发布配置只在打 tag 时才会被 GoReleaser 读取，普通 CI 覆盖不到。
   # 而配置解析失败是在构建开始前就中止的，等到 tag 那一刻才发现代价最高，

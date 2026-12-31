@@ -40,7 +40,7 @@ the customer storefront, and the admin panel.
 │   ├── admin/                # admin panel SPA        (dev :5174)
 │   └── user/                 # customer storefront SPA (dev :5173)
 ├── config.yml.example
-├── Dockerfile                # single full-stack image
+├── Dockerfile                # API image with worker support
 └── .goreleaser.yaml
 ```
 
@@ -135,7 +135,7 @@ Operator subcommands ship in the same binary, so a container needs no extra tool
 
 ## Frontend Notes
 
-Two independent SPAs, both built with Vite and embedded at release time.
+Build the two Vite SPAs separately. The following mount rules apply to optional builds with the `fullstack` tag.
 
 **Mount points.** The storefront is served at `/`; the admin panel at `web.admin_path`
 (default `/admin`). `/api`, `/uploads`, and `/health` are reserved prefixes — an unmatched
@@ -204,7 +204,18 @@ go run ./cmd/server -mode api              # backend on port 8080
 
 Check the running API with `GET /health`.
 
-## Building the Full-Stack Binary
+## Building the API
+
+Docker and GoReleaser build the API with the `release` tag. Deploy the storefront and
+admin panel separately. Route API requests, uploads, health checks, and any backend
+endpoints such as the sitemap to the Go server. Check both frontends through the proxy
+before switching traffic. Keep the default run mode for a combined HTTP and worker process.
+
+```bash
+CGO_ENABLED=0 go build -trimpath -tags release -o uuuaigc ./cmd/server
+```
+
+## Optional Full-Stack Build
 
 Install the dependencies above, then run the following in a clean checkout. Start with an
 empty `internal/web/dist` directory to avoid embedding stale bundles. The admin build needs

@@ -12,9 +12,7 @@ config.yml
 *.db
 *.log
 
-# 构建产物：前端 dist 由镜像内的 frontend 阶段重新生成，
-# internal/web/dist 由 COPY --from=frontend 填充，都不能从宿主机带进来
+# 前后台独立构建，API 不读取前端源码或宿主机的构建产物
 dist/
-frontend/*/dist/
-frontend/*/node_modules/
+frontend/
 internal/web/dist/
