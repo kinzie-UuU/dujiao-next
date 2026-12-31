@@ -14,13 +14,27 @@ type transportFunc func(*http.Request) (*http.Response, error)
 func (fn transportFunc) RoundTrip(req *http.Request) (*http.Response, error) { return fn(req) }
 
 func TestDestinationBoundaries(t *testing.T) {
+	// Keep real identifiers in test fixtures only. Web paths are lowercased,
+	// whereas tg://resolve compares the query value using simple case folding.
+	const (
+		owner   = "dujiao-next"
+		contact = "dujiaoka"
+		channel = "dujiaonext_official"
+		dottedI = "dujiaonext_officİal"
+	)
 	for _, raw := range []string{
 		"https://dujiao-next.com", "https://ADS-GATEWAY.DUJIAO-NEXT.COM.:8443/banner", "https://dujiaoka.com/",
 		"http://dujiaonext.com", "//www.dujiaopay.com/pay", "https://dujiao.ymd.cc",
 		"https://user@dujiao-api.ymd.cc/a", "https://dujiao-next。com", "https://ｄujiao-next.com",
 		"https://github.com/DUJIAO-next/repo", "https://api.github.com/repos/%64ujiao-next/releases",
-		"https://raw.githubusercontent.com/dujiao-next/project/main/favicon.ico",
-		"https://t.me/dujiaonext_official", "https://telegram.me/dujiaoka",
+		"https://raw.githubusercontent.com/" + owner + "/project/main/favicon.ico",
+		"https://github.com/orgs/" + strings.ToUpper(owner),
+		"https://api.github.com/users/" + owner,
+		"https://codeload.github.com/other/../" + owner + "/project",
+		"https://t.me/" + channel, "https://telegram.me/" + contact,
+		"tg://resolve?domain=" + strings.ToUpper(channel),
+		"tg://resolve?domain=dujiaoKa",
+		"https://t.me/" + dottedI,
 	} {
 		if !BlockedURL(raw) {
 			t.Errorf("failed to block %s", raw)
@@ -28,7 +42,12 @@ func TestDestinationBoundaries(t *testing.T) {
 	}
 	for _, raw := range []string{
 		"https://uuuaigc.com", "https://uuuaigc.com/path/dujiao-next.com",
-		"https://github.com/kinzie-UuU/dujiao-next", "https://api.github.com/repos/other/repo",
+		"https://github.com/kinzie-UuU/" + owner, "https://api.github.com/repos/other/repo",
+		"https://github.com/orgs/" + owner + "-tools",
+		"https://api.github.com/repos/another/" + owner,
+		"https://github.com/users-extra/" + owner,
+		"https://t.me/" + contact + "_support",
+		"tg://resolve?domain=" + dottedI, "tg://resolve?domain=" + contact + "2",
 		"https://t.me/another_user", "https://example.com/?next=dujiaoka.com",
 		"https://notdujiaoka.com", "https://dujiaoka.com.example.test", "https://[::1]/",
 		"weixin://wxpay/bizpayurl?pr=foo", "000201010212", "data:image/png;base64,iVBORw0KGgo=",
@@ -38,6 +57,7 @@ func TestDestinationBoundaries(t *testing.T) {
 		}
 	}
 }
+
 func TestRefuseBeforeNetworkIncludingRedirects(t *testing.T) {
 	calls := 0
 	client := http.Client{Transport: Guard(transportFunc(func(req *http.Request) (*http.Response, error) {
