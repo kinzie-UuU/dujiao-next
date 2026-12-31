@@ -126,7 +126,7 @@ const isFangfang = computed(() => form.protocol === fangfangProtocol)
 const isFangfangConnection = (conn: AdminSiteConnection) => conn.protocol === fangfangProtocol
 const protocolName = (conn: AdminSiteConnection) => {
   if (isFangfangConnection(conn)) return 'Fang Fang Global'
-  if (conn.protocol === standardProtocol) return 'UuUAiGC API'
+  if (!conn.protocol || conn.protocol === standardProtocol) return 'UuUAiGC API'
   if (conn.protocol === legacyStandardProtocol) return legacyProtocolName.value
   return conn.protocol
 }
@@ -270,7 +270,7 @@ const openEditModal = (conn: AdminSiteConnection) => {
     base_url: conn.base_url || '',
     api_key: conn.api_key || '',
     api_secret: conn.api_secret || '',
-    protocol: conn.protocol || legacyStandardProtocol,
+    protocol: conn.protocol || standardProtocol,
     callback_url: conn.callback_url || '',
     retry_max: conn.retry_max ?? 3,
     retry_intervals: (() => {

@@ -155,7 +155,12 @@ func ensureProcurementOrderForeignKeyConstraint() error {
 
 	// SQLite 的 DropConstraint/CreateConstraint 都可能重建表并丢失索引。
 	// 无条件同步模型索引，同时让已经运行过旧迁移的数据库可以自愈。
-	return gormdb.DB.AutoMigrate(&procurementdomain.Order{})
+	// 显式传入迁移模型，避免 GORM 通过采购关联再次引入原始 Connection 模型。
+	connection, err := siteConnectionSchema(gormdb.DB)
+	if err != nil {
+		return err
+	}
+	return gormdb.DB.AutoMigrate(connection, &procurementdomain.Order{})
 }
 
 // ensureManualStockRemainingMigration 将历史“总量库存”迁移为“剩余库存”语义，仅执行一次。

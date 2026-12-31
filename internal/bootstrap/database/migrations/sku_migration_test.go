@@ -3,6 +3,7 @@ package migrations
 import (
 	"errors"
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -14,12 +15,14 @@ import (
 	"github.com/glebarez/sqlite"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
+	"uuuaigc.com/api/internal/constants"
 	productdomain "uuuaigc.com/api/internal/modules/catalog/product/domain"
 	orderdomain "uuuaigc.com/api/internal/modules/order/domain"
 	backupstate "uuuaigc.com/api/internal/modules/procurement/backupstate"
 	procurementdomain "uuuaigc.com/api/internal/modules/procurement/domain"
 	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 	settingsstore "uuuaigc.com/api/internal/modules/settings/infrastructure/gormstore"
+	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
 	"uuuaigc.com/api/internal/platform/database/gormdb"
 	"uuuaigc.com/api/internal/shared/jsonmap"
 	"uuuaigc.com/api/internal/shared/money"
@@ -634,5 +637,103 @@ func TestProcurementUniquenessMigrationRejectsDuplicateHistoryBeforeWrites(t *te
 	}
 	if db.Migrator().HasColumn("procurement_orders", "submission_version") {
 		t.Fatal("schema mutated before rejecting duplicates")
+	}
+}
+
+type legacySiteConnection struct {
+	siteconnectiondomain.Connection
+	Protocol string `gorm:"type:varchar(20);not null;default:'dujiao-next'"`
+}
+
+func TestSiteConnectionNewProtocolDefault(t *testing.T) {
+	for _, missing := range []bool{false, true} {
+		t.Run(fmt.Sprintf("existing_table_%t", missing), func(t *testing.T) {
+			db := setupRegistryMigrationTestDB(t)
+			if missing {
+				if err := db.AutoMigrate(&siteconnectiondomain.Connection{}); err != nil {
+					t.Fatal(err)
+				}
+				if err := db.Exec("ALTER TABLE site_connections DROP COLUMN protocol").Error; err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := AutoMigrate(); err != nil {
+				t.Fatal(err)
+			}
+			if err := db.Exec("INSERT INTO site_connections(name,base_url,api_key,api_secret) VALUES('example','https://example.org','key','fixture')").Error; err != nil {
+				t.Fatal(err)
+			}
+			var conn siteconnectiondomain.Connection
+			if err := db.First(&conn).Error; err != nil || conn.Protocol != constants.ConnectionProtocolUUUAIGC {
+				t.Fatalf("SQL default = %q, err = %v", conn.Protocol, err)
+			}
+		})
+	}
+}
+
+func TestSiteConnectionUpgradePreservesExistingProtocolColumn(t *testing.T) {
+	db := setupRegistryMigrationTestDB(t)
+	if err := db.AutoMigrate(&legacySiteConnection{}); err != nil {
+		t.Fatal(err)
+	}
+	for _, stmt := range []string{
+		"CREATE UNIQUE INDEX fixture_protocol ON site_connections(name) WHERE deleted_at IS NULL",
+		"CREATE TRIGGER fixture_guard BEFORE UPDATE ON site_connections BEGIN SELECT RAISE(ABORT, 'unexpected update'); END",
+		"ALTER TABLE site_connections DROP COLUMN auto_sync_price",
+	} {
+		if err := db.Exec(stmt).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := []string{constants.ConnectionProtocolLegacy, constants.ConnectionProtocolUUUAIGC, constants.ConnectionProtocolFangfang, constants.ConnectionProtocolNewzoe}
+	for _, protocol := range want {
+		if err := db.Exec("INSERT INTO site_connections(name,base_url,api_key,api_secret,protocol) VALUES(?,?,?,?,?)", protocol, "https://example.org", "key", "fixture", protocol).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.Exec("UPDATE sqlite_sequence SET seq=83 WHERE name='site_connections'").Error; err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := AutoMigrate(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !db.Migrator().HasColumn(&siteconnectiondomain.Connection{}, "auto_sync_price") {
+		t.Fatal("unrelated column was not added")
+	}
+	assertModelIndexesExist(t, db, &siteconnectiondomain.Connection{})
+	assertExistingProtocolSchema(t, db)
+	fresh := &siteconnectiondomain.Connection{Name: "fresh", BaseURL: "https://example.org", ApiKey: "key", ApiSecret: "fixture"}
+	if err := db.Create(fresh).Error; err != nil || fresh.ID != 84 || fresh.Protocol != constants.ConnectionProtocolUUUAIGC {
+		t.Fatalf("insert id=%d protocol=%q err=%v", fresh.ID, fresh.Protocol, err)
+	}
+	// A return to the old model must not require rebuilding the table either.
+	if err := db.AutoMigrate(&legacySiteConnection{}); err != nil {
+		t.Fatal(err)
+	}
+	assertExistingProtocolSchema(t, db)
+	var got []string
+	want = append(want, constants.ConnectionProtocolUUUAIGC)
+	if err := db.Model(fresh).Order("id").Pluck("protocol", &got).Error; err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("protocols=%v, err=%v", got, err)
+	}
+}
+
+func assertExistingProtocolSchema(t *testing.T, db *gorm.DB) {
+	t.Helper()
+	for sql, expected := range map[string]int{
+		"SELECT count(*) FROM sqlite_master WHERE tbl_name='site_connections' AND name IN ('fixture_protocol','fixture_guard')":             2,
+		"SELECT count(*) FROM sqlite_master m JOIN pragma_foreign_key_list(m.name) f WHERE m.type='table' AND f.[table]='site_connections'": 3,
+		"SELECT count(*) FROM pragma_foreign_key_check": 0,
+	} {
+		var n int
+		if err := db.Raw(sql).Scan(&n).Error; err != nil || n != expected {
+			t.Fatalf("%s returned %d, want %d, err=%v", sql, n, expected, err)
+		}
+	}
+	var defaultValue string
+	if err := db.Raw("SELECT dflt_value FROM pragma_table_info('site_connections') WHERE name='protocol'").Scan(&defaultValue).Error; err != nil || defaultValue != `"dujiao-next"` {
+		t.Fatalf("existing SQL default = %q, err=%v", defaultValue, err)
 	}
 }
