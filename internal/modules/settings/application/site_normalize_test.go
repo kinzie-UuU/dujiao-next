@@ -4,6 +4,7 @@ import (
 	"errors"
 	"reflect"
 	"testing"
+	"uuuaigc.com/api/internal/shared/egress"
 
 	"uuuaigc.com/api/internal/config"
 	"uuuaigc.com/api/internal/constants"
@@ -711,5 +712,28 @@ func TestUpdateTelegramAuthSettingNormalized(t *testing.T) {
 	}
 	if result["replay_ttl_seconds"] != 60 {
 		t.Fatalf("unexpected replay_ttl_seconds: %v", result["replay_ttl_seconds"])
+	}
+}
+
+func TestPublicSettingsRejectRetiredDestinationBeforeWrite(t *testing.T) {
+	repo := newMockSettingRepo()
+	svc := NewService(repo)
+	bad := "https://dujiao-api.ymd.cc/script"
+	for _, tc := range []struct {
+		key  string
+		data map[string]any
+	}{
+		{constants.SettingKeySiteConfig, map[string]any{"brand": map[string]any{"site_url": bad}}},
+		{constants.SettingKeySiteConfig, map[string]any{"scripts": []any{map[string]any{"code": "fetch('" + bad + "')", "enabled": true}}}},
+		{constants.SettingKeyNavConfig, map[string]any{"custom_items": []any{map[string]any{"title": map[string]any{"zh-CN": "test"}, "url": bad}}}},
+		{constants.SettingKeyHomeAnnouncement, map[string]any{"content": map[string]any{"zh-CN": "<img src='" + bad + "'>"}}},
+	} {
+		if _, err := svc.Update(tc.key, tc.data); !errors.Is(err, egress.ErrBlocked) || len(repo.store) != 0 {
+			t.Errorf("public setting %q was not rejected: %v", tc.key, err)
+		}
+	}
+	result, err := svc.UpdateWithEffects(constants.SettingKeySiteConfig, map[string]any{"brand": map[string]any{"site_url": "https://example.test"}})
+	if err != nil || !result.HasEffect(EffectInvalidatePublicConfigCache) || len(repo.store) != 1 {
+		t.Fatalf("independent settings changed: %v", err)
 	}
 }

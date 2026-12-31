@@ -66,3 +66,12 @@ test('preserves independent valid links, payment protocols, and non-link QR payl
         assert.equal(filterPaymentTargets(original), original)
     }
 })
+
+test('shared service aliases match the server policy and preserve independent origins', () => {
+    for (const value of ['https://api.github.com/users/dujiao-next', 'tg://resolve?domain=dujiaoka', 'tg://resolve?domain=dujiaonext_official']) {
+        assert.equal(isLegacySiteUrl(value), true)
+        assert.equal(hasLegacyEmbed('open("' + value + '")'), true)
+    }
+    assert.equal(isLegacySiteUrl('https://api.github.com/users/example'), false)
+    assert.equal(isLegacySiteUrl('tg://resolve?domain=example'), false)
+})

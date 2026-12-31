@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"testing"
+	resellercontract "uuuaigc.com/api/internal/modules/reseller/contract"
 
 	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
@@ -144,5 +145,20 @@ func TestResellerDomainResolverRepoError(t *testing.T) {
 	_, err := resolver.ResolveHost(context.Background(), "shop.example.test")
 	if err == nil {
 		t.Fatal("expected repository error")
+	}
+}
+
+func TestPublicResellerConfigRejectsRetiredDestinations(t *testing.T) {
+	svc := NewSiteConfigService(nil)
+	for _, input := range []ResellerSiteConfigInput{
+		{Logo: "https://dujiaopay.com/logo"},
+		{Support: ResellerSupportInput{Telegram: "tg://resolve?domain=dujiaoka"}},
+	} {
+		if _, err := svc.buildModel(1, input); !errors.Is(err, resellercontract.ErrSiteConfigInvalid) {
+			t.Fatalf("reseller configuration was not rejected: %v", err)
+		}
+	}
+	if _, err := svc.buildModel(1, ResellerSiteConfigInput{Logo: "https://example.test/logo"}); err != nil {
+		t.Fatal(err)
 	}
 }

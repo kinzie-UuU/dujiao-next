@@ -2,6 +2,7 @@ package upstream
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"maps"
@@ -362,5 +363,40 @@ func TestFangfangDefaultClientRejectsFixtureIDs(t *testing.T) {
 		in.ProductID = id
 		_, err := c.PurchaseOnce(t.Context(), in)
 		fangfangRequirePurchaseKind(t, err, "invalid_request")
+	}
+}
+
+func TestReviewedDeliveryChangeIsDistinctFromReadFailure(t *testing.T) {
+	var row map[string]any
+	if err := json.Unmarshal([]byte(fangfangMuseFixture), &row); err != nil {
+		t.Fatal(err)
+	}
+	row["productId"] = FangfangPlusPasskeyProductID
+	for _, tc := range []struct{ name, description string }{
+		{"Different edition", "格式：电子邮件|通过GPT|2FA|万能钥匙"},
+		{"ChatGPT Plus Apple Pay 带 Passkey 30D - 全面保修", "格式：A|B|C|different"},
+	} {
+		row["name"], row["description"] = tc.name, tc.description
+		data, err := json.Marshal(row)
+		if err != nil {
+			t.Fatal(err)
+		}
+		status := http.StatusOK
+		body := fangfangCatalog(string(data))
+		a := fangfangTestClient(t, func(*http.Request) (*http.Response, error) {
+			return fangfangTestResponse(status, body), nil
+		})
+		id := fangfangReviewedProducts[FangfangPlusPasskeyProductID]
+		if p, err := a.GetProduct(context.Background(), id); p != nil || err != ErrDeliveryContractChanged {
+			t.Fatalf("changed delivery accepted or misclassified: %v", err)
+		}
+		body = fangfangCatalog("")
+		if p, err := a.GetProduct(context.Background(), id); p != nil || err != ErrUpstreamProductUnavailable {
+			t.Fatalf("missing row misclassified: %v", err)
+		}
+		status = http.StatusServiceUnavailable
+		if p, err := a.GetProduct(context.Background(), id); p != nil || err == nil || err == ErrDeliveryContractChanged || err == ErrUpstreamProductUnavailable {
+			t.Fatalf("transport failure misclassified: %v", err)
+		}
 	}
 }

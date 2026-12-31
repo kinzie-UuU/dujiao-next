@@ -23,3 +23,11 @@ it('checks the actual image address including escaped paths and protocol-relativ
   expect(getImageUrl('\\dujiao-next.com/logo.png')).toBe('')
   expect(getImageUrl('https://dujiaopay.com.example.org/logo.svg')).toBe('https://dujiaopay.com.example.org/logo.svg')
 })
+
+it('applies the shared account policy to user lookups and native messaging links', () => {
+  expect(isLegacySiteUrl('https://api.github.com/users/dujiao-next')).toBe(true)
+  expect(isLegacySiteUrl('tg://resolve?domain=dujiaoka')).toBe(true)
+  expect(isLegacySiteUrl('tg://resolve?domain=dujiaonext_official')).toBe(true)
+  expect(isLegacySiteUrl('https://api.github.com/users/example')).toBe(false)
+  expect(isLegacySiteUrl('tg://resolve?domain=example')).toBe(false)
+})

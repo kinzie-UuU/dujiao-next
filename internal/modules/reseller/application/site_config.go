@@ -17,6 +17,7 @@ import (
 
 	"uuuaigc.com/api/internal/cache"
 	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/internal/shared/egress"
 	"uuuaigc.com/api/internal/shared/jsonmap"
 	"uuuaigc.com/api/internal/shared/mailbrand"
 )
@@ -261,7 +262,7 @@ func (s *SiteConfigService) buildModel(resellerID uint, input ResellerSiteConfig
 	if err != nil {
 		return nil, err
 	}
-	return &resellerdomain.SiteConfig{
+	model := &resellerdomain.SiteConfig{
 		ResellerID:       resellerID,
 		SiteName:         trimLimit(input.SiteName, 120),
 		Logo:             logo,
@@ -272,7 +273,11 @@ func (s *SiteConfigService) buildModel(resellerID uint, input ResellerSiteConfig
 		FooterLinksJSON:  footerLinks,
 		NavConfigJSON:    navConfig,
 		ThemeJSON:        jsonmap.JSON{},
-	}, nil
+	}
+	if _, blocked, err := egress.PublicConfig(model); err != nil || blocked {
+		return nil, resellercontract.ErrSiteConfigInvalid
+	}
+	return model, nil
 }
 
 func (s *SiteConfigService) GetUserSiteConfig(userID uint) (*resellerdomain.Profile, *resellerdomain.SiteConfig, bool, error) {

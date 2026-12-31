@@ -357,3 +357,68 @@ func TestPlusPreorderReadsLiveSupplyAndRecoversAfterFailure(t *testing.T) {
 		})
 	}
 }
+
+type unavailableStockStore struct {
+	*gmailTestStore
+	failure error
+}
+
+func (s unavailableStockStore) PublishGmailStock(mappingdomain.ReadOnlyBinding, int, string, time.Time, time.Time) (int, error) {
+	return 0, s.failure
+}
+
+func TestStockHoldRequiresConfirmedClosureAndRecovers(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		failure error
+		price   string
+		hold    string
+	}{
+		{"changed delivery", upstream.ErrDeliveryContractChanged, "", mappingcontract.HoldDeliveryContract},
+		{"missing item", upstream.ErrUpstreamProductUnavailable, "", mappingcontract.HoldProductMissing},
+		{"over ceiling", nil, "999999", mappingcontract.HoldPriceCap},
+		{"invalid quote", nil, "invalid", ""},
+		{"read failure", errors.New("synthetic transport detail"), "", ""},
+		{"mixed", errors.Join(upstream.ErrDeliveryContractChanged, errors.New("synthetic failure")), "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			svc, store, adapter := gmailTestService(5)
+			svc.mappings = noGmailNormalMappings{}
+			cfg := settingsintegration.DefaultUpstreamSyncConfig()
+			sku := &adapter.product.SKUs[0]
+			original := sku.PriceAmount
+			if tc.price != "" {
+				sku.PriceAmount = tc.price
+			}
+			adapter.err = tc.failure
+			store.stock = 5
+			err := svc.SyncAllStock(cfg)
+			var hold *mappingcontract.StockHold
+			if !errors.Is(err, mappingcontract.ErrUpstreamStockInsufficient) || store.stock != 0 || store.calls != 1 ||
+				errors.As(err, &hold) != (tc.hold != "") {
+				t.Fatalf("unexpected closure: stock=%d err=%v", store.stock, err)
+			}
+			if hold != nil && (hold.Reason != tc.hold || hold.ProductID != productdomain.GmailProductID) {
+				t.Fatalf("wrong hold: %v", hold)
+			}
+			if got := svc.EnsureUpstreamStockForOrder(store.binding.LocalSKUID, 1); got != mappingcontract.ErrUpstreamStockInsufficient || store.stock != 0 {
+				t.Fatalf("pre-order allowed or exposed supplier details: %v", got)
+			}
+			adapter.err = nil
+			sku.PriceAmount = original
+			if err := svc.SyncAllStock(cfg); err != nil || store.stock != 5 || adapter.calls != 3 {
+				t.Fatalf("fresh compliant quote did not recover: %d %v", store.stock, err)
+			}
+		})
+	}
+}
+
+func TestStockHoldNeverOverridesPersistenceFailure(t *testing.T) {
+	svc, store, adapter := gmailTestService(5)
+	failure := errors.New("storage failed")
+	svc.readOnlyBindings = unavailableStockStore{store, failure}
+	adapter.err = upstream.ErrDeliveryContractChanged
+	if _, err := svc.SyncGmailStock(); err != failure {
+		t.Fatalf("write failure masked: %v", err)
+	}
+}
