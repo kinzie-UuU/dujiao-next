@@ -44,6 +44,14 @@ func (s *Service) SetMarkupReapplier(r MarkupReapplier) {
 	s.markupReapplier = r
 }
 
+func supportedProtocol(protocol string) bool {
+	switch protocol {
+	case constants.ConnectionProtocolUUUAIGC, constants.ConnectionProtocolNewzoe, constants.ConnectionProtocolFangfang:
+		return true
+	}
+	return false
+}
+
 // Create 创建连接
 func (s *Service) Create(input CreateInput) (*siteconnectiondomain.Connection, error) {
 	if strings.TrimSpace(input.Name) == "" || strings.TrimSpace(input.BaseURL) == "" || egress.BlockedURL(input.BaseURL) || egress.BlockedURL(input.CallbackURL) {
@@ -56,6 +64,9 @@ func (s *Service) Create(input CreateInput) (*siteconnectiondomain.Connection, e
 	protocol := strings.TrimSpace(input.Protocol)
 	if protocol == "" {
 		protocol = constants.ConnectionProtocolUUUAIGC
+	}
+	if !supportedProtocol(protocol) {
+		return nil, siteconnectioncontract.ErrInvalid
 	}
 
 	encryptedSecret, err := crypto.Encrypt(s.encryptKey, input.ApiSecret)
@@ -113,6 +124,9 @@ func (s *Service) Update(id uint, input UpdateInput) (*siteconnectiondomain.Conn
 		return nil, siteconnectioncontract.ErrInvalid
 	}
 
+	if protocol := strings.TrimSpace(input.Protocol); protocol != "" && !supportedProtocol(protocol) {
+		return nil, siteconnectioncontract.ErrInvalid
+	}
 	// 记录定价配置旧值，用于判断本次保存是否需要重算已映射商品的本地售价。
 	prevExchangeRate := conn.ExchangeRate
 	prevMarkupPercent := conn.PriceMarkupPercent

@@ -85,24 +85,28 @@ checks that every registered route is covered.
 
 For upstream requests and fulfillment callbacks, send `UuUAiGC-Api-Key`,
 `UuUAiGC-Timestamp` and `UuUAiGC-Signature`. Channels use `UuUAiGC-Channel-Key`,
-`UuUAiGC-Channel-Timestamp` and `UuUAiGC-Channel-Signature`. Receivers still accept a
-complete set with the legacy prefix. Mixed, incomplete and repeated fields are rejected.
-The signature, timestamp window and replay checks are unchanged across both sets.
+`UuUAiGC-Channel-Timestamp` and `UuUAiGC-Channel-Signature`. Send one complete set.
+Mixed, incomplete, retired and repeated fields are rejected. Signature computation,
+the timestamp window and replay protection are unchanged. Each outbound request
+uses the current headers without negotiation or fallback. Remove the obsolete
+header-origin environment settings and verify both directions with each peer
+before upgrading, including pending callbacks. Other providers retain their own
+authentication formats.
 
-Outgoing requests keep the legacy headers by default, including for existing
-`uuuaigc` connections. Once a peer confirms support, set its exact HTTPS origin
-for the appropriate role on the API and worker processes.
+### Upgrading existing installations
 
-```sh
-export UUUAIGC_SUPPLIER_HEADER_ORIGINS=https://supplier.example,https://partner.example:8443
-export UUUAIGC_CALLBACK_HEADER_ORIGINS=https://downstream.example
-export UUUAIGC_CHANNEL_HEADER_ORIGINS=https://bot.example
-```
+Back up and verify the database before upgrading. With writes stopped, check
+stored connection protocols and the SQL column default. Migrate a retired
+standard connection to `uuuaigc` only after the peer supports the current
+headers. Keep unverified connections offline. Startup preserves existing SQL
+defaults. New standard connections use `uuuaigc`.
 
-Each entry covers all paths at that host and port. Omit credentials, wildcards,
-paths, queries and fragments. Port 443 is the default. Each request uses one set,
-with no negotiation probe or retry under another prefix. To revert, remove the
-origin and restart the affected processes.
+Set `database.dsn` or `DATABASE_DSN` to the verified database path. On an
+unconfigured SQLite installation the server allows a fresh directory or a
+nonempty regular `./db/uuuaigc.db` with its SQLite sidecar files. An ambiguous
+directory stops startup. Restore older backups offline, including the matching
+SQLite journal files, and verify the selected path before starting any writer.
+Set `app.totp_issuer` to `UuUAiGC` for the new default, preserving custom issuers.
 
 ## Build Tags
 

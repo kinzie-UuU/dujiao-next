@@ -25,14 +25,14 @@ func (f botEndpointFixture) FindActiveByChannelType(string) (*channeldomain.Clie
 	return f.client, nil
 }
 
-func TestBotNotifyKeepsLegacyHeadersForUnconfirmedChannels(t *testing.T) {
+func TestBotNotifyUsesCurrentChannelHeaders(t *testing.T) {
 	var calls atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		calls.Add(1)
 		key, stamp, sig, ok := upstream.ReadChannelHeaders(req.Header)
 		ts, err := upstream.ParseTimestamp(stamp)
 		body, bodyErr := io.ReadAll(req.Body)
-		if !ok || key != "synthetic" || req.Header.Get("Dujiao-Next-Channel-Key") != key || err != nil || bodyErr != nil ||
+		if !ok || key != "synthetic" || req.Header.Get("UuUAiGC-Channel-Key") != key || err != nil || bodyErr != nil ||
 			!upstream.Verify("bot-secret", req.Method, req.URL.Path, sig, ts, body) {
 			t.Error("unexpected notification signature or header family")
 		}

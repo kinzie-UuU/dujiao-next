@@ -3,11 +3,8 @@
 # 首次启动前必须把下面三个占位密钥替换为彼此不同的强随机值，否则服务会拒绝启动。
 # 可分别执行三次：openssl rand -hex 32
 #
-# 仅对明确支持新签名头的 HTTPS 对端设置进程环境变量，示例见 README 的 Signed integration headers。
-# 以下示例不属于 YAML 配置。未登记的对端沿用原签名头。
-# UUUAIGC_SUPPLIER_HEADER_ORIGINS=https://supplier.example
-# UUUAIGC_CALLBACK_HEADER_ORIGINS=https://downstream.example
-# UUUAIGC_CHANNEL_HEADER_ORIGINS=https://bot.example
+# 标准站点、回调和渠道只使用 UuUAiGC 签名头，升级前请确认对端已同步。
+# 恢复已有数据库后请核准 database.dsn 或 DATABASE_DSN 再启动。
 
 app:
   secret_key: your-secret-key-change-in-production-please # 务必修改，用于 AES-256 加密敏感数据

@@ -179,6 +179,16 @@ func TestConnectionNewProtocolAndRetiredDestinations(t *testing.T) {
 	if err != nil || conn.Protocol != "uuuaigc" {
 		t.Fatalf("new connection protocol: %v", err)
 	}
+	for _, protocol := range []string{"dujiao-next", "unknown"} {
+		bad := valid
+		bad.Protocol = protocol
+		if _, err := svc.Create(bad); err != siteconnectioncontract.ErrInvalid {
+			t.Fatal("unsupported protocol on create")
+		}
+		if _, err := svc.Update(conn.ID, siteconnectionapp.UpdateInput{Protocol: protocol}); err != siteconnectioncontract.ErrInvalid {
+			t.Fatal("unsupported protocol on update")
+		}
+	}
 	for _, url := range []string{"https://www.dujiaopay.com", "https://dujiao.ymd.cc/"} {
 		bad := valid
 		bad.BaseURL = url

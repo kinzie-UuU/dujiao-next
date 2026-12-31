@@ -23,10 +23,7 @@ func TestClientSendsSignedCallback(t *testing.T) {
 }
 
 func checkSignedCallback(t *testing.T, confirmed bool) {
-	prefix := "Dujiao-Next-"
-	if confirmed {
-		prefix = "UuUAiGC-"
-	}
+	const prefix = "UuUAiGC-"
 	const secret = "downstream-secret"
 	server := httptest.NewTLSServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		body, err := io.ReadAll(request.Body)

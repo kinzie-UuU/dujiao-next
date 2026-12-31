@@ -190,7 +190,7 @@ func NewAdapter(conn *siteconnectiondomain.Connection, uploadsDir string) (Adapt
 		return newFangfangAdapter(conn)
 	case constants.ConnectionProtocolNewzoe:
 		return newNewzoeAdapter(conn)
-	case constants.ConnectionProtocolUUUAIGC, constants.ConnectionProtocolLegacy:
+	case constants.ConnectionProtocolUUUAIGC:
 		return NewUUUAIGCAdapter(conn, uploadsDir), nil
 	default:
 		return nil, fmt.Errorf("unsupported protocol: %s", conn.Protocol)
