@@ -187,13 +187,13 @@ func (a *fangfangAdapter) reviewedProducts(ctx context.Context, onlyID uint) ([]
 				line = strings.TrimPrefix(strings.Join(strings.Fields(line), ""), "📌")
 				if strings.HasPrefix(line, "格式") {
 					if line != "格式：电子邮件|通过GPT|2FA|万能钥匙" {
-						return nil, errors.New("unexpected Plus delivery fields")
+						return nil, ErrDeliveryContractChanged
 					}
 					formats++
 				}
 			}
 			if formats != 1 || !strings.HasSuffix(strings.TrimSpace(p.Name), "ChatGPT Plus Apple Pay 带 Passkey 30D - 全面保修") {
-				return nil, errors.New("unexpected Plus delivery contract")
+				return nil, ErrDeliveryContractChanged
 			}
 		}
 		if p.ID == FangfangGmailVIPProductID {
@@ -201,7 +201,7 @@ func (a *fangfangAdapter) reviewedProducts(ctx context.Context, onlyID uint) ([]
 			switch strings.Join(strings.Fields(format), "") {
 			case "格式：Gmail|密码|双重验证", "格式：Gmail|pass|2FA":
 			default:
-				return nil, errors.New("unexpected Fang Fang Gmail VIP delivery format")
+				return nil, ErrDeliveryContractChanged
 			}
 		}
 		price, err := fangfangAmount(p.Price.Amount, false)

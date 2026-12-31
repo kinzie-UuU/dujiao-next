@@ -16,6 +16,9 @@ import (
 
 // 上游商品状态相关哨兵错误（adapter 层归一化）
 var (
+	// ErrDeliveryContractChanged identifies a different product under a reviewed ID.
+	// It never includes vendor text, account fields or a response body.
+	ErrDeliveryContractChanged = errors.New("supplier delivery contract changed")
 	// ErrUpstreamProductDeleted 上游商品已被软删除（不再存在）
 	ErrUpstreamProductDeleted = errors.New("upstream product deleted")
 	// ErrUpstreamProductUnavailable 上游商品已下架（仍然存在但不可购）

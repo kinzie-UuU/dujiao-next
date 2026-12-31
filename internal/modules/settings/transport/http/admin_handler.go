@@ -1,7 +1,10 @@
 package settingshttp
 
 import (
+	"errors"
 	"strings"
+
+	"uuuaigc.com/api/internal/shared/egress"
 
 	"uuuaigc.com/api/internal/cache"
 	"uuuaigc.com/api/internal/constants"
@@ -91,6 +94,10 @@ func (h *AdminHandler) Update(c *gin.Context) {
 	}
 
 	result, err := h.settings.UpdateWithEffects(key, req.Value)
+	if errors.Is(err, egress.ErrBlocked) {
+		ginutil.RespondError(c, response.CodeBadRequest, "error.bad_request", nil)
+		return
+	}
 	if err != nil {
 		ginutil.RespondError(c, response.CodeInternal, "error.settings_save_failed", err)
 		return

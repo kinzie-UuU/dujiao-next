@@ -320,13 +320,13 @@ func (s *Service) SyncAllStock(cfg settingsintegration.UpstreamSyncConfig) error
 		// Redis 不可用时降级为直接执行
 	} else if !locked {
 		logger.Debugw("sync_stock_skip_already_running")
-		return nil
+		return gmailErr
 	}
 	defer cache.Del(ctx, lockKey)
 
 	mappings, err := s.mappings.ListAllActive()
 	if err != nil {
-		return err
+		return errors.Join(err, gmailErr)
 	}
 	if len(mappings) == 0 {
 		return gmailErr
@@ -807,9 +807,13 @@ func (s *Service) syncGmailStock(productID uint) (int, error) {
 	}
 	started := time.Now().UTC()
 	closeStock := func(reason string) (int, error) {
-		_, err := store.PublishGmailStock(*binding, 0, binding.UpstreamPrice, started, time.Time{})
+		remaining, err := store.PublishGmailStock(*binding, 0, binding.UpstreamPrice, started, time.Time{})
 		if err != nil {
 			return 0, err
+		}
+		hold := &mappingcontract.StockHold{ProductID: productID, Reason: reason}
+		if remaining == 0 && hold.CanAwaitNextSync() {
+			return 0, hold
 		}
 		// Only the stock job needs the failure category. Order checks still
 		// return the generic out-of-stock result, without supplier details.
@@ -829,19 +833,30 @@ func (s *Service) syncGmailStock(productID uint) (int, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
 	p, err := adapter.GetProduct(ctx, binding.UpstreamProductID)
-	if err != nil {
+	// Recognize only the adapter's exact outcomes. A joined or unexpected
+	// failure must not be mistaken for a completed stock observation.
+	switch err {
+	case nil:
+	case upstream.ErrDeliveryContractChanged:
+		return closeStock(mappingcontract.HoldDeliveryContract)
+	case upstream.ErrUpstreamProductUnavailable:
+		return closeStock(mappingcontract.HoldProductMissing)
+	default:
 		return closeStock("catalog read failed")
 	}
 	if p == nil || !p.IsActive || p.ID != policy.UpstreamID || p.Currency != "USD" || len(p.SKUs) != 1 {
 		return closeStock("invalid product")
 	}
 	sku := p.SKUs[0]
-	price, err := decimal.NewFromString(sku.PriceAmount)
-	if err != nil || !price.IsPositive() || price.GreaterThan(decimal.RequireFromString(policy.MaxUSD)) {
-		return closeStock("price outside policy")
-	}
 	if sku.ID != policy.UpstreamID || sku.SKUCode != policy.SupplierProductID || !sku.IsActive || sku.StockQuantity < 0 {
 		return closeStock("invalid SKU")
+	}
+	price, err := decimal.NewFromString(sku.PriceAmount)
+	if err != nil || !price.IsPositive() {
+		return closeStock("invalid price")
+	}
+	if price.GreaterThan(decimal.RequireFromString(policy.MaxUSD)) {
+		return closeStock(mappingcontract.HoldPriceCap)
 	}
 	return store.PublishGmailStock(*binding, sku.StockQuantity, price.String(), started, conn.UpdatedAt)
 }

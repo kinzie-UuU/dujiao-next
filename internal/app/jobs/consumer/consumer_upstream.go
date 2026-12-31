@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"uuuaigc.com/api/internal/logger"
+	mappingcontract "uuuaigc.com/api/internal/modules/catalog/mapping/contract"
 	backupservice "uuuaigc.com/api/internal/modules/procurement/backupservice"
 	backupgormstore "uuuaigc.com/api/internal/modules/procurement/backupservice/infrastructure/gormstore"
 	"uuuaigc.com/api/internal/platform/database/gormdb"
@@ -16,17 +17,47 @@ import (
 )
 
 // handleUpstreamSyncStock 处理上游库存同步任务。
-func (c *Consumer) handleUpstreamSyncStock(_ context.Context, _ *asynq.Task) error {
+func (c *Consumer) handleUpstreamSyncStock(_ context.Context, task *asynq.Task) error {
 	if c == nil || c.ProductMappingService == nil {
 		logger.Debugw("worker_upstream_sync_stock_skip_nil", "consumer_nil", c == nil)
 		return nil
 	}
 	cfg, _ := c.SettingService.GetUpstreamSyncConfig("5m")
-	if err := c.ProductMappingService.SyncAllStock(cfg); err != nil {
-		logger.Warnw("worker_upstream_sync_stock_failed", "error", err)
-		return err
+	return stockSyncResult(task, c.ProductMappingService.SyncAllStock(cfg))
+}
+
+func stockSyncResult(task *asynq.Task, err error) error {
+	if err == nil {
+		return nil
 	}
-	return nil
+	if task != nil && task.Type() == queue.TaskUpstreamSyncStock && len(task.Payload()) == 0 && reportStockHolds(err) {
+		// Revalidate at the next scheduled sync. Immediate whole-catalog
+		// retries cannot correct an unchanged supplier contract or price.
+		return nil
+	}
+	logger.Warnw("worker_upstream_sync_stock_failed", "error", err)
+	return err
+}
+
+// errors.As alone would consume unrelated failures in the same sync.
+func reportStockHolds(err error) bool {
+	switch e := err.(type) {
+	case interface{ Unwrap() []error }:
+		children := e.Unwrap()
+		onlyHolds := len(children) > 0
+		for _, child := range children {
+			if !reportStockHolds(child) {
+				onlyHolds = false
+			}
+		}
+		return onlyHolds
+	case *mappingcontract.StockHold:
+		if e.CanAwaitNextSync() {
+			logger.Warnw("worker_upstream_stock_hold", "product_id", e.ProductID, "reason", e.Reason)
+			return true
+		}
+	}
+	return false
 }
 
 // handleProcurementSubmit 处理采购单提交上游任务。

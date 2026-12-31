@@ -68,10 +68,17 @@ func blocked(u *url.URL) bool {
 				return true
 			}
 		}
+	case "resolve":
+		return u.Scheme == "tg" && retiredTelegramHandle(u.Query().Get("domain"))
 	case "t.me", "telegram.me", "www.telegram.me", "www.t.me":
-		return strings.HasPrefix(p, "/dujiaoka/") || strings.HasPrefix(p, "/dujiaonext_official/")
+		name, _, _ := strings.Cut(strings.TrimPrefix(p, "/"), "/")
+		return retiredTelegramHandle(name)
 	}
 	return false
+}
+
+func retiredTelegramHandle(name string) bool {
+	return strings.EqualFold(name, "dujiaoka") || strings.EqualFold(name, "dujiaonext_official")
 }
 
 // Guard also runs on each redirect, before DNS lookup or connection reuse.

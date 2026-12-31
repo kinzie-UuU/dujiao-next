@@ -2,7 +2,9 @@ package settingsapp
 
 import (
 	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/internal/constants"
 	settingscontract "uuuaigc.com/api/internal/modules/settings/contract"
+	"uuuaigc.com/api/internal/shared/egress"
 	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
@@ -73,6 +75,12 @@ func (s *Service) UpdateWithEffects(key string, value map[string]interface{}) (U
 		return UpdateResult{}, nil
 	}
 	normalized := s.registry.Normalize(key, jsonmap.JSON(value))
+
+	if key == constants.SettingKeySiteConfig || key == constants.SettingKeyNavConfig || key == constants.SettingKeyHomeAnnouncement {
+		if _, blocked, err := egress.PublicConfig(normalized); err != nil || blocked {
+			return UpdateResult{}, egress.ErrBlocked
+		}
+	}
 
 	stored, err := s.repo.Upsert(key, normalized)
 	if err != nil {

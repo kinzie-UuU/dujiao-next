@@ -10,6 +10,7 @@ import (
 	"uuuaigc.com/api/internal/constants"
 	reseller "uuuaigc.com/api/internal/modules/reseller/contract"
 	"uuuaigc.com/api/internal/platform/http/response"
+	"uuuaigc.com/api/internal/shared/egress"
 	"uuuaigc.com/api/internal/shared/jsonmap"
 	"uuuaigc.com/api/internal/version"
 
@@ -139,9 +140,7 @@ func (h *Handler) GetConfig(c *gin.Context) {
 
 	var cached map[string]interface{}
 	if hit, err := h.cache.GetJSON(c.Request.Context(), cacheKey, &cached); err == nil && hit {
-		cached["server_time"] = time.Now().UnixMilli()
-		cached["app_version"] = version.Version
-		response.Success(c, cached)
+		h.respond(c, cached, "")
 		return
 	}
 
@@ -235,7 +234,19 @@ func (h *Handler) GetConfig(c *gin.Context) {
 		data["tenant"] = map[string]interface{}{"mode": "main", "host": tenant.Host}
 	}
 
-	_ = h.cache.SetJSON(c.Request.Context(), cacheKey, data, publicConfigCacheTTL)
+	h.respond(c, data, cacheKey)
+}
+
+// Review cache hits as well as new values after all tenant overrides.
+func (h *Handler) respond(c *gin.Context, input map[string]any, cacheKey string) {
+	data, _, err := egress.PublicConfig(input)
+	if err != nil {
+		ginutil.RespondError(c, response.CodeInternal, "error.config_fetch_failed", err)
+		return
+	}
+	if cacheKey != "" {
+		_ = h.cache.SetJSON(c.Request.Context(), cacheKey, data, publicConfigCacheTTL)
+	}
 	data["server_time"] = time.Now().UnixMilli()
 	data["app_version"] = version.Version
 	response.Success(c, data)

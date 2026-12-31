@@ -12,12 +12,14 @@ import (
 
 	"uuuaigc.com/api/internal/constants"
 	settingsapp "uuuaigc.com/api/internal/modules/settings/application"
+	"uuuaigc.com/api/internal/shared/egress"
 	"uuuaigc.com/api/internal/shared/jsonmap"
 )
 
 type adminSettingsStub struct {
 	value       jsonmap.JSON
 	updateCalls int
+	updateErr   error
 }
 
 func (s *adminSettingsStub) GetByKey(string) (jsonmap.JSON, error) {
@@ -26,7 +28,7 @@ func (s *adminSettingsStub) GetByKey(string) (jsonmap.JSON, error) {
 
 func (s *adminSettingsStub) UpdateWithEffects(string, map[string]interface{}) (settingsapp.UpdateResult, error) {
 	s.updateCalls++
-	return settingsapp.UpdateResult{}, nil
+	return settingsapp.UpdateResult{}, s.updateErr
 }
 
 func (s *adminSettingsStub) InvalidateCallbackRoutesCache() {}
@@ -106,5 +108,19 @@ func TestAdminCallbackRoutesHideObsoleteFields(t *testing.T) {
 	body := recorder.Body.String()
 	if !strings.Contains(body, "/api/custom/stripe") || strings.Contains(body, "retired_webhook") || strings.Contains(body, "/api/obsolete") || stub.updateCalls != 0 {
 		t.Fatalf("unsupported callback routes must be hidden without changing storage: %s", body)
+	}
+}
+
+func TestAdminHandlerReturnsBadRequestForBlockedSiteDestination(t *testing.T) {
+	recorder := httptest.NewRecorder()
+	ctx, _ := gin.CreateTestContext(recorder)
+	ctx.Request = httptest.NewRequest(http.MethodPut, "/api/v1/admin/settings", strings.NewReader(`{"key":"site_config","value":{"enabled":true}}`))
+	stub := &adminSettingsStub{updateErr: egress.ErrBlocked}
+	NewAdminHandler(stub).Update(ctx)
+	var body struct {
+		StatusCode int `json:"status_code"`
+	}
+	if err := json.Unmarshal(recorder.Body.Bytes(), &body); err != nil || body.StatusCode != 400 || stub.updateCalls != 1 {
+		t.Fatalf("blocked destination response: %v %s", err, recorder.Body.String())
 	}
 }
