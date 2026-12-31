@@ -48,8 +48,8 @@ it('tests and edits a live supplier without toggling its status', async () => {
 it('creates UuUAiGC connections and preserves the saved protocol on edit', async () => {
   const path = '/api/v1/admin/site-connections'
   const writes: Array<[string, string, string]> = []
-  const connections = ['dujiao-next', 'uuuaigc'].map((protocol, i) => ({
-    id: i + 1, protocol, name: 'Store ' + i, base_url: 'https://example.org', api_key: 'fixture',
+  const connections = ['dujiao-next', 'uuuaigc', '', undefined].map((protocol, i) => ({
+    id: i + 1, protocol, status: 'active', name: 'Store ' + i, base_url: 'https://example.org', api_key: 'fixture',
   }))
   vi.stubGlobal('fetch', async (input: string, options: RequestInit) => {
     const url = new URL(input, 'http://localhost')
@@ -82,8 +82,10 @@ it('creates UuUAiGC connections and preserves the saved protocol on edit', async
     expect(trigger.hasAttribute('disabled')).toBe(true)
     expect(trigger.textContent).toContain('API')
     expect(trigger.textContent).not.toContain('dujiao-next')
+    const expected = connection.protocol || 'uuuaigc'
+    if (expected === 'uuuaigc') expect(trigger.textContent).toContain('UuUAiGC API')
     await submit(form)
-    expect(writes[index]).toEqual(['PUT', path + '/' + connection.id, connection.protocol])
+    expect(writes[index]).toEqual(['PUT', path + '/' + connection.id, expected])
   }
   const form = await open('siteConnections.createButton')
   expect(form.querySelector('button[role="combobox"]')?.textContent).toContain('UuUAiGC API')
@@ -94,6 +96,6 @@ it('creates UuUAiGC connections and preserves the saved protocol on edit', async
   }
   await nextTick()
   await submit(form)
-  expect(writes[2]).toEqual(['POST', path, 'uuuaigc'])
-  expect(writes).toHaveLength(3)
+  expect(writes[connections.length]).toEqual(['POST', path, 'uuuaigc'])
+  expect(writes).toHaveLength(connections.length + 1)
 })

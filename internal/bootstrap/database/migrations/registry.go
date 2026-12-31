@@ -1,6 +1,9 @@
 package migrations
 
 import (
+	"slices"
+
+	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 	affiliatedomain "uuuaigc.com/api/internal/modules/affiliate/domain"
 	apicredentialdomain "uuuaigc.com/api/internal/modules/apicredential/domain"
@@ -39,10 +42,43 @@ import (
 	"uuuaigc.com/api/internal/platform/database/gormdb"
 )
 
+// Changing an existing SQLite default would make GORM rebuild the table,
+// losing custom indexes, triggers and the sequence high-water mark. Only the
+// migration view skips an existing protocol column. Inserts use Connection.
+type existingSiteConnection struct {
+	siteconnectiondomain.Connection
+	Protocol string `gorm:"-:migration"`
+}
+
+func siteConnectionSchema(db *gorm.DB) (any, error) {
+	model := &siteconnectiondomain.Connection{}
+	m := db.Migrator()
+	tables, err := m.GetTables()
+	if err != nil {
+		return nil, err
+	}
+	if slices.Contains(tables, model.TableName()) {
+		columns, err := m.ColumnTypes(model)
+		if err != nil {
+			return nil, err
+		}
+		for _, column := range columns {
+			if column.Name() == "protocol" {
+				return &existingSiteConnection{}, nil
+			}
+		}
+	}
+	return model, nil
+}
+
 // AutoMigrate owns the application-wide schema registry and ordered data migrations.
 func AutoMigrate() error {
 	db := gormdb.DB
 	if err := validateProcurementLocalOrderUniqueness(); err != nil {
+		return err
+	}
+	connection, err := siteConnectionSchema(db)
+	if err != nil {
 		return err
 	}
 	if err := db.AutoMigrate(
@@ -87,7 +123,7 @@ func AutoMigrate() error {
 		&contentdomain.Banner{},
 		&settingsstore.SettingRecord{},
 		&apicredentialdomain.ApiCredential{},
-		&siteconnectiondomain.Connection{},
+		connection,
 		&mappingdomain.Mapping{},
 		&mappingdomain.SKUMapping{},
 		&mappingdomain.ReadOnlyBinding{},
