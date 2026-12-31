@@ -38,16 +38,13 @@ func TestDownloadImageRestrictsHostAndSize(t *testing.T) {
 }
 
 func TestSignedRequestsNeverFollowRedirects(t *testing.T) {
-	for _, protocol := range []string{"uuuaigc", "dujiao-next"} {
-		adapter, err := NewAdapter(&siteconnectiondomain.Connection{BaseURL: "https://supplier.example.test", Protocol: protocol}, t.TempDir())
-		if _, ok := adapter.(*UUUAIGCAdapter); err != nil || !ok {
-			t.Errorf("adapter compatibility: %v", err)
-		}
+	if a, err := NewAdapter(&siteconnectiondomain.Connection{BaseURL: "https://supplier.example.test", Protocol: "dujiao-next"}, t.TempDir()); err == nil || a != nil {
+		t.Fatal("retired protocol accepted")
 	}
 	redirected := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { t.Error("forwarded signed request"); w.WriteHeader(403) }))
 	defer redirected.Close()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("Dujiao-Next-Api-Key") != "synthetic" || r.Header.Get(HeaderApiKey) != "" {
+		if r.Header.Get(HeaderApiKey) != "synthetic" || r.Header.Get("Dujiao-Next-Api-Key") != "" {
 			t.Error("missing expected supplier header")
 		}
 		http.Redirect(w, r, redirected.URL, http.StatusTemporaryRedirect)
@@ -72,38 +69,34 @@ func TestExistingConnectionRejectsRetiredCallback(t *testing.T) {
 }
 
 func TestSupplierCreatesOrderOnceWithConfirmedHeaderFamily(t *testing.T) {
-	for _, protocol := range []string{"uuuaigc", "dujiao-next"} {
-		for _, confirmed := range []bool{false, true} {
-			var calls atomic.Int32
-			server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				calls.Add(1)
-				expected := "Dujiao-Next-Api-Key"
-				if confirmed {
-					expected = "UuUAiGC-Api-Key"
-				}
-				key, stamp, signature, ok := ReadAPIHeaders(r.Header)
-				ts, err := ParseTimestamp(stamp)
-				body, readErr := io.ReadAll(r.Body)
-				if !ok || r.Header.Get(expected) != key || key != "synthetic" || err != nil || readErr != nil || !Verify("fixture", r.Method, r.URL.Path, signature, ts, body) {
-					t.Error("unexpected supplier request authentication")
-				}
-				w.WriteHeader(http.StatusUnauthorized)
-			}))
-			t.Setenv("UUUAIGC_SUPPLIER_HEADER_ORIGINS", "")
-			if confirmed {
-				t.Setenv("UUUAIGC_SUPPLIER_HEADER_ORIGINS", server.URL)
+	const protocol = "uuuaigc"
+	for _, confirmed := range []bool{false, true} {
+		var calls atomic.Int32
+		server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			calls.Add(1)
+			const expected = HeaderApiKey
+			key, stamp, signature, ok := ReadAPIHeaders(r.Header)
+			ts, err := ParseTimestamp(stamp)
+			body, readErr := io.ReadAll(r.Body)
+			if !ok || r.Header.Get(expected) != key || key != "synthetic" || err != nil || readErr != nil || !Verify("fixture", r.Method, r.URL.Path, signature, ts, body) {
+				t.Error("unexpected supplier request authentication")
 			}
-			a, err := NewAdapter(&siteconnectiondomain.Connection{BaseURL: server.URL, Protocol: protocol, ApiKey: "synthetic", ApiSecret: "fixture"}, t.TempDir())
-			if err != nil {
-				server.Close()
-				t.Fatal("cannot construct adapter")
-			}
-			a.(*UUUAIGCAdapter).client = server.Client()
-			_, err = a.CreateOrder(t.Context(), CreateUpstreamOrderReq{SKUID: 1, Quantity: 1})
+			w.WriteHeader(http.StatusUnauthorized)
+		}))
+		t.Setenv("UUUAIGC_SUPPLIER_HEADER_ORIGINS", "")
+		if confirmed {
+			t.Setenv("UUUAIGC_SUPPLIER_HEADER_ORIGINS", server.URL)
+		}
+		a, err := NewAdapter(&siteconnectiondomain.Connection{BaseURL: server.URL, Protocol: protocol, ApiKey: "synthetic", ApiSecret: "fixture"}, t.TempDir())
+		if err != nil {
 			server.Close()
-			if err == nil || calls.Load() != 1 {
-				t.Fatal("authentication rejection must not trigger an order retry")
-			}
+			t.Fatal("cannot construct adapter")
+		}
+		a.(*UUUAIGCAdapter).client = server.Client()
+		_, err = a.CreateOrder(t.Context(), CreateUpstreamOrderReq{SKUID: 1, Quantity: 1})
+		server.Close()
+		if err == nil || calls.Load() != 1 {
+			t.Fatal("authentication rejection must not trigger an order retry")
 		}
 	}
 }

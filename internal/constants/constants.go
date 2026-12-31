@@ -408,7 +408,6 @@ const (
 // 对接协议类型常量
 const (
 	ConnectionProtocolUUUAIGC  = "uuuaigc"
-	ConnectionProtocolLegacy   = "dujiao-next"
 	ConnectionProtocolNewzoe   = "newzoe"
 	ConnectionProtocolFangfang = "fangfang-readonly"
 )

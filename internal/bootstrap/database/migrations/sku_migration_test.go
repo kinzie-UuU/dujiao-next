@@ -685,7 +685,7 @@ func TestSiteConnectionUpgradePreservesExistingProtocolColumn(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	want := []string{constants.ConnectionProtocolLegacy, constants.ConnectionProtocolUUUAIGC, constants.ConnectionProtocolFangfang, constants.ConnectionProtocolNewzoe}
+	want := []string{"dujiao-next", constants.ConnectionProtocolUUUAIGC, constants.ConnectionProtocolFangfang, constants.ConnectionProtocolNewzoe}
 	for _, protocol := range want {
 		if err := db.Exec("INSERT INTO site_connections(name,base_url,api_key,api_secret,protocol) VALUES(?,?,?,?,?)", protocol, "https://example.org", "key", "fixture", protocol).Error; err != nil {
 			t.Fatal(err)

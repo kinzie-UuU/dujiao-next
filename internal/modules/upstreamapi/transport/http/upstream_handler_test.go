@@ -320,7 +320,7 @@ func TestCallbackSingleSignedHeaderFamily(t *testing.T) {
 			c, _ := gin.CreateTestContext(rec)
 			c.Request = req
 			h.HandleCallback(c)
-			if rec.Code != 200 || orders.handled != (tc == "valid") {
+			if rec.Code != 200 || orders.handled != (tc == "valid" && prefix == "UuUAiGC-") {
 				t.Fatalf("unexpected callback disposition for %s %s", prefix, tc)
 			}
 		}

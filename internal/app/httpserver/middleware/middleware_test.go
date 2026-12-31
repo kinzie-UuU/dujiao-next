@@ -288,8 +288,8 @@ func TestUpstreamSignedHeadersShareReplayReservation(t *testing.T) {
 		want   int
 	}{
 		{"mixed", stamp, 401}, {"duplicate", stamp, 401},
-		{"legacy", stamp, 204}, {"current", stamp, 409},
-		{"current", stamp + 1, 204}, {"legacy", stamp + 1, 409},
+		{"legacy", stamp, 401}, {"current", stamp, 204}, {"current", stamp, 409},
+		{"current", stamp + 1, 204}, {"legacy", stamp + 1, 401}, {"current", stamp + 1, 409},
 	} {
 		req := signedUpstreamRequest(http.MethodPost, path, tc.stamp)
 		switch tc.family {
@@ -347,7 +347,9 @@ func TestChannelSignedHeadersAcceptOnlyOneVerifiedSet(t *testing.T) {
 			want := 401
 			switch tc {
 			case "valid":
-				want = 204
+				if prefix == "UuUAiGC-Channel-" {
+					want = 204
+				}
 			case "mixed":
 				for _, p := range []string{"UuUAiGC-Channel-", "Dujiao-Next-Channel-"} {
 					req.Header.Set(p+"Key", "synthetic")

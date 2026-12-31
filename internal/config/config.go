@@ -303,15 +303,45 @@ type ResellerConfig struct {
 	SettlementConfirmDays int `mapstructure:"settlement_confirm_days"`
 }
 
-// Existing installations without an explicit DSN must never switch to an
-// empty database on upgrade. Leave any existing path (even a broken link)
-// untouched. A configured DSN always takes precedence over this default.
-func defaultSQLiteDSN() string {
-	const legacy = "./db/dujiao.db"
-	if _, err := os.Lstat(legacy); !os.IsNotExist(err) {
-		return legacy
+// Only infer a SQLite path on fresh installs or unambiguous current layouts.
+// An explicit DSN takes precedence. Never guess between files during an upgrade.
+func defaultSQLiteDSN() (string, error) {
+	const path = "./db/uuuaigc.db"
+	dir, err := os.Lstat("./db")
+	if os.IsNotExist(err) {
+		return path, nil
 	}
-	return "./db/uuuaigc.db"
+	if err != nil {
+		return "", err
+	}
+	if !dir.IsDir() {
+		return "", fmt.Errorf("expected a local database directory")
+	}
+	entries, err := os.ReadDir("./db")
+	if err != nil {
+		return "", err
+	}
+	found := false
+	for _, entry := range entries {
+		info, err := entry.Info()
+		if err != nil {
+			return "", err
+		}
+		if !info.Mode().IsRegular() {
+			return "", fmt.Errorf("unexpected database directory entry")
+		}
+		switch entry.Name() {
+		case "uuuaigc.db":
+			found = info.Size() > 0
+		case "uuuaigc.db-wal", "uuuaigc.db-shm", "uuuaigc.db-journal":
+		default:
+			return "", fmt.Errorf("ambiguous database directory, verify the existing database and set database.dsn")
+		}
+	}
+	if len(entries) > 0 && !found {
+		return "", fmt.Errorf("missing or empty database, verify database.dsn before starting")
+	}
+	return path, nil
 }
 
 // Load 从 config.yml 加载配置
@@ -336,7 +366,7 @@ func Load() *Config {
 	viper.SetDefault("log.max_age_days", 30)
 	viper.SetDefault("log.compress", true)
 	viper.SetDefault("database.driver", "sqlite")
-	viper.SetDefault("database.dsn", defaultSQLiteDSN())
+	viper.SetDefault("database.dsn", "")
 	viper.SetDefault("database.pool.max_open_conns", 1)
 	viper.SetDefault("database.pool.max_idle_conns", 1)
 	viper.SetDefault("database.pool.conn_max_lifetime_seconds", 0)
@@ -460,9 +490,13 @@ func Load() *Config {
 		panic(fmt.Errorf("配置解析失败: %w", err))
 	}
 
-	// Preserve custom issuers while migrating the legacy default on existing installs.
-	if strings.EqualFold(strings.TrimSpace(cfg.App.TOTPIssuer), "Dujiao-Next") {
-		cfg.App.TOTPIssuer = "UuUAiGC"
+	driver := strings.ToLower(strings.TrimSpace(cfg.Database.Driver))
+	if (driver == "" || driver == "sqlite") && strings.TrimSpace(cfg.Database.DSN) == "" {
+		dsn, err := defaultSQLiteDSN()
+		if err != nil {
+			panic(fmt.Errorf("cannot select SQLite database: %w", err))
+		}
+		cfg.Database.DSN = dsn
 	}
 	return &cfg
 }

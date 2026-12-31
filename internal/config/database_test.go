@@ -3,22 +3,59 @@ package config
 import (
 	"os"
 	"testing"
+
+	"github.com/spf13/viper"
 )
 
 func TestDatabaseDefaultRetainsExistingInstallation(t *testing.T) {
 	t.Chdir(t.TempDir())
-	if got := defaultSQLiteDSN(); got != "./db/uuuaigc.db" {
-		t.Fatalf("new install: %s", got)
+	check := func(ok bool) {
+		t.Helper()
+		path, err := defaultSQLiteDSN()
+		if ok && (err != nil || path != "./db/uuuaigc.db") || !ok && (err == nil || path != "") {
+			t.Fatalf("unexpected database selection: %q %v", path, err)
+		}
 	}
-	if err := os.Mkdir("db", 0700); err != nil {
-		t.Fatal(err)
-	}
-	for _, name := range []string{"./db/dujiao.db", "./db/uuuaigc.db"} {
-		if err := os.WriteFile(name, nil, 0600); err != nil {
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
 			t.Fatal(err)
 		}
-		if got := defaultSQLiteDSN(); got != "./db/dujiao.db" {
-			t.Fatalf("existing install changed: %s", got)
-		}
+	}
+	check(true)
+	must(os.Mkdir("db", 0700))
+	check(true)
+	must(os.WriteFile("db/dujiao.db", []byte("old"), 0600))
+	check(false)
+	must(os.WriteFile("db/uuuaigc.db", []byte("existing"), 0600))
+	check(false)
+	must(os.Remove("db/dujiao.db"))
+	check(true)
+	must(os.WriteFile("db/uuuaigc.db-wal", nil, 0600))
+	check(true)
+	must(os.Remove("db/uuuaigc.db"))
+	check(false)
+	must(os.Symlink("missing", "db/uuuaigc.db"))
+	check(false)
+	must(os.Remove("db/uuuaigc.db"))
+	must(os.WriteFile("db/uuuaigc.db", nil, 0600))
+	check(false)
+	must(os.Rename("db", "other"))
+	must(os.Symlink("other", "db"))
+	check(false)
+}
+func TestExplicitDatabaseAndIssuerTakePrecedence(t *testing.T) {
+	t.Chdir(t.TempDir())
+	viper.Reset()
+	t.Cleanup(viper.Reset)
+	if err := os.WriteFile("db", nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("DATABASE_DRIVER", "sqlite")
+	t.Setenv("DATABASE_DSN", "./custom.db")
+	t.Setenv("APP_TOTP_ISSUER", "custom")
+	cfg := Load()
+	if cfg.Database.DSN != "./custom.db" || cfg.App.TOTPIssuer != "custom" {
+		t.Fatal("explicit configuration was lost")
 	}
 }
