@@ -16,7 +16,7 @@ ASSET = 'uuuaigc-affiliate-wallet.js'
 PATHS = ('template.html', 'refresh.sh', 'runtime-assets/' + ASSET)
 LOCK = Path('/var/lock/uuuaigc-production-write.lock')
 REFRESH_LOCK = Path('/run/uuuaigc-prerender-refresh.lock')
-BACKUPS = Path('/opt/dujiao-next/backups/affiliate-wallet-persistence')
+BACKUPS = Path('/opt/uuuaigc/backups/affiliate-wallet-persistence')
 
 
 def sha(data):

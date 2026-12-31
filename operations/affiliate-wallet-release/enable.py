@@ -8,7 +8,7 @@ import sqlite3
 import subprocess
 import time
 
-APP = Path('/opt/dujiao-next')
+APP = Path('/opt/uuuaigc')
 POLICY = {'enabled': True, 'reward_mode': 'gpt_random_wallet',
           'all_products': True, 'eligible_product_ids': [], 'commission_rate': 0,
           'confirm_days': 0, 'min_withdraw_amount': 0, 'withdraw_channels': []}
@@ -19,10 +19,10 @@ PREVIOUS_POLICIES = (PREVIOUS_POLICY, dict(PREVIOUS_POLICY, all_products=False))
 
 
 def enable(expected_binary, write):
-    actual = subprocess.check_output(['docker', 'exec', 'dujiaonext-api', 'sha256sum', '/app/dujiao-next'], text=True).split()[0]
+    actual = subprocess.check_output(['docker', 'exec', 'uuuaigc-api', 'sha256sum', '/app/uuuaigc'], text=True).split()[0]
     if len(expected_binary) != 64 or actual != expected_binary:
         raise ValueError('API binary drift')
-    dbpath = APP / 'data/db/dujiao.db'
+    dbpath = APP / 'data/db/uuuaigc.db'
     db = sqlite3.connect('file:' + str(dbpath) + ('?mode=rw' if write else '?mode=ro'), uri=True)
     columns = {row[1] for row in db.execute('pragma table_info(affiliate_commissions)')}
     if not {'reward_order_amounts', 'reward_order_totals'} <= columns:
@@ -42,7 +42,7 @@ def enable(expected_binary, write):
     if write and previous != POLICY:
         backup = APP / 'backups/affiliate-wallet-20261017' / ('enable-' + str(time.time_ns()))
         backup.mkdir(parents=True, mode=0o700)
-        with sqlite3.connect(backup / 'dujiao.db') as target:
+        with sqlite3.connect(backup / 'uuuaigc.db') as target:
             db.backup(target)
         with db:
             db.execute('BEGIN IMMEDIATE')

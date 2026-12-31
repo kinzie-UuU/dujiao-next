@@ -42,5 +42,5 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            ghcr.io/kinzie-uuu/dujiao-next:secure-latest
-            ghcr.io/kinzie-uuu/dujiao-next:secure-${{ github.sha }}
+            ghcr.io/kinzie-uuu/uuuaigc-api:secure-latest
+            ghcr.io/kinzie-uuu/uuuaigc-api:secure-${{ github.sha }}

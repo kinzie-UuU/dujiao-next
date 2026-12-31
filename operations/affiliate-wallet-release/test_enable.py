@@ -19,7 +19,7 @@ class EnableTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         (self.root / 'data/db').mkdir(parents=True)
-        self.db = sqlite3.connect(self.root / 'data/db/dujiao.db')
+        self.db = sqlite3.connect(self.root / 'data/db/uuuaigc.db')
         self.addCleanup(self.db.close)
         self.db.executescript('create table settings(key text primary key,value_json text); create table products(id integer,slug text,is_active integer,deleted_at text); create table affiliate_commissions(reward_order_amounts text,reward_order_totals text,commission_type text,status text); create table payment_channels(provider_type text,is_active integer,deleted_at text); insert into payment_channels values (\'manual_qr\',1,null);')
         self.db.execute("insert into products values (99,'non-gpt-product',1,null)")
@@ -27,7 +27,7 @@ class EnableTests(unittest.TestCase):
         self.db.commit()
 
     def run_enable(self, write, digest='a' * 64):
-        with patch.object(module, 'APP', self.root), patch.object(module.subprocess, 'check_output', return_value='a' * 64 + ' /app/dujiao-next'), contextlib.redirect_stdout(io.StringIO()):
+        with patch.object(module, 'APP', self.root), patch.object(module.subprocess, 'check_output', return_value='a' * 64 + ' /app/uuuaigc'), contextlib.redirect_stdout(io.StringIO()):
             module.enable(digest, write)
 
     def test_dry_run_no_write_then_enable_idempotent(self):
@@ -37,7 +37,7 @@ class EnableTests(unittest.TestCase):
         self.run_enable(True)
         self.assertEqual(self.db.execute('select count(*) from settings').fetchone()[0], 2)
         self.assertEqual(self.db.execute('select value_json from settings where key="unrelated"').fetchone()[0], '{"enabled":false}')
-        self.assertEqual(len(list(self.root.glob('backups/*/*/dujiao.db'))), 1)
+        self.assertEqual(len(list(self.root.glob('backups/*/*/uuuaigc.db'))), 1)
 
     def seed_previous(self):
         self.db.execute('insert into settings values (?,?)', ('affiliate_config', json.dumps(module.PREVIOUS_POLICY)))
@@ -50,7 +50,7 @@ class EnableTests(unittest.TestCase):
         self.run_enable(True)
         self.run_enable(True)
         self.assertEqual(json.loads(self.db.execute("select value_json from settings where key='affiliate_config'").fetchone()[0]), module.POLICY)
-        self.assertEqual(len(list(self.root.glob('backups/*/*/dujiao.db'))), 1)
+        self.assertEqual(len(list(self.root.glob('backups/*/*/uuuaigc.db'))), 1)
 
     def test_upgrade_rejects_pending_rewards(self):
         self.seed_previous()
