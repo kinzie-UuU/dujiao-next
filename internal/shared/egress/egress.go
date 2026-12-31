@@ -2,7 +2,8 @@
 package egress
 
 import (
-	_ "embed"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"net"
 	"net/http"
@@ -13,11 +14,26 @@ import (
 	"golang.org/x/net/idna"
 )
 
-//go:embed blocked-hosts.txt
-var domains string
-
-var roots = strings.Fields(domains)
 var ErrBlocked = errors.New("outbound destination is disabled")
+
+// Match only whole DNS suffixes. The byte lengths bound hashing even for
+// deeply nested or malformed hosts. The inputs are normalized ASCII names.
+var retiredDomains = [...]struct {
+	length int
+	digest string
+}{
+	{15, "ed50d27c5615d36244a2612f2999919aa94c1cf1fcdc3c14fcabf0c2f9ec8087"},
+	{14, "cb91855b54225c4f19220ccf6e82b0f45e7c86df4ac6310510a1a733786dfdca"},
+	{12, "647c9dab6421c0602be9e7b07f6cde59e8464d8bd2a65acade19e2bedd771570"},
+	{13, "67b581370da8c1a33d78631f5a774f8d71b34a42cd60b9caf2711e0bf7357753"},
+	{13, "6d5bf2b348d13810bb0d16cb963e9489a03f7a66f1525b1033eb9b9b67b5dd2d"},
+	{17, "c6401a879995ffb7d748e580a604a3c4a72ded503ec59350d0d7f6227d9d8ec4"},
+}
+
+func fingerprint(value string) string {
+	sum := sha256.Sum256([]byte(value))
+	return hex.EncodeToString(sum[:])
+}
 
 func normalize(host string) string {
 	host = strings.TrimSpace(host)
@@ -40,8 +56,12 @@ func blockedHost(host string) bool {
 	if host == "" {
 		return true
 	}
-	for _, root := range roots {
-		if host == root || strings.HasSuffix(host, "."+root) {
+	for _, root := range retiredDomains {
+		start := len(host) - root.length
+		if start < 0 || (start > 0 && host[start-1] != '.') {
+			continue
+		}
+		if fingerprint(host[start:]) == root.digest {
 			return true
 		}
 	}
@@ -63,11 +83,12 @@ func blocked(u *url.URL) bool {
 	p := strings.ToLower(path.Clean("/"+u.Path)) + "/"
 	switch host {
 	case "github.com", "www.github.com", "api.github.com", "raw.githubusercontent.com", "codeload.github.com":
-		for _, prefix := range []string{"/", "/repos/", "/orgs/", "/users/"} {
-			if strings.HasPrefix(p, prefix+"dujiao-next/") {
-				return true
-			}
+		owner, rest, _ := strings.Cut(strings.TrimPrefix(p, "/"), "/")
+		switch owner {
+		case "repos", "orgs", "users":
+			owner, _, _ = strings.Cut(rest, "/")
 		}
+		return fingerprint(owner) == "a98775514a6e4a68385c550e39013a37db9952775f98ab1d9e2898f952dcb3da"
 	case "resolve":
 		return u.Scheme == "tg" && retiredTelegramHandle(u.Query().Get("domain"))
 	case "t.me", "telegram.me", "www.telegram.me", "www.t.me":
@@ -78,7 +99,18 @@ func blocked(u *url.URL) bool {
 }
 
 func retiredTelegramHandle(name string) bool {
-	return strings.EqualFold(name, "dujiaoka") || strings.EqualFold(name, "dujiaonext_official")
+	lower := strings.ToLower(name)
+	// Query values use EqualFold semantics. A dotted capital I, for example,
+	// lowercases to ASCII i but is not equivalent under simple case folding.
+	if !strings.EqualFold(name, lower) {
+		return false
+	}
+	switch fingerprint(lower) {
+	case "825d2feb9c3cc6ff6e12fcdbfb9ff3da39110fc478b1a4c9296ac59483746966",
+		"59052febda8efb2910a5d568667690c3b2b21b8b84bf44162d600a4fbfb06085":
+		return true
+	}
+	return false
 }
 
 // Guard also runs on each redirect, before DNS lookup or connection reuse.
