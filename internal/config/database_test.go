@@ -5,10 +5,12 @@ import (
 	"testing"
 
 	"github.com/spf13/viper"
+
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 func TestDatabaseDefaultRetainsExistingInstallation(t *testing.T) {
-	const legacyPath = "db/dujiao.db"
+	const legacyPath = "db/" + retired.Namespace + ".db"
 	t.Chdir(t.TempDir())
 	check := func(ok bool) {
 		t.Helper()

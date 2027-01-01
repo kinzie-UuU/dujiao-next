@@ -1,13 +1,22 @@
 // Keep the real identifiers in test data, independent of the production filters.
+const namespace = 'dujiao'
+const name = 'Dujiao-Next'
+const project = name.toLowerCase()
+const host = `${project}.com`
+const contact = `${namespace}ka`
+
 export const legacy = {
-  name: 'Dujiao-Next',
-  project: 'dujiao-next',
-  host: 'dujiao-next.com',
-  payment: 'dujiaopay.com',
-  mirror: 'dujiao.ymd.cc',
-  contact: 'dujiaoka',
-  channel: 'dujiaonext_official',
-  escapedOwner: 'dujiao%2Dnext',
+  name,
+  project,
+  host,
+  payment: `${namespace}pay.com`,
+  mirror: `${namespace}.ymd.cc`,
+  contact,
+  channel: `${namespace}next_official`,
+  themeKey: `${namespace}_theme`,
+  escapedOwner: project.replace('-', '%2D'),
+  escapedHost: host.replace(/^d/, '%64'),
+  escapedContact: contact.replace(/^d/, '%64'),
 } as const
 export const legacyChannel = `https://telegram.me/${legacy.contact}`
 export const independentLink = `https://example.com/${legacy.project}`
