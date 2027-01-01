@@ -97,7 +97,7 @@ func (*configGuardFixture) ApplyPublicConfigOverlay(_ context.Context, _ reselle
 	return data, nil
 }
 func TestPublicConfigFiltersAfterTenantOverlayAndOnCacheHits(t *testing.T) {
-	const blockedIcon = "//" + retired.PayHost + "/image"
+	blockedIcon := "//" + retired.PayHost + "/image"
 	for _, hit := range []bool{false, true} {
 		f := &configGuardFixture{hit: hit, source: map[string]any{"brand": map[string]any{"site_url": "https://example.org", "site_icon": blockedIcon}}}
 		handler := NewHandler(f, f, f, nil, nil, TelegramAuthFallback{}, nil, GoogleAuthFallback{}, f)
