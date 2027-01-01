@@ -221,6 +221,7 @@ func readRouterSource(t *testing.T, path string) string {
 }
 
 func TestExternalRoutesBoundRotatedUnauthenticatedKeys(t *testing.T) {
+	const legacyPrefix = "Dujiao-Next-"
 	for _, backend := range []string{"redis", "local"} {
 		t.Run(backend, func(t *testing.T) {
 			var client *redis.Client
@@ -237,7 +238,7 @@ func TestExternalRoutesBoundRotatedUnauthenticatedKeys(t *testing.T) {
 			rule.Prefix = "channel"
 			registerChannelRoutes(api, c, &channelhttp.Handler{}, nil, nil, nil, nil, &wallethttp.ChannelHandler{}, client, rule)
 			for _, tc := range []struct{ path, header string }{
-				{"/api/v1/upstream/products", "Dujiao-Next-Api-Key"}, {"/api/v1/channel/me", "Dujiao-Next-Channel-Key"},
+				{"/api/v1/upstream/products", legacyPrefix + "Api-Key"}, {"/api/v1/channel/me", legacyPrefix + "Channel-Key"},
 			} {
 				for i, want := range []int{401, 401, 429, 401} {
 					req := httptest.NewRequest("GET", tc.path, nil)

@@ -21,7 +21,8 @@ it('checks the actual image address including escaped paths and protocol-relativ
   expect(getImageUrl('//%64ujiao-next.com/logo.svg')).toBe('')
   expect(getImageUrl('https://github.com/dujiao%2Dnext/image.png')).toBe('')
   expect(getImageUrl('\\dujiao-next.com/logo.png')).toBe('')
-  expect(getImageUrl('https://dujiaopay.com.example.org/logo.svg')).toBe('https://dujiaopay.com.example.org/logo.svg')
+  const independentImage = 'https://dujiaopay.com.example.org/logo.svg'
+  expect(getImageUrl(independentImage)).toBe(independentImage)
 })
 
 it('applies the shared account policy to user lookups and native messaging links', () => {

@@ -96,8 +96,9 @@ func (*configGuardFixture) ApplyPublicConfigOverlay(_ context.Context, _ reselle
 	return data, nil
 }
 func TestPublicConfigFiltersAfterTenantOverlayAndOnCacheHits(t *testing.T) {
+	const blockedIcon = "//dujiaopay.com/image"
 	for _, hit := range []bool{false, true} {
-		f := &configGuardFixture{hit: hit, source: map[string]any{"brand": map[string]any{"site_url": "https://example.org", "site_icon": "//dujiaopay.com/image"}}}
+		f := &configGuardFixture{hit: hit, source: map[string]any{"brand": map[string]any{"site_url": "https://example.org", "site_icon": blockedIcon}}}
 		handler := NewHandler(f, f, f, nil, nil, TelegramAuthFallback{}, nil, GoogleAuthFallback{}, f)
 		recorder := httptest.NewRecorder()
 		c, _ := gin.CreateTestContext(recorder)
@@ -108,7 +109,7 @@ func TestPublicConfigFiltersAfterTenantOverlayAndOnCacheHits(t *testing.T) {
 			(f.stored == "") != hit || !strings.Contains(body, "server_time") || !strings.Contains(body, "app_version") {
 			t.Fatalf("cache hit=%v body=%s stored=%s", hit, body, f.stored)
 		}
-		if f.source["brand"].(map[string]any)["site_icon"] != "//dujiaopay.com/image" || f.source["server_time"] != nil {
+		if f.source["brand"].(map[string]any)["site_icon"] != blockedIcon || f.source["server_time"] != nil {
 			t.Fatal("changed source or cached object")
 		}
 	}
