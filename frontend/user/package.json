@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource/nunito-sans": "^5.2.7",
     "@fontsource/rubik": "^5.2.8",
+    "@noble/hashes": "2.3.0",
     "@tiptap/extension-image": "3.32.2",
     "@tiptap/extension-link": "3.32.2",
     "@tiptap/extension-placeholder": "3.32.2",

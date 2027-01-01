@@ -1,9 +1,7 @@
 import { ref, watch } from 'vue'
-import { legacyNamespace } from '../../../shared/retired.ts'
+import { isLegacyThemeKey } from './retired.ts'
 
 const THEME_KEY = 'uuuaigc_theme'
-// Read existing preferences without overwriting the settings of older builds.
-const LEGACY_THEME_KEY = legacyNamespace + '_theme'
 
 type Theme = 'light' | 'dark'
 
@@ -13,7 +11,12 @@ const getSystemTheme = (): Theme => {
 
 const getSavedTheme = (): Theme | null => {
     try {
-        for (const key of [THEME_KEY, LEGACY_THEME_KEY]) {
+        const saved = localStorage.getItem(THEME_KEY)
+        if (saved === 'dark' || saved === 'light') return saved
+        // Match the key itself before reading a previous build's preference.
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i)
+            if (!key || !isLegacyThemeKey(key)) continue
             const value = localStorage.getItem(key)
             if (value === 'dark' || value === 'light') return value
         }

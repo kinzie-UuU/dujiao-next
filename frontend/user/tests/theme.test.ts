@@ -22,7 +22,13 @@ for (const [scenario, preferred, previous, expected] of [
                 remove: (key: string) => classes.delete(key),
             } } },
             localStorage: {
-                getItem: (key: string) => values.get(key),
+                length: values.size + 1,
+                key: (i: number) => ['custom_theme', ...values.keys()][i] ?? null,
+                getItem: (key: string) => {
+                    assert.notEqual(key, 'custom_theme')
+                    if (preferred === 'light') assert.equal(key, current)
+                    return values.get(key)
+                },
                 setItem: (key: string, value: string) => values.set(key, value),
             },
         }
