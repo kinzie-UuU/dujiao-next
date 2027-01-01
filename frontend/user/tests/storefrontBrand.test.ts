@@ -39,9 +39,9 @@ test('checks the normalized destination before redirecting or rendering a QR ima
     for (const url of [
         `  HTTPS://CDN.${legacy.payment.toUpperCase()}.:443/checkout  `,
         `//pay.${legacy.host}/image.png`,
-        'https://user@%64ujiao-next.com/example',
+        `https://user@${legacy.escapedHost}/example`,
         String.raw`https:\\${legacy.mirror}\image.png`,
-        'https://t.me/%64ujiaoka',
+        `https://t.me/${legacy.escapedContact}`,
         `https://api.github.com/repos/${legacy.escapedOwner}/releases`,
     ]) {
         const original = Object.freeze({ payment_id: 9, interaction_mode: 'redirect', pay_url: url, qr_code: url })

@@ -5,10 +5,14 @@ package retired
 const (
 	Brand        = "Dujiao-Next"
 	HeaderPrefix = Brand + "-"
-	Protocol     = "dujiao-next"
+	Namespace    = "dujiao"
+	Protocol     = Namespace + "-next"
 	Project      = Protocol
-	SiteHost     = "dujiao-next.com"
-	PayHost      = "dujiaopay.com"
-	APIHost      = "dujiao-api.ymd.cc"
-	Contact      = "dujiaoka"
+	SiteHost     = Project + ".com"
+	Payment      = Namespace + "pay"
+	PayHost      = Payment + ".com"
+	MirrorHost   = Namespace + ".ymd.cc"
+	APIHost      = Namespace + "-api.ymd.cc"
+	Contact      = Namespace + "ka"
+	Channel      = Namespace + "next_official"
 )

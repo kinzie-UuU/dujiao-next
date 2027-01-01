@@ -3,6 +3,7 @@ import { createApp, nextTick, type App } from 'vue'
 import i18n from '@/i18n'
 import { fangfangOrigin, fangfangProtocol } from '@/utils/fangfangSupplier'
 import SiteConnections from './SiteConnections.vue'
+import { legacy } from '../../../../testdata/legacyLinks.test.ts'
 
 let app: App | undefined
 
@@ -48,7 +49,7 @@ it('tests and edits a live supplier without toggling its status', async () => {
 it('creates UuUAiGC connections and preserves the saved protocol on edit', async () => {
   const path = '/api/v1/admin/site-connections'
   const writes: Array<[string, string, string]> = []
-  const legacyProtocol = 'dujiao-next'
+  const legacyProtocol = legacy.project
   const connections = [legacyProtocol, 'uuuaigc', '', undefined].map((protocol, i) => ({
     id: i + 1, protocol, status: 'active', name: 'Store ' + i, base_url: 'https://example.org', api_key: 'fixture',
   }))

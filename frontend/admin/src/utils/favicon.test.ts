@@ -19,7 +19,7 @@ it('does not request vendor images or hide custom store links', () => {
 
 it('checks the actual image address including escaped paths and protocol-relative hosts', () => {
   expect(getImageUrl(`HTTPS://CDN.${legacy.payment.toUpperCase()}.:443/image.svg`)).toBe('')
-  expect(getImageUrl('//%64ujiao-next.com/logo.svg')).toBe('')
+  expect(getImageUrl(`//${legacy.escapedHost}/logo.svg`)).toBe('')
   expect(getImageUrl(`https://github.com/${legacy.escapedOwner}/image.png`)).toBe('')
   expect(getImageUrl(`\\${legacy.host}/logo.png`)).toBe('')
   const independentImage = `https://${legacy.payment}.example.org/logo.svg`

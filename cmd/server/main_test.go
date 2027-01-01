@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 var bannerANSIPattern = regexp.MustCompile(`\x1b\[[0-9;]*m`)
@@ -27,7 +28,7 @@ func TestWriteStartupBannerIsLocal(t *testing.T) {
 	var output strings.Builder
 	writeStartupBanner(&output)
 	banner := output.String()
-	if !strings.Contains(banner, "UuUAiGC") || strings.Contains(strings.ToLower(banner), "dujiao") || len(bannerLinks(banner)) != 0 {
+	if !strings.Contains(banner, "UuUAiGC") || strings.Contains(strings.ToLower(banner), retired.Namespace) || len(bannerLinks(banner)) != 0 {
 		t.Fatalf("unexpected startup banner: %q", banner)
 	}
 }

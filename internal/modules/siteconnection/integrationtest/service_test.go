@@ -190,7 +190,7 @@ func TestConnectionNewProtocolAndRetiredDestinations(t *testing.T) {
 			t.Fatal("unsupported protocol on update")
 		}
 	}
-	for _, url := range []string{"https://www." + retired.PayHost, "https://dujiao.ymd.cc/"} {
+	for _, url := range []string{"https://www." + retired.PayHost, "https://" + retired.MirrorHost + "/"} {
 		bad := valid
 		bad.BaseURL = url
 		if _, err := svc.Create(bad); err != siteconnectioncontract.ErrInvalid {

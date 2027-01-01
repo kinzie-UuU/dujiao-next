@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { nextTick } from 'vue'
+import { legacy as previousSettings } from '../../testdata/legacyLinks.test.ts'
 
 const current = 'uuuaigc_theme'
-const legacy = 'dujiao_theme'
+const legacy = previousSettings.themeKey
 
 for (const [scenario, preferred, previous, expected] of [
     ['keeps an existing dark preference', null, 'dark', 'dark'],

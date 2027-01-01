@@ -106,7 +106,7 @@ func TestPublicConfigFiltersAfterTenantOverlayAndOnCacheHits(t *testing.T) {
 		c.Request = httptest.NewRequest("GET", "/api/v1/public/config", nil)
 		handler.GetConfig(c)
 		body := recorder.Body.String()
-		if recorder.Code != 200 || !strings.Contains(body, "https://example.org") || strings.Contains(body+f.stored, "dujiao") ||
+		if recorder.Code != 200 || !strings.Contains(body, "https://example.org") || strings.Contains(body+f.stored, retired.Namespace) ||
 			(f.stored == "") != hit || !strings.Contains(body, "server_time") || !strings.Contains(body, "app_version") {
 			t.Fatalf("cache hit=%v body=%s stored=%s", hit, body, f.stored)
 		}

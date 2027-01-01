@@ -23,23 +23,45 @@ const (
 	contactHost = "dujiaoka.com"
 	paymentHost = "dujiaopay.com"
 	siteHost    = "dujiao-next.com"
-	channel     = "dujiaonext_official"
-	dottedI     = "dujiaonext_officİal"
+	channel     = retired.Channel
+	compactHost = "dujiaonext.com"
+	mirrorHost  = "dujiao.ymd.cc"
+	apiHost     = "dujiao-api.ymd.cc"
 )
 
+func TestDNSFixturesMatchPolicy(t *testing.T) {
+	fixtures := make(map[string]int)
+	for _, host := range []string{siteHost, compactHost, contactHost, paymentHost, mirrorHost, apiHost} {
+		fixtures[fingerprint(host)] = len(host)
+	}
+	for _, root := range retiredDomains {
+		if size, ok := fixtures[root.digest]; !ok || size != root.length {
+			t.Fatalf("missing or inconsistent DNS fixture for %s", root.digest)
+		}
+		delete(fixtures, root.digest)
+	}
+	if len(fixtures) != 0 {
+		t.Fatal("DNS fixtures missing from the API policy")
+	}
+}
+
 func TestDestinationBoundaries(t *testing.T) {
+	dottedI := strings.Replace(channel, "ial", "İal", 1)
 	for _, raw := range []string{
 		"https://" + siteHost, "https://ADS-GATEWAY." + strings.ToUpper(siteHost) + ".:8443/banner", "https://" + contactHost + "/",
-		"http://dujiaonext.com", "//www." + paymentHost + "/pay", "https://dujiao.ymd.cc",
-		"https://user@dujiao-api.ymd.cc/a", "https://dujiao-next。com", "https://ｄujiao-next.com",
-		"https://github.com/DUJIAO-next/repo", "https://api.github.com/repos/%64ujiao-next/releases",
+		"http://" + compactHost, "//www." + paymentHost + "/pay", "https://" + mirrorHost,
+		"https://user@" + apiHost + "/a",
+		"https://" + strings.Replace(siteHost, ".", "。", 1),
+		"https://" + strings.Replace(siteHost, "d", "ｄ", 1),
+		"https://github.com/" + strings.ToUpper(retired.Namespace) + "-next/repo",
+		"https://api.github.com/repos/" + strings.Replace(owner, "d", "%64", 1) + "/releases",
 		"https://raw.githubusercontent.com/" + owner + "/project/main/favicon.ico",
 		"https://github.com/orgs/" + strings.ToUpper(owner),
 		"https://api.github.com/users/" + owner,
 		"https://codeload.github.com/other/../" + owner + "/project",
 		"https://t.me/" + channel, "https://telegram.me/" + contact,
 		"tg://resolve?domain=" + strings.ToUpper(channel),
-		"tg://resolve?domain=dujiaoKa",
+		"tg://resolve?domain=" + strings.Replace(contact, "k", "K", 1),
 		"https://t.me/" + dottedI,
 	} {
 		if !BlockedURL(raw) {

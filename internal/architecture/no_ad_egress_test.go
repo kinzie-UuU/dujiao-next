@@ -59,7 +59,7 @@ func TestNoVendorLinksOrRemoteInstaller(t *testing.T) {
 			}
 			rel = filepath.ToSlash(rel)
 			source := strings.ToLower(string(raw))
-			for _, forbidden := range []string{"uuuaigc.com/api/testsupport/", retired.SiteHost, "dujiaopay", "github.com/repos/" + retired.Project, "https://github.com/" + retired.Project, "t.me/dujiao", "telegram.me/dujiao"} {
+			for _, forbidden := range []string{"uuuaigc.com/api/testsupport/", retired.SiteHost, retired.Payment, "github.com/repos/" + retired.Project, "https://github.com/" + retired.Project, "t.me/" + retired.Namespace, "telegram.me/" + retired.Namespace} {
 				if strings.Contains(source, forbidden) {
 					t.Errorf("vendor link %q reintroduced in %s", forbidden, rel)
 				}
