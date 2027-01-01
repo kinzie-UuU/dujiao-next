@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { filterPaymentTargets, hasLegacyEmbed, isLegacySiteUrl, resolveStorefrontBrand, resolveStoreTitle } from '../src/utils/storefrontBrand.ts'
-import { independentLink, legacy, legacyAccountLinks, legacyChannel } from '../../testdata/legacyLinks.test.ts'
+import { independentLink, legacy, legacyAccountLinks, legacyChannel, legacyHosts } from '../../testdata/legacyLinks.test.ts'
 
 const stockSiteName = legacy.name
 
@@ -68,6 +68,17 @@ test('preserves independent valid links, payment protocols, and non-link QR payl
         const original = { pay_url: pay, qr_code: payload }
         assert.equal(filterPaymentTargets(original), original)
     }
+})
+
+test('matches all retired domain families at hostname boundaries only', () => {
+    for (const host of legacyHosts) {
+        assert.equal(isLegacySiteUrl(`https://${host}`), true)
+        assert.equal(isLegacySiteUrl(`https://x.${host.toUpperCase()}./image`), true)
+        assert.equal(isLegacySiteUrl(`https://not-${host}`), false)
+        assert.equal(isLegacySiteUrl(`https://${host}.example.org`), false)
+    }
+    assert.equal(isLegacySiteUrl(`https://t.me/${legacy.channel}/1`), true)
+    assert.equal(isLegacySiteUrl(`https://t.me/${legacy.channel}_other`), false)
 })
 
 test('shared service aliases match the server policy and preserve independent origins', () => {

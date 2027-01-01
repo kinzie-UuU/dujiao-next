@@ -1,8 +1,9 @@
 import { ref, watch } from 'vue'
+import { legacyNamespace } from '../../../shared/retired.ts'
 
 const THEME_KEY = 'uuuaigc_theme'
 // Read existing preferences without overwriting the settings of older builds.
-const LEGACY_THEME_KEY = 'dujiao_theme'
+const LEGACY_THEME_KEY = legacyNamespace + '_theme'
 
 type Theme = 'light' | 'dark'
 

@@ -89,8 +89,8 @@ func TestParseTimestamp(t *testing.T) {
 }
 
 func TestReadSignedHeadersRequiresExactlyOneCompleteSet(t *testing.T) {
-	const legacyPrefix = retired.HeaderPrefix
-	const legacyChannelPrefix = legacyPrefix + "Channel-"
+	legacyPrefix := retired.HeaderPrefix
+	legacyChannelPrefix := legacyPrefix + "Channel-"
 	legacyAPIHeaders := signingHeaders{legacyPrefix + "Api-Key", legacyPrefix + "Timestamp", legacyPrefix + "Signature"}
 	legacyChannelHeaders := signingHeaders{legacyChannelPrefix + "Key", legacyChannelPrefix + "Timestamp", legacyChannelPrefix + "Signature"}
 	for _, tc := range []struct {

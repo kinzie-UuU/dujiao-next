@@ -1,5 +1,8 @@
-// Keep the real identifiers in test data, independent of the production filters.
-const name = 'Dujiao-Next'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+// Use the same independent specimen as the Go migration and egress tests.
+const name = readFileSync(resolve(import.meta.dirname, '../../testsupport/retired/brand.txt'), 'utf8').trim()
 const project = name.toLowerCase()
 const namespace = project.slice(0, project.indexOf('-'))
 const host = `${project}.com`
@@ -18,6 +21,10 @@ export const legacy = {
   escapedHost: host.replace(/^d/, '%64'),
   escapedContact: contact.replace(/^d/, '%64'),
 } as const
+export const legacyHosts = [
+  host, host.replace('-', ''), legacy.payment, legacy.mirror,
+  `${contact}.com`, `${namespace}-api.ymd.cc`,
+] as const
 export const legacyChannel = `https://telegram.me/${legacy.contact}`
 export const independentLink = `https://example.com/${legacy.project}`
 export const legacyAccountLinks = [

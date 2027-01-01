@@ -275,7 +275,7 @@ func TestUpstreamReplayGuardFailsClosedWithoutConsumingInvalidSignatures(t *test
 	}
 }
 
-const legacyHeaderPrefix = retired.HeaderPrefix
+var legacyHeaderPrefix = retired.HeaderPrefix
 
 func TestUpstreamSignedHeadersShareReplayReservation(t *testing.T) {
 	server := miniredis.RunT(t)
