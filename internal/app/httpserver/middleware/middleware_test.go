@@ -274,6 +274,8 @@ func TestUpstreamReplayGuardFailsClosedWithoutConsumingInvalidSignatures(t *test
 	}
 }
 
+const legacyHeaderPrefix = "Dujiao-Next-"
+
 func TestUpstreamSignedHeadersShareReplayReservation(t *testing.T) {
 	server := miniredis.RunT(t)
 	client := redis.NewClient(&redis.Options{Addr: server.Addr()})
@@ -294,12 +296,12 @@ func TestUpstreamSignedHeadersShareReplayReservation(t *testing.T) {
 		req := signedUpstreamRequest(http.MethodPost, path, tc.stamp)
 		switch tc.family {
 		case "mixed":
-			req.Header.Set("Dujiao-Next-Signature", req.Header.Get(upstream.HeaderSignature))
+			req.Header.Set(legacyHeaderPrefix+"Signature", req.Header.Get(upstream.HeaderSignature))
 		case "duplicate":
 			req.Header.Add(upstream.HeaderApiKey, req.Header.Get(upstream.HeaderApiKey))
 		case "legacy":
 			for _, suffix := range []string{"Api-Key", "Signature", "Timestamp"} {
-				req.Header.Set("Dujiao-Next-"+suffix, req.Header.Get("UuUAiGC-"+suffix))
+				req.Header.Set(legacyHeaderPrefix+suffix, req.Header.Get("UuUAiGC-"+suffix))
 				req.Header.Del("UuUAiGC-" + suffix)
 			}
 		}
@@ -337,7 +339,8 @@ func TestChannelSignedHeadersAcceptOnlyOneVerifiedSet(t *testing.T) {
 	app := &container.Container{ChannelClientService: channelapp.NewService(store, "test-app")}
 	router := gin.New()
 	router.GET(path, ChannelAPIAuthMiddleware(app), func(c *gin.Context) { c.Status(204) })
-	for _, prefix := range []string{"UuUAiGC-Channel-", "Dujiao-Next-Channel-"} {
+	prefixes := []string{"UuUAiGC-Channel-", legacyHeaderPrefix + "Channel-"}
+	for _, prefix := range prefixes {
 		for _, tc := range []string{"valid", "mixed", "duplicate", "invalid"} {
 			req := httptest.NewRequest(http.MethodGet, path, nil)
 			stamp := time.Now().Unix()
@@ -351,7 +354,7 @@ func TestChannelSignedHeadersAcceptOnlyOneVerifiedSet(t *testing.T) {
 					want = 204
 				}
 			case "mixed":
-				for _, p := range []string{"UuUAiGC-Channel-", "Dujiao-Next-Channel-"} {
+				for _, p := range prefixes {
 					req.Header.Set(p+"Key", "synthetic")
 				}
 			case "duplicate":

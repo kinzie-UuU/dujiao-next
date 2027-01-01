@@ -12,7 +12,7 @@
 - `go vet ./...`：通过。
 - `go test -tags release ./internal/architecture ./internal/app/httpserver ./internal/authz`：通过。
 - `go test -race ./internal/upstream ./internal/modules/procurement/integrationtest ./internal/modules/payment/application ./internal/modules/notification/application`：通过；使用隔离测试替身，无真实采购或支付。
-- `go build -tags release -o /tmp/dujiao-noads-api ./cmd/server`：通过；检查产物不含原广告网关域名及曝光上报地址。
+- 后端 release 构建通过，产物不含原广告网关域名及曝光上报地址。可用 `go build -tags release -o /tmp/uuuaigc-noads-api ./cmd/server` 复现构建。
 - 后台前端：12 个测试文件、63 项测试通过；`vue-tsc` 和 Vite 构建通过。
 - 构建后的 105 个后台 JS 文件中未发现原广告网关、广告接口或曝光方法。
 - Playwright 使用实际 Dashboard 组件、本地主容器与侧栏占位、拦截后的测试数据，在 1440/390 宽度的浅色和深色四组合检查：12 张业务卡片保留，桌面四列三行、手机单列，无广告空容器或横向溢出。四类业务请求均由本地替身响应，未请求生产 API 或广告服务。这不是线上完整后台验收。

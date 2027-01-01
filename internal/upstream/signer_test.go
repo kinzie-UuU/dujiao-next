@@ -87,8 +87,10 @@ func TestParseTimestamp(t *testing.T) {
 }
 
 func TestReadSignedHeadersRequiresExactlyOneCompleteSet(t *testing.T) {
-	legacyAPIHeaders := signingHeaders{"Dujiao-Next-Api-Key", "Dujiao-Next-Timestamp", "Dujiao-Next-Signature"}
-	legacyChannelHeaders := signingHeaders{"Dujiao-Next-Channel-Key", "Dujiao-Next-Channel-Timestamp", "Dujiao-Next-Channel-Signature"}
+	const legacyPrefix = "Dujiao-Next-"
+	const legacyChannelPrefix = legacyPrefix + "Channel-"
+	legacyAPIHeaders := signingHeaders{legacyPrefix + "Api-Key", legacyPrefix + "Timestamp", legacyPrefix + "Signature"}
+	legacyChannelHeaders := signingHeaders{legacyChannelPrefix + "Key", legacyChannelPrefix + "Timestamp", legacyChannelPrefix + "Signature"}
 	for _, tc := range []struct {
 		headers, opposite signingHeaders
 		read              func(http.Header) (string, string, string, bool)

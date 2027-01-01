@@ -8,6 +8,7 @@ import (
 )
 
 func TestDatabaseDefaultRetainsExistingInstallation(t *testing.T) {
+	const legacyPath = "db/dujiao.db"
 	t.Chdir(t.TempDir())
 	check := func(ok bool) {
 		t.Helper()
@@ -25,11 +26,11 @@ func TestDatabaseDefaultRetainsExistingInstallation(t *testing.T) {
 	check(true)
 	must(os.Mkdir("db", 0700))
 	check(true)
-	must(os.WriteFile("db/dujiao.db", []byte("old"), 0600))
+	must(os.WriteFile(legacyPath, []byte("old"), 0600))
 	check(false)
 	must(os.WriteFile("db/uuuaigc.db", []byte("existing"), 0600))
 	check(false)
-	must(os.Remove("db/dujiao.db"))
+	must(os.Remove(legacyPath))
 	check(true)
 	must(os.WriteFile("db/uuuaigc.db-wal", nil, 0600))
 	check(true)

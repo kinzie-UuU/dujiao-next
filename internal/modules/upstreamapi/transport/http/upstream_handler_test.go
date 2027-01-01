@@ -293,7 +293,8 @@ func TestRejectRetiredCallbackDestination(t *testing.T) {
 
 func TestCallbackSingleSignedHeaderFamily(t *testing.T) {
 	const path = "/api/v1/upstream/callback"
-	for _, prefix := range []string{"UuUAiGC-", "Dujiao-Next-"} {
+	prefixes := []string{"UuUAiGC-", "Dujiao-Next-"}
+	for _, prefix := range prefixes {
 		for _, tc := range []string{"valid", "mixed", "duplicate", "invalid"} {
 			orders := &stubProcurements{order: &procurementdomain.Order{ID: 7, ConnectionID: 1, LocalOrderNo: "LOCAL-1", UpstreamOrderID: 88}}
 			h := &Handler{Dependencies: Dependencies{
@@ -308,7 +309,7 @@ func TestCallbackSingleSignedHeaderFamily(t *testing.T) {
 			req.Header.Set(prefix+"Signature", upstreamadapter.Sign("secret-1", http.MethodPost, path, ts, body))
 			switch tc {
 			case "mixed":
-				for _, p := range []string{"UuUAiGC-", "Dujiao-Next-"} {
+				for _, p := range prefixes {
 					req.Header.Set(p+"Api-Key", "key-1")
 				}
 			case "duplicate":

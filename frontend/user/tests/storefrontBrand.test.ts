@@ -2,11 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { filterPaymentTargets, hasLegacyEmbed, isLegacySiteUrl, resolveStorefrontBrand, resolveStoreTitle } from '../src/utils/storefrontBrand.ts'
 
+const stockSiteName = 'Dujiao-Next'
+
 test('stock branding uses the store wordmark without requesting a remote icon', () => {
     const expected = { siteName: 'UuUAiGC', icon: '', logo: '', useWordmark: true }
     assert.deepEqual(resolveStorefrontBrand(), expected)
     assert.deepEqual(resolveStorefrontBrand({
-        site_name: 'Dujiao-Next', site_icon: '/dj.svg?v=2', site_logo: 'https://dujiao-next.com/logo.png',
+        site_name: stockSiteName, site_icon: '/dj.svg?v=2', site_logo: 'https://dujiao-next.com/logo.png',
     }), expected)
     assert.equal(isLegacySiteUrl('https://telegram.me/dujiaoka'), true)
     assert.equal(isLegacySiteUrl('https://github.com/dujiao-next'), true)
@@ -28,7 +30,7 @@ test('legacy script tags, release feeds and promotional links are excluded witho
     assert.equal(hasLegacyEmbed('<script src="https://example.com/banner.js"></script>'), false)
     assert.equal(isLegacySiteUrl('https://t.me/dujiaonext_official'), true)
     assert.equal(isLegacySiteUrl('https://dujiao-next.com.example.org/'), false)
-    assert.equal(resolveStoreTitle('Dujiao-Next', 'UuUAiGC'), 'UuUAiGC')
+    assert.equal(resolveStoreTitle(stockSiteName, 'UuUAiGC'), 'UuUAiGC')
     assert.equal(resolveStoreTitle('Example Shop', 'UuUAiGC'), 'Example Shop')
 })
 

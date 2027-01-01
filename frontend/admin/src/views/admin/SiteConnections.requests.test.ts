@@ -48,7 +48,8 @@ it('tests and edits a live supplier without toggling its status', async () => {
 it('creates UuUAiGC connections and preserves the saved protocol on edit', async () => {
   const path = '/api/v1/admin/site-connections'
   const writes: Array<[string, string, string]> = []
-  const connections = ['dujiao-next', 'uuuaigc', '', undefined].map((protocol, i) => ({
+  const legacyProtocol = 'dujiao-next'
+  const connections = [legacyProtocol, 'uuuaigc', '', undefined].map((protocol, i) => ({
     id: i + 1, protocol, status: 'active', name: 'Store ' + i, base_url: 'https://example.org', api_key: 'fixture',
   }))
   vi.stubGlobal('fetch', async (input: string, options: RequestInit) => {
@@ -75,13 +76,13 @@ it('creates UuUAiGC connections and preserves the saved protocol on edit', async
     await vi.waitFor(() => expect(document.querySelector('form')).toBeNull())
   }
   await vi.waitFor(() => expect(root.textContent).toContain('UuUAiGC API'))
-  expect(root.textContent).not.toContain('dujiao-next')
+  expect(root.textContent).not.toContain(legacyProtocol)
   for (const [index, connection] of connections.entries()) {
     const form = await open('admin.common.edit', index)
     const trigger = form.querySelector('button[role="combobox"]')!
     expect(trigger.hasAttribute('disabled')).toBe(true)
     expect(trigger.textContent).toContain('API')
-    expect(trigger.textContent).not.toContain('dujiao-next')
+    expect(trigger.textContent).not.toContain(legacyProtocol)
     const expected = connection.protocol || 'uuuaigc'
     if (expected === 'uuuaigc') expect(trigger.textContent).toContain('UuUAiGC API')
     await submit(form)

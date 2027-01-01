@@ -7,14 +7,16 @@ import (
 )
 
 func TestPublicConfigWithholdsRetiredDestinationsFromCopies(t *testing.T) {
-	for _, dest := range []string{"https://api.github.com/users/dujiao-next", "//cdn.dujiaopay.com/logo", "tg://resolve?domain=dujiaoka", "tg://resolve?domain=dujiaonext_official"} {
+	const blockedProfile = "https://api.github.com/users/dujiao-next"
+	const allowedLink = "https://example.org/dujiao-next"
+	for _, dest := range []string{blockedProfile, "//cdn.dujiaopay.com/logo", "tg://resolve?domain=dujiaoka", "tg://resolve?domain=dujiaonext_official"} {
 		if !BlockedURL(dest) {
 			t.Fatal("missing destination policy")
 		}
 	}
 	input := map[string]any{
 		"scripts": []map[string]string{{"code": "open('https:\\/\\/dujiaoka.com')"}, {"code": "safe()"}},
-		"links":   []string{"https://api.github.com/users/dujiao-next", "https://example.org/dujiao-next"},
+		"links":   []string{blockedProfile, allowedLink},
 		"content": "<a href=\"&#47;&#47;dujiaopay.com/\">link</a>",
 		"key":     uint64(9007199254740993),
 		"support": "tg://resolve?domain=example",
@@ -31,7 +33,7 @@ func TestPublicConfigWithholdsRetiredDestinationsFromCopies(t *testing.T) {
 			t.Fatal("retired destination in public data")
 		}
 	}
-	for _, good := range []string{"safe()", "https://example.org/dujiao-next", "9007199254740993", "tg://resolve?domain=example"} {
+	for _, good := range []string{"safe()", allowedLink, "9007199254740993", "tg://resolve?domain=example"} {
 		if !strings.Contains(string(raw), good) {
 			t.Fatal("independent value changed")
 		}
