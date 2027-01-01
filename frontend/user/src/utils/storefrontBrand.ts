@@ -1,23 +1,13 @@
-const stockName = /^(?:dujiao(?:[- ]?next|ka)?|[独獨]角(?:[数數]?卡|[獸兽])?|D&J(?: Studio)?)(?: · D&N)?$/i
+import { isLegacySiteUrl as isRetiredLink, legacyNamespace } from '../../../shared/retired.ts'
+
+const stockName = new RegExp('^(?:' + legacyNamespace + '(?:[- ]?next|ka)?|[独獨]角(?:[数數]?卡|[獸兽])?|D&J(?: Studio)?)(?: · D&N)?$', 'i')
 const stockIcon = /(?:^|\/)dj\.svg(?:[?#]|$)/i
 
 // Old installations can still send the original defaults in /public/config.
 // Resolve display values locally without changing saved reseller settings.
 export function isLegacySiteUrl(value: unknown): boolean {
     const link = String(value || '').trim()
-    if (!link) return false
-    try {
-        const { hostname, pathname: encodedPath, protocol, searchParams } = new URL(link, 'https://example.invalid')
-        const host = hostname.toLowerCase().replace(/\.+$/, '').replace(/^www\./, '')
-        const pathname = encodedPath.replace(/%([\da-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
-        return /(?:^|\.)(?:dujiao(?:-?next|ka|pay)\.com|dujiao(?:-api)?\.ymd\.cc)$/i.test(host) ||
-            (/^(?:github\.com|raw\.githubusercontent\.com|codeload\.github\.com|api\.github\.com)$/.test(host) &&
-                /^\/(?:repos\/|orgs\/|users\/)?dujiao-next(?:\/|$)/i.test(pathname)) ||
-            (protocol === 'tg:' && host === 'resolve' && /^(?:dujiaoka|dujiaonext_official)$/i.test(searchParams.get('domain') || '')) ||
-            (/^(?:telegram\.me|t\.me)$/.test(host) && /^\/(?:dujiaoka|dujiaonext_official)(?:\/|$)/i.test(pathname))
-    } catch {
-        return false
-    }
+    return !!link && isRetiredLink(link)
 }
 
 // Template contents are inert. Review decoded attributes before inserting

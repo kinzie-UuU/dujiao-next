@@ -641,9 +641,14 @@ func TestProcurementUniquenessMigrationRejectsDuplicateHistoryBeforeWrites(t *te
 	}
 }
 
-type legacySiteConnection struct {
-	siteconnectiondomain.Connection
-	Protocol string `gorm:"type:varchar(20);not null;default:'dujiao-next'"`
+// GORM reads defaults from struct tags. Build the old model with the same
+// protocol as the rollback fixture, without changing the live model's schema.
+func migrateLegacySiteConnection(db *gorm.DB) error {
+	model := reflect.StructOf([]reflect.StructField{
+		{Name: "Connection", Type: reflect.TypeFor[siteconnectiondomain.Connection](), Tag: `gorm:"embedded"`},
+		{Name: "Protocol", Type: reflect.TypeFor[string](), Tag: reflect.StructTag(`gorm:"type:varchar(20);not null;default:'` + retired.Protocol + `'"`)},
+	})
+	return db.Table("site_connections").AutoMigrate(reflect.New(model).Interface())
 }
 
 func TestSiteConnectionNewProtocolDefault(t *testing.T) {
@@ -674,7 +679,7 @@ func TestSiteConnectionNewProtocolDefault(t *testing.T) {
 
 func TestSiteConnectionUpgradePreservesExistingProtocolColumn(t *testing.T) {
 	db := setupRegistryMigrationTestDB(t)
-	if err := db.AutoMigrate(&legacySiteConnection{}); err != nil {
+	if err := migrateLegacySiteConnection(db); err != nil {
 		t.Fatal(err)
 	}
 	for _, stmt := range []string{
@@ -710,7 +715,7 @@ func TestSiteConnectionUpgradePreservesExistingProtocolColumn(t *testing.T) {
 		t.Fatalf("insert id=%d protocol=%q err=%v", fresh.ID, fresh.Protocol, err)
 	}
 	// A return to the old model must not require rebuilding the table either.
-	if err := db.AutoMigrate(&legacySiteConnection{}); err != nil {
+	if err := migrateLegacySiteConnection(db); err != nil {
 		t.Fatal(err)
 	}
 	assertExistingProtocolSchema(t, db)

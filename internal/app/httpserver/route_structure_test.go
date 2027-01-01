@@ -222,7 +222,7 @@ func readRouterSource(t *testing.T, path string) string {
 }
 
 func TestExternalRoutesBoundRotatedUnauthenticatedKeys(t *testing.T) {
-	const legacyPrefix = retired.HeaderPrefix
+	legacyPrefix := retired.HeaderPrefix
 	for _, backend := range []string{"redis", "local"} {
 		t.Run(backend, func(t *testing.T) {
 			var client *redis.Client

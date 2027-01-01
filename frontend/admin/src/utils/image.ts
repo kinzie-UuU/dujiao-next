@@ -1,17 +1,6 @@
-export function isLegacySiteUrl(value: string): boolean {
-  try {
-    const { hostname, pathname: encodedPath, protocol, searchParams } = new URL(value, 'https://example.invalid')
-    const host = hostname.toLowerCase().replace(/\.+$/, '').replace(/^www\./, '')
-    const pathname = encodedPath.replace(/%([\da-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
-    return /(?:^|\.)(?:dujiao(?:-?next|ka|pay)\.com|dujiao(?:-api)?\.ymd\.cc)$/i.test(host) ||
-      (/^(?:github\.com|raw\.githubusercontent\.com|codeload\.github\.com|api\.github\.com)$/.test(host) &&
-        /^\/(?:repos\/|orgs\/|users\/)?dujiao-next(?:\/|$)/i.test(pathname)) ||
-      (protocol === 'tg:' && host === 'resolve' && /^(?:dujiaoka|dujiaonext_official)$/i.test(searchParams.get('domain') || '')) ||
-      (/^(?:telegram\.me|t\.me)$/.test(host) && /^\/(?:dujiaoka|dujiaonext_official)(?:\/|$)/i.test(pathname))
-  } catch {
-    return false
-  }
-}
+import { isLegacySiteUrl } from '../../../shared/retired.ts'
+
+export { isLegacySiteUrl }
 
 export function getImageUrl(path: string | undefined | null): string {
   if (!path || isLegacySiteUrl(path)) return ''

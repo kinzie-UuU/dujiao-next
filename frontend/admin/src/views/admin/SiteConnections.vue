@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { legacyStandardProtocol } from '../../../../shared/retired.ts'
 import { adminAPI } from '@/api/admin'
 import type { AdminSiteConnection, AdminReadOnlySupplierBinding } from '@/api/types'
 import IdCell from '@/components/IdCell.vue'
@@ -19,8 +20,6 @@ import { fangfangProtocol, fangfangOrigin, fangfangKeyMarker, fangfangTargets, p
 
 const { t, locale } = useI18n()
 const standardProtocol = 'uuuaigc'
-// A saved connection keeps its original wire protocol when edited.
-const legacyStandardProtocol = 'dujiao-next'
 const legacyProtocolName = computed(() => locale.value === 'en-US' ? 'Standard API' : locale.value === 'zh-TW' ? '標準 API' : '标准 API')
 
 const fangfangCopy = [
