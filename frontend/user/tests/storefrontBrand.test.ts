@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { filterPaymentTargets, hasLegacyEmbed, isLegacySiteUrl, resolveStorefrontBrand, resolveStoreTitle } from '../src/utils/storefrontBrand.ts'
+import { independentLink, legacyAccountLinks, legacyChannel } from '../../testdata/legacyLinks.test.ts'
 
 const stockSiteName = 'Dujiao-Next'
 
@@ -10,7 +11,7 @@ test('stock branding uses the store wordmark without requesting a remote icon', 
     assert.deepEqual(resolveStorefrontBrand({
         site_name: stockSiteName, site_icon: '/dj.svg?v=2', site_logo: 'https://dujiao-next.com/logo.png',
     }), expected)
-    assert.equal(isLegacySiteUrl('https://telegram.me/dujiaoka'), true)
+    assert.equal(isLegacySiteUrl(legacyChannel), true)
     assert.equal(isLegacySiteUrl('https://github.com/dujiao-next'), true)
 })
 
@@ -21,7 +22,7 @@ test('custom reseller names, images and links are preserved', () => {
     })
     assert.equal(resolveStorefrontBrand({ site_name: custom.site_name }).useWordmark, false)
     assert.equal(isLegacySiteUrl('https://telegram.me/another_store'), false)
-    assert.equal(isLegacySiteUrl('https://example.com/dujiao-next'), false)
+    assert.equal(isLegacySiteUrl(independentLink), false)
 })
 
 test('legacy script tags, release feeds and promotional links are excluded without blocking other hosts', () => {
@@ -70,7 +71,7 @@ test('preserves independent valid links, payment protocols, and non-link QR payl
 })
 
 test('shared service aliases match the server policy and preserve independent origins', () => {
-    for (const value of ['https://api.github.com/users/dujiao-next', 'tg://resolve?domain=dujiaoka', 'tg://resolve?domain=dujiaonext_official']) {
+    for (const value of legacyAccountLinks) {
         assert.equal(isLegacySiteUrl(value), true)
         assert.equal(hasLegacyEmbed('open("' + value + '")'), true)
     }
