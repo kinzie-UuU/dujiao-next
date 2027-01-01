@@ -18,6 +18,7 @@ import (
 	channelhttp "uuuaigc.com/api/internal/modules/channelapi/transport/http"
 	upstreamhttp "uuuaigc.com/api/internal/modules/upstreamapi/transport/http"
 	wallethttp "uuuaigc.com/api/internal/modules/wallet/transport/http"
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 func TestSetupRouterDelegatesRouteDomains(t *testing.T) {
@@ -221,7 +222,7 @@ func readRouterSource(t *testing.T, path string) string {
 }
 
 func TestExternalRoutesBoundRotatedUnauthenticatedKeys(t *testing.T) {
-	const legacyPrefix = "Dujiao-Next-"
+	const legacyPrefix = retired.HeaderPrefix
 	for _, backend := range []string{"redis", "local"} {
 		t.Run(backend, func(t *testing.T) {
 			var client *redis.Client

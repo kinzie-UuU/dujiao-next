@@ -11,6 +11,7 @@ import (
 	"time"
 	reseller "uuuaigc.com/api/internal/modules/reseller/contract"
 	"uuuaigc.com/api/internal/shared/jsonmap"
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 type googleAuthPublicStub map[string]interface{}
@@ -92,11 +93,11 @@ func (*configGuardFixture) GetByKey(string) (any, error)                       {
 func (*configGuardFixture) GetActiveHomeAnnouncement() (jsonmap.JSON, bool)    { return nil, false }
 func (*configGuardFixture) GetOrderPaymentChannels() ([]map[string]any, error) { return nil, nil }
 func (*configGuardFixture) ApplyPublicConfigOverlay(_ context.Context, _ reseller.TenantContext, data map[string]any) (map[string]any, error) {
-	data["contact"] = jsonmap.JSON{"telegram": "https://t.me/dujiaoka"}
+	data["contact"] = jsonmap.JSON{"telegram": "https://t.me/" + retired.Contact}
 	return data, nil
 }
 func TestPublicConfigFiltersAfterTenantOverlayAndOnCacheHits(t *testing.T) {
-	const blockedIcon = "//dujiaopay.com/image"
+	const blockedIcon = "//" + retired.PayHost + "/image"
 	for _, hit := range []bool{false, true} {
 		f := &configGuardFixture{hit: hit, source: map[string]any{"brand": map[string]any{"site_url": "https://example.org", "site_icon": blockedIcon}}}
 		handler := NewHandler(f, f, f, nil, nil, TelegramAuthFallback{}, nil, GoogleAuthFallback{}, f)

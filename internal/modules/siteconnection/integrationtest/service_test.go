@@ -13,6 +13,7 @@ import (
 	"uuuaigc.com/api/internal/crypto"
 
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 func TestSiteConnectionServicePingReturnsAdapterCreationError(t *testing.T) {
@@ -179,7 +180,7 @@ func TestConnectionNewProtocolAndRetiredDestinations(t *testing.T) {
 	if err != nil || conn.Protocol != "uuuaigc" {
 		t.Fatalf("new connection protocol: %v", err)
 	}
-	for _, protocol := range []string{"dujiao-next", "unknown"} {
+	for _, protocol := range []string{retired.Protocol, "unknown"} {
 		bad := valid
 		bad.Protocol = protocol
 		if _, err := svc.Create(bad); err != siteconnectioncontract.ErrInvalid {
@@ -189,7 +190,7 @@ func TestConnectionNewProtocolAndRetiredDestinations(t *testing.T) {
 			t.Fatal("unsupported protocol on update")
 		}
 	}
-	for _, url := range []string{"https://www.dujiaopay.com", "https://dujiao.ymd.cc/"} {
+	for _, url := range []string{"https://www." + retired.PayHost, "https://dujiao.ymd.cc/"} {
 		bad := valid
 		bad.BaseURL = url
 		if _, err := svc.Create(bad); err != siteconnectioncontract.ErrInvalid {

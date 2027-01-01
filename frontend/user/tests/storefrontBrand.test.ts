@@ -1,18 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { filterPaymentTargets, hasLegacyEmbed, isLegacySiteUrl, resolveStorefrontBrand, resolveStoreTitle } from '../src/utils/storefrontBrand.ts'
-import { independentLink, legacyAccountLinks, legacyChannel } from '../../testdata/legacyLinks.test.ts'
+import { independentLink, legacy, legacyAccountLinks, legacyChannel } from '../../testdata/legacyLinks.test.ts'
 
-const stockSiteName = 'Dujiao-Next'
+const stockSiteName = legacy.name
 
 test('stock branding uses the store wordmark without requesting a remote icon', () => {
     const expected = { siteName: 'UuUAiGC', icon: '', logo: '', useWordmark: true }
     assert.deepEqual(resolveStorefrontBrand(), expected)
     assert.deepEqual(resolveStorefrontBrand({
-        site_name: stockSiteName, site_icon: '/dj.svg?v=2', site_logo: 'https://dujiao-next.com/logo.png',
+        site_name: stockSiteName, site_icon: '/dj.svg?v=2', site_logo: `https://${legacy.host}/logo.png`,
     }), expected)
     assert.equal(isLegacySiteUrl(legacyChannel), true)
-    assert.equal(isLegacySiteUrl('https://github.com/dujiao-next'), true)
+    assert.equal(isLegacySiteUrl(`https://github.com/${legacy.project}`), true)
 })
 
 test('custom reseller names, images and links are preserved', () => {
@@ -26,34 +26,34 @@ test('custom reseller names, images and links are preserved', () => {
 })
 
 test('legacy script tags, release feeds and promotional links are excluded without blocking other hosts', () => {
-    assert.equal(hasLegacyEmbed('<script src="//ads-gateway.dujiao-next.com/banner.js"></script>'), true)
-    assert.equal(hasLegacyEmbed("fetch('https://api.github.com/repos/dujiao-next/releases')"), true)
+    assert.equal(hasLegacyEmbed(`<script src="//ads-gateway.${legacy.host}/banner.js"></script>`), true)
+    assert.equal(hasLegacyEmbed(`fetch('https://api.github.com/repos/${legacy.project}/releases')`), true)
     assert.equal(hasLegacyEmbed('<script src="https://example.com/banner.js"></script>'), false)
-    assert.equal(isLegacySiteUrl('https://t.me/dujiaonext_official'), true)
-    assert.equal(isLegacySiteUrl('https://dujiao-next.com.example.org/'), false)
+    assert.equal(isLegacySiteUrl(`https://t.me/${legacy.channel}`), true)
+    assert.equal(isLegacySiteUrl(`https://${legacy.host}.example.org/`), false)
     assert.equal(resolveStoreTitle(stockSiteName, 'UuUAiGC'), 'UuUAiGC')
     assert.equal(resolveStoreTitle('Example Shop', 'UuUAiGC'), 'Example Shop')
 })
 
 test('checks the normalized destination before redirecting or rendering a QR image', () => {
     for (const url of [
-        '  HTTPS://CDN.DUJIAOPAY.COM.:443/checkout  ',
-        '//pay.dujiao-next.com/image.png',
+        `  HTTPS://CDN.${legacy.payment.toUpperCase()}.:443/checkout  `,
+        `//pay.${legacy.host}/image.png`,
         'https://user@%64ujiao-next.com/example',
-        String.raw`https:\\dujiao.ymd.cc\image.png`,
+        String.raw`https:\\${legacy.mirror}\image.png`,
         'https://t.me/%64ujiaoka',
-        'https://api.github.com/repos/dujiao%2Dnext/releases',
+        `https://api.github.com/repos/${legacy.escapedOwner}/releases`,
     ]) {
         const original = Object.freeze({ payment_id: 9, interaction_mode: 'redirect', pay_url: url, qr_code: url })
         const display = filterPaymentTargets(original)
         assert.deepEqual(display, { payment_id: 9, interaction_mode: 'redirect', pay_url: '', qr_code: '' })
         assert.equal(original.pay_url, url)
     }
-    assert.equal(hasLegacyEmbed(String.raw`fetch("https:\/\/dujiao-next.com\/config")`), true)
+    assert.equal(hasLegacyEmbed(String.raw`fetch("https:\/\/${legacy.host}\/config")`), true)
 })
 
 test('preserves independent valid links, payment protocols, and non-link QR payloads', () => {
-    const retired = '//dujiaopay.com/a'
+    const retired = `//${legacy.payment}/a`
     const pay = 'alipays://platformapi/startapp?appId=123'
     const qr = 'weixin://wxpay/bizpayurl?pr=fixture'
     assert.deepEqual(filterPaymentTargets({ pay_url: retired, qr_code: qr }), { pay_url: '', qr_code: qr })
@@ -61,9 +61,9 @@ test('preserves independent valid links, payment protocols, and non-link QR payl
     for (const payload of [
         '00020101021226EXAMPLE-QR-REFERENCE',
         'data:image/png;base64,ZmFrZQ==',
-        'https://example.org/dujiao-next?code=1',
-        'https://checkout.example.net/?next=dujiaopay.com',
-        'https://dujiaopay.com.example.org/pay',
+        `https://example.org/${legacy.project}?code=1`,
+        `https://checkout.example.net/?next=${legacy.payment}`,
+        `https://${legacy.payment}.example.org/pay`,
     ]) {
         const original = { pay_url: pay, qr_code: payload }
         assert.equal(filterPaymentTargets(original), original)

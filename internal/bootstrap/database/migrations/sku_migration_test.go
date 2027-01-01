@@ -26,6 +26,7 @@ import (
 	"uuuaigc.com/api/internal/platform/database/gormdb"
 	"uuuaigc.com/api/internal/shared/jsonmap"
 	"uuuaigc.com/api/internal/shared/money"
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 func setupSKUMigrationTestDB(t *testing.T) *gorm.DB {
@@ -685,7 +686,7 @@ func TestSiteConnectionUpgradePreservesExistingProtocolColumn(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	want := []string{"dujiao-next", constants.ConnectionProtocolUUUAIGC, constants.ConnectionProtocolFangfang, constants.ConnectionProtocolNewzoe}
+	want := []string{retired.Protocol, constants.ConnectionProtocolUUUAIGC, constants.ConnectionProtocolFangfang, constants.ConnectionProtocolNewzoe}
 	for _, protocol := range want {
 		if err := db.Exec("INSERT INTO site_connections(name,base_url,api_key,api_secret,protocol) VALUES(?,?,?,?,?)", protocol, "https://example.org", "key", "fixture", protocol).Error; err != nil {
 			t.Fatal(err)
@@ -733,7 +734,7 @@ func assertExistingProtocolSchema(t *testing.T, db *gorm.DB) {
 		}
 	}
 	var defaultValue string
-	if err := db.Raw("SELECT dflt_value FROM pragma_table_info('site_connections') WHERE name='protocol'").Scan(&defaultValue).Error; err != nil || defaultValue != `"dujiao-next"` {
+	if err := db.Raw("SELECT dflt_value FROM pragma_table_info('site_connections') WHERE name='protocol'").Scan(&defaultValue).Error; err != nil || defaultValue != `"`+retired.Protocol+`"` {
 		t.Fatalf("existing SQL default = %q, err=%v", defaultValue, err)
 	}
 }

@@ -15,6 +15,7 @@ import (
 	downstreamcontract "uuuaigc.com/api/internal/modules/downstreamcallback/contract"
 	"uuuaigc.com/api/internal/shared/egress"
 	"uuuaigc.com/api/internal/upstream"
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 func TestClientSendsSignedCallback(t *testing.T) {
@@ -158,7 +159,7 @@ func TestCallbackErrorsDoNotExposeURLCredentials(t *testing.T) {
 
 func TestBlockedCallbackNeverSent(t *testing.T) {
 	// A nil client cannot issue a request. The guard must run before dispatch.
-	err := (&Client{}).Send(t.Context(), downstreamcontract.DeliveryRequest{URL: "https://dujiaopay.com/callback"})
+	err := (&Client{}).Send(t.Context(), downstreamcontract.DeliveryRequest{URL: "https://" + retired.PayHost + "/callback"})
 	if err != egress.ErrBlocked {
 		t.Fatalf("got %v", err)
 	}

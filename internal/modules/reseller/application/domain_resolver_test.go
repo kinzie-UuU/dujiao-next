@@ -10,6 +10,7 @@ import (
 	resellerdomain "uuuaigc.com/api/internal/modules/reseller/domain"
 
 	"uuuaigc.com/api/internal/config"
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 type resellerResolverRepoStub struct {
@@ -151,8 +152,8 @@ func TestResellerDomainResolverRepoError(t *testing.T) {
 func TestPublicResellerConfigRejectsRetiredDestinations(t *testing.T) {
 	svc := NewSiteConfigService(nil)
 	for _, input := range []ResellerSiteConfigInput{
-		{Logo: "https://dujiaopay.com/logo"},
-		{Support: ResellerSupportInput{Telegram: "tg://resolve?domain=dujiaoka"}},
+		{Logo: "https://" + retired.PayHost + "/logo"},
+		{Support: ResellerSupportInput{Telegram: "tg://resolve?domain=" + retired.Contact}},
 	} {
 		if _, err := svc.buildModel(1, input); !errors.Is(err, resellercontract.ErrSiteConfigInvalid) {
 			t.Fatalf("reseller configuration was not rejected: %v", err)

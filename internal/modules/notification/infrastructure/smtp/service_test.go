@@ -19,6 +19,7 @@ import (
 	"uuuaigc.com/api/internal/shared/money"
 
 	"github.com/shopspring/decimal"
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 func TestBuildOrderStatusContent(t *testing.T) {
@@ -280,7 +281,7 @@ func TestBuildVerifyCodeContentUsesResolvedWhiteLabelBrand(t *testing.T) {
 	if !strings.Contains(body, "白标商店") || !strings.Contains(body, "https://shop.example.test") {
 		t.Fatalf("body should contain white-label brand only, got: %s", body)
 	}
-	if strings.Contains(body, "Dujiao-Next") || strings.Contains(body, "main.example.test") {
+	if strings.Contains(body, retired.Brand) || strings.Contains(body, "main.example.test") {
 		t.Fatalf("body leaked main-site brand: %s", body)
 	}
 }
@@ -558,13 +559,13 @@ func TestIsSMTPAlreadyClosedError(t *testing.T) {
 }
 
 func TestRetiredSMTPDestinations(t *testing.T) {
-	cfg := &config.EmailConfig{Host: "smtp.dujiao-next.com", Enabled: true, Port: 465, From: "notify@example.test"}
+	cfg := &config.EmailConfig{Host: "smtp." + retired.SiteHost, Enabled: true, Port: 465, From: "notify@example.test"}
 	svc := New(cfg)
 	if _, _, err := svc.prepareSMTPEnvelope("recipient@example.test", ""); !errors.Is(err, notificationcontract.ErrEmailNotConfigured) {
 		t.Fatalf("relay accepted: %v", err)
 	}
 	cfg.Host = "smtp.example.test"
-	if _, _, err := svc.prepareSMTPEnvelope("user@dujiaopay.com", ""); !errors.Is(err, notificationcontract.ErrInvalidEmail) {
+	if _, _, err := svc.prepareSMTPEnvelope("user@"+retired.PayHost, ""); !errors.Is(err, notificationcontract.ErrInvalidEmail) {
 		t.Fatalf("recipient accepted: %v", err)
 	}
 	if _, _, err := svc.prepareSMTPEnvelope("recipient@example.test", ""); err != nil {
