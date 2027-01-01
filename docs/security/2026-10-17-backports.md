@@ -49,14 +49,13 @@ Tests use isolated databases and mocks, not production transactions. SQLite
 concurrency coverage is complemented by the explicit parent-first row locking
 used on PostgreSQL; this release does not claim a live PostgreSQL stress test.
 
-## Deployment
+## Historical deployment
 
-`operations/security-backports-release` pins and reuses the existing guarded
-publisher, including production lock, inventory/plan checks, database backup,
-admin overlay preservation and code-only rollback. Deploy the reviewed merged
-commit and verify binary revision/hash, health, public catalogue/purchase routes,
-admin entry/chunks and upload headers through origin and CDN. No real refunds,
-orders, payment callbacks, emails or account resets are release probes.
+The [archived controller](../../operations/README.md) pinned the reviewed
+publisher, production lock, inventory and plan checks, database backup, admin
+overlay preservation and code-only rollback. Review the original records in
+isolation. Do not use real refunds, orders, callbacks, emails or account resets
+as release probes.
 
 The read-only preflight found no refunded parent/child orders, so no historical
 production data rewrite is needed. Reseller, upstream procurement and affiliate

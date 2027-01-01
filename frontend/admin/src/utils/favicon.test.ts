@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { resolveSiteIconHref } from './favicon'
 import { getImageUrl, isLegacySiteUrl } from './image'
+import { independentLink, legacyAccountLinks, legacyChannel } from '../../../testdata/legacyLinks.test.ts'
 
 it('replaces legacy icon paths in both the tab and the settings preview', () => {
   for (const icon of ['/dj.svg?v=1', 'https://dujiao-next.com/icon.png', '//dujiao.ymd.cc/brand.svg']) {
@@ -11,8 +12,8 @@ it('replaces legacy icon paths in both the tab and the settings preview', () => 
 
 it('does not request vendor images or hide custom store links', () => {
   expect(getImageUrl('https://www.dujiaopay.com/logo.svg')).toBe('')
-  expect(isLegacySiteUrl('https://telegram.me/dujiaoka')).toBe(true)
-  expect(isLegacySiteUrl('https://example.com/dujiao-next')).toBe(false)
+  expect(isLegacySiteUrl(legacyChannel)).toBe(true)
+  expect(isLegacySiteUrl(independentLink)).toBe(false)
   expect(getImageUrl('https://example.com/logo.svg')).toBe('https://example.com/logo.svg')
 })
 
@@ -26,9 +27,9 @@ it('checks the actual image address including escaped paths and protocol-relativ
 })
 
 it('applies the shared account policy to user lookups and native messaging links', () => {
-  expect(isLegacySiteUrl('https://api.github.com/users/dujiao-next')).toBe(true)
-  expect(isLegacySiteUrl('tg://resolve?domain=dujiaoka')).toBe(true)
-  expect(isLegacySiteUrl('tg://resolve?domain=dujiaonext_official')).toBe(true)
+  for (const value of legacyAccountLinks) {
+    expect(isLegacySiteUrl(value)).toBe(true)
+  }
   expect(isLegacySiteUrl('https://api.github.com/users/example')).toBe(false)
   expect(isLegacySiteUrl('tg://resolve?domain=example')).toBe(false)
 })

@@ -4,7 +4,7 @@
 
 ## 配置
 
-后台推广设置选择「GPT 随机消费奖励」模式（`gpt_random_wallet`），填写商品 ID 白名单。后端同时要求商品 slug 以 `gpt-` 或 `chatgpt-` 开头，非 GPT 商品误加入名单也不计奖。本模式不使用旧商品返利开关或百分比。现有确认天数继续生效；本次用户已确定付款满 7 天后可使用；本次合并与发布流程见 `operations/affiliate-wallet-release/README.md`。
+后台推广设置选择「GPT 随机消费奖励」模式（`gpt_random_wallet`），填写商品 ID 白名单。后端同时要求商品 slug 以 `gpt-` 或 `chatgpt-` 开头，非 GPT 商品误加入名单也不计奖。本模式不使用旧商品返利开关或百分比。现有确认天数继续生效；本次用户已确定付款满 7 天后可使用；当时的发布包已列入[历史发布索引](../operations/README.md)。
 
 `gpt-wallet-rewards.disabled.json` 是关闭状态的配置草案，未导入生产。ID 根据 2026-10-16 公开商品接口读取，发布时必须重新核对，不能跨环境盲目导入。以后新增 GPT 商品需明确加入名单。
 

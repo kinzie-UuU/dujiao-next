@@ -1,8 +1,7 @@
 # Payment and procurement boundary audit (2026-11-04)
 
 Scope: production base `5facec9b598fa027670014c0a80fffbf3cc434ec`.
-Read-only production evidence: `dujiaonext-api`, image
-`dujiao-next:newzoe-5facec9b598f-10ffa83cfb96`, running executable SHA-256
+Running executable SHA-256 from the [archived read-only snapshot](../../operations/README.md)
 `10ffa83cfb968bd278838957bd1160f770fc6bd55a0e58f476a766e614a2c0a2`.
 No production mutations, deployment, or paid transactions performed by this audit.
 
