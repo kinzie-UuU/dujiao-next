@@ -15,24 +15,26 @@ type transportFunc func(*http.Request) (*http.Response, error)
 
 func (fn transportFunc) RoundTrip(req *http.Request) (*http.Response, error) { return fn(req) }
 
-// Keep real identifiers in test fixtures only.
-// The DNS compiler reads the six literal host names from this file.
-const (
+var (
 	owner       = retired.Project
 	contact     = retired.Contact
-	contactHost = "dujiaoka.com"
-	paymentHost = "dujiaopay.com"
-	siteHost    = "dujiao-next.com"
+	contactHost = retired.ContactHost
+	paymentHost = retired.PayHost
+	siteHost    = retired.SiteHost
 	channel     = retired.Channel
-	compactHost = "dujiaonext.com"
-	mirrorHost  = "dujiao.ymd.cc"
-	apiHost     = "dujiao-api.ymd.cc"
+	compactHost = retired.CompactHost
+	mirrorHost  = retired.MirrorHost
+	apiHost     = retired.APIHost
 )
 
 func TestDNSFixturesMatchPolicy(t *testing.T) {
 	fixtures := make(map[string]int)
-	for _, host := range []string{siteHost, compactHost, contactHost, paymentHost, mirrorHost, apiHost} {
-		fixtures[fingerprint(host)] = len(host)
+	for _, host := range retired.DNSHosts() {
+		digest := fingerprint(host)
+		if _, duplicate := fixtures[digest]; duplicate {
+			t.Fatalf("duplicate DNS fixture: %s", host)
+		}
+		fixtures[digest] = len(host)
 	}
 	for _, root := range retiredDomains {
 		if size, ok := fixtures[root.digest]; !ok || size != root.length {

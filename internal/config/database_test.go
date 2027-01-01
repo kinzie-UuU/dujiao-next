@@ -10,7 +10,7 @@ import (
 )
 
 func TestDatabaseDefaultRetainsExistingInstallation(t *testing.T) {
-	const legacyPath = "db/" + retired.Namespace + ".db"
+	legacyPath := "db/" + retired.Namespace + ".db"
 	t.Chdir(t.TempDir())
 	check := func(ok bool) {
 		t.Helper()

@@ -1,7 +1,7 @@
 // Keep the real identifiers in test data, independent of the production filters.
-const namespace = 'dujiao'
 const name = 'Dujiao-Next'
 const project = name.toLowerCase()
+const namespace = project.slice(0, project.indexOf('-'))
 const host = `${project}.com`
 const contact = `${namespace}ka`
 

@@ -7,8 +7,8 @@ import (
 )
 
 func TestPublicConfigWithholdsRetiredDestinationsFromCopies(t *testing.T) {
-	const blockedProfile = "https://api.github.com/users/" + owner
-	const allowedLink = "https://example.org/" + owner
+	blockedProfile := "https://api.github.com/users/" + owner
+	allowedLink := "https://example.org/" + owner
 	for _, dest := range []string{blockedProfile, "//cdn." + paymentHost + "/logo", "tg://resolve?domain=" + contact, "tg://resolve?domain=" + channel} {
 		if !BlockedURL(dest) {
 			t.Fatal("missing destination policy")
