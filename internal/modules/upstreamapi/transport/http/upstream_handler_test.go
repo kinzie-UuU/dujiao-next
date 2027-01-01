@@ -24,6 +24,7 @@ import (
 	"uuuaigc.com/api/internal/shared/jsonmap"
 	"uuuaigc.com/api/internal/shared/money"
 	upstreamadapter "uuuaigc.com/api/internal/upstream"
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 func TestMapCallbackStatus(t *testing.T) {
@@ -283,7 +284,7 @@ func (s customerDeliveryOrders) BuildLocalRefundRecordsForOrder(*orderdomain.Ord
 }
 
 func TestRejectRetiredCallbackDestination(t *testing.T) {
-	if validateCallbackURL("https://store.dujiao-next.com/callback") == nil {
+	if validateCallbackURL("https://store."+retired.SiteHost+"/callback") == nil {
 		t.Fatal("blocked callback destination accepted")
 	}
 	if err := validateCallbackURL("https://merchant.example.test/callback"); err != nil {
@@ -293,7 +294,7 @@ func TestRejectRetiredCallbackDestination(t *testing.T) {
 
 func TestCallbackSingleSignedHeaderFamily(t *testing.T) {
 	const path = "/api/v1/upstream/callback"
-	prefixes := []string{"UuUAiGC-", "Dujiao-Next-"}
+	prefixes := []string{"UuUAiGC-", retired.HeaderPrefix}
 	for _, prefix := range prefixes {
 		for _, tc := range []string{"valid", "mixed", "duplicate", "invalid"} {
 			orders := &stubProcurements{order: &procurementdomain.Order{ID: 7, ConnectionID: 1, LocalOrderNo: "LOCAL-1", UpstreamOrderID: 88}}

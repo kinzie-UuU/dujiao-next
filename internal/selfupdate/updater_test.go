@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"uuuaigc.com/api/internal/version"
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 // TestSelectAssets 用 v1.3.1 发行版的真实附件清单验证选择逻辑：
@@ -87,7 +88,7 @@ func TestSelectAssetsMissingPlatform(t *testing.T) {
 
 func TestRejectAllRemoteUpdates(t *testing.T) {
 	for _, raw := range []string{
-		"https://github.com/dujiao-next/dujiao-next/releases/download/v1/x.tar.gz",
+		"https://github.com/" + retired.Project + "/" + retired.Project + "/releases/download/v1/x.tar.gz",
 		"https://objects.githubusercontent.com/foo",
 		"https://release-assets.githubusercontent.com/foo",
 		"http://github.com/foo", "https://evil.com/foo", "https://github.com.evil.com/foo", "file:///etc/passwd",

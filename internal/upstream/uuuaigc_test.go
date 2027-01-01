@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	siteconnectiondomain "uuuaigc.com/api/internal/modules/siteconnection/domain"
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 // 上游返回的图片地址只允许与上游站点同主机，且大小受限，防止 SSRF 把内部响应落到公开目录。
@@ -38,13 +39,13 @@ func TestDownloadImageRestrictsHostAndSize(t *testing.T) {
 }
 
 func TestSignedRequestsNeverFollowRedirects(t *testing.T) {
-	if a, err := NewAdapter(&siteconnectiondomain.Connection{BaseURL: "https://supplier.example.test", Protocol: "dujiao-next"}, t.TempDir()); err == nil || a != nil {
+	if a, err := NewAdapter(&siteconnectiondomain.Connection{BaseURL: "https://supplier.example.test", Protocol: retired.Protocol}, t.TempDir()); err == nil || a != nil {
 		t.Fatal("retired protocol accepted")
 	}
 	redirected := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { t.Error("forwarded signed request"); w.WriteHeader(403) }))
 	defer redirected.Close()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get(HeaderApiKey) != "synthetic" || r.Header.Get("Dujiao-Next-Api-Key") != "" {
+		if r.Header.Get(HeaderApiKey) != "synthetic" || r.Header.Get(retired.HeaderPrefix+"Api-Key") != "" {
 			t.Error("missing expected supplier header")
 		}
 		http.Redirect(w, r, redirected.URL, http.StatusTemporaryRedirect)
@@ -63,7 +64,7 @@ func TestExistingConnectionRejectsRetiredCallback(t *testing.T) {
 	}))
 	defer server.Close()
 	a := NewUUUAIGCAdapter(&siteconnectiondomain.Connection{BaseURL: server.URL}, t.TempDir())
-	if _, err := a.CreateOrder(t.Context(), CreateUpstreamOrderReq{CallbackURL: "https://dujiao-api.ymd.cc/notify"}); err == nil {
+	if _, err := a.CreateOrder(t.Context(), CreateUpstreamOrderReq{CallbackURL: "https://" + retired.APIHost + "/notify"}); err == nil {
 		t.Fatal("callback accepted")
 	}
 }

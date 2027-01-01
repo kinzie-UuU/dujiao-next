@@ -7,24 +7,30 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 type transportFunc func(*http.Request) (*http.Response, error)
 
 func (fn transportFunc) RoundTrip(req *http.Request) (*http.Response, error) { return fn(req) }
 
+// Keep real identifiers in test fixtures only.
+// The DNS compiler reads the six literal host names from this file.
+const (
+	owner       = retired.Project
+	contact     = retired.Contact
+	contactHost = "dujiaoka.com"
+	paymentHost = "dujiaopay.com"
+	siteHost    = "dujiao-next.com"
+	channel     = "dujiaonext_official"
+	dottedI     = "dujiaonext_officİal"
+)
+
 func TestDestinationBoundaries(t *testing.T) {
-	// Keep real identifiers in test fixtures only. Web paths are lowercased,
-	// whereas tg://resolve compares the query value using simple case folding.
-	const (
-		owner   = "dujiao-next"
-		contact = "dujiaoka"
-		channel = "dujiaonext_official"
-		dottedI = "dujiaonext_officİal"
-	)
 	for _, raw := range []string{
-		"https://dujiao-next.com", "https://ADS-GATEWAY.DUJIAO-NEXT.COM.:8443/banner", "https://dujiaoka.com/",
-		"http://dujiaonext.com", "//www.dujiaopay.com/pay", "https://dujiao.ymd.cc",
+		"https://" + siteHost, "https://ADS-GATEWAY." + strings.ToUpper(siteHost) + ".:8443/banner", "https://" + contactHost + "/",
+		"http://dujiaonext.com", "//www." + paymentHost + "/pay", "https://dujiao.ymd.cc",
 		"https://user@dujiao-api.ymd.cc/a", "https://dujiao-next。com", "https://ｄujiao-next.com",
 		"https://github.com/DUJIAO-next/repo", "https://api.github.com/repos/%64ujiao-next/releases",
 		"https://raw.githubusercontent.com/" + owner + "/project/main/favicon.ico",
@@ -41,15 +47,15 @@ func TestDestinationBoundaries(t *testing.T) {
 		}
 	}
 	for _, raw := range []string{
-		"https://uuuaigc.com", "https://uuuaigc.com/path/dujiao-next.com",
+		"https://uuuaigc.com", "https://uuuaigc.com/path/" + siteHost,
 		"https://github.com/kinzie-UuU/" + owner, "https://api.github.com/repos/other/repo",
 		"https://github.com/orgs/" + owner + "-tools",
 		"https://api.github.com/repos/another/" + owner,
 		"https://github.com/users-extra/" + owner,
 		"https://t.me/" + contact + "_support",
 		"tg://resolve?domain=" + dottedI, "tg://resolve?domain=" + contact + "2",
-		"https://t.me/another_user", "https://example.com/?next=dujiaoka.com",
-		"https://notdujiaoka.com", "https://dujiaoka.com.example.test", "https://[::1]/",
+		"https://t.me/another_user", "https://example.com/?next=" + contactHost,
+		"https://not" + contactHost, "https://" + contactHost + ".example.test", "https://[::1]/",
 		"weixin://wxpay/bizpayurl?pr=foo", "000201010212", "data:image/png;base64,iVBORw0KGgo=",
 	} {
 		if BlockedURL(raw) {
@@ -65,9 +71,9 @@ func TestRefuseBeforeNetworkIncludingRedirects(t *testing.T) {
 		if req.URL.Hostname() != "allowed.test" {
 			t.Fatal("blocked request reached transport")
 		}
-		return &http.Response{Request: req, StatusCode: 307, Header: http.Header{"Location": {"https://dujiaopay.com/callback"}}, Body: io.NopCloser(strings.NewReader(""))}, nil
+		return &http.Response{Request: req, StatusCode: 307, Header: http.Header{"Location": {"https://" + paymentHost + "/callback"}}, Body: io.NopCloser(strings.NewReader(""))}, nil
 	}))}
-	for _, u := range []string{"https://dujiaopay.com/callback", "https://allowed.test/"} {
+	for _, u := range []string{"https://" + paymentHost + "/callback", "https://allowed.test/"} {
 		req, _ := http.NewRequest("POST", u, strings.NewReader("synthetic"))
 		req.Header.Set("X-Api-Key", "test")
 		if _, err := client.Do(req); !errors.Is(err, ErrBlocked) {
@@ -75,7 +81,7 @@ func TestRefuseBeforeNetworkIncludingRedirects(t *testing.T) {
 		}
 	}
 	req, _ := http.NewRequest("GET", "https://allowed.test/", nil)
-	req.Host = "dujiaoka.com:443"
+	req.Host = contactHost + ":443"
 	if _, err := client.Do(req); !errors.Is(err, ErrBlocked) {
 		t.Fatalf("custom host: %v", err)
 	}
@@ -85,7 +91,7 @@ func TestRefuseBeforeNetworkIncludingRedirects(t *testing.T) {
 }
 
 func TestRetiredProxyRejectedBeforeDial(t *testing.T) {
-	proxy, _ := url.Parse("http://relay.dujiaoka.com:8080")
+	proxy, _ := url.Parse("http://relay." + contactHost + ":8080")
 	base := &http.Transport{Proxy: http.ProxyURL(proxy)}
 	guarded := Guard(base).(transport).next.(*http.Transport)
 	req, _ := http.NewRequest("GET", "https://allowed.test", nil)

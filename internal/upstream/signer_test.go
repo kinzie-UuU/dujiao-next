@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 func TestSignAndVerify(t *testing.T) {
@@ -87,7 +89,7 @@ func TestParseTimestamp(t *testing.T) {
 }
 
 func TestReadSignedHeadersRequiresExactlyOneCompleteSet(t *testing.T) {
-	const legacyPrefix = "Dujiao-Next-"
+	const legacyPrefix = retired.HeaderPrefix
 	const legacyChannelPrefix = legacyPrefix + "Channel-"
 	legacyAPIHeaders := signingHeaders{legacyPrefix + "Api-Key", legacyPrefix + "Timestamp", legacyPrefix + "Signature"}
 	legacyChannelHeaders := signingHeaders{legacyChannelPrefix + "Key", legacyChannelPrefix + "Timestamp", legacyChannelPrefix + "Signature"}

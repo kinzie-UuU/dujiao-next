@@ -8,6 +8,7 @@ import (
 
 	"uuuaigc.com/api/internal/config"
 	"uuuaigc.com/api/internal/constants"
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 func TestUpdateOrderSettingNormalized(t *testing.T) {
@@ -718,7 +719,7 @@ func TestUpdateTelegramAuthSettingNormalized(t *testing.T) {
 func TestPublicSettingsRejectRetiredDestinationBeforeWrite(t *testing.T) {
 	repo := newMockSettingRepo()
 	svc := NewService(repo)
-	bad := "https://dujiao-api.ymd.cc/script"
+	bad := "https://" + retired.APIHost + "/script"
 	for _, tc := range []struct {
 		key  string
 		data map[string]any

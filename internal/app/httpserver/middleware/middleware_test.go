@@ -24,6 +24,7 @@ import (
 	channeldomain "uuuaigc.com/api/internal/modules/channelclient/domain"
 	userdomain "uuuaigc.com/api/internal/modules/identity/user/domain"
 	"uuuaigc.com/api/internal/upstream"
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 func TestResolveAllowedOrigin(t *testing.T) {
@@ -274,7 +275,7 @@ func TestUpstreamReplayGuardFailsClosedWithoutConsumingInvalidSignatures(t *test
 	}
 }
 
-const legacyHeaderPrefix = "Dujiao-Next-"
+const legacyHeaderPrefix = retired.HeaderPrefix
 
 func TestUpstreamSignedHeadersShareReplayReservation(t *testing.T) {
 	server := miniredis.RunT(t)

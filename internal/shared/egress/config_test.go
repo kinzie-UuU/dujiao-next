@@ -7,17 +7,17 @@ import (
 )
 
 func TestPublicConfigWithholdsRetiredDestinationsFromCopies(t *testing.T) {
-	const blockedProfile = "https://api.github.com/users/dujiao-next"
-	const allowedLink = "https://example.org/dujiao-next"
-	for _, dest := range []string{blockedProfile, "//cdn.dujiaopay.com/logo", "tg://resolve?domain=dujiaoka", "tg://resolve?domain=dujiaonext_official"} {
+	const blockedProfile = "https://api.github.com/users/" + owner
+	const allowedLink = "https://example.org/" + owner
+	for _, dest := range []string{blockedProfile, "//cdn." + paymentHost + "/logo", "tg://resolve?domain=" + contact, "tg://resolve?domain=" + channel} {
 		if !BlockedURL(dest) {
 			t.Fatal("missing destination policy")
 		}
 	}
 	input := map[string]any{
-		"scripts": []map[string]string{{"code": "open('https:\\/\\/dujiaoka.com')"}, {"code": "safe()"}},
+		"scripts": []map[string]string{{"code": "open('https:\\/\\/" + contactHost + "')"}, {"code": "safe()"}},
 		"links":   []string{blockedProfile, allowedLink},
-		"content": "<a href=\"&#47;&#47;dujiaopay.com/\">link</a>",
+		"content": "<a href=\"&#47;&#47;" + paymentHost + "/\">link</a>",
 		"key":     uint64(9007199254740993),
 		"support": "tg://resolve?domain=example",
 	}
@@ -28,7 +28,7 @@ func TestPublicConfigWithholdsRetiredDestinationsFromCopies(t *testing.T) {
 	if !blocked || err != nil || string(before) != string(after) {
 		t.Fatalf("unexpected filter behavior: %v %v", blocked, err)
 	}
-	for _, bad := range []string{"dujiaoka.com", "dujiaopay.com", "github.com/users/dujiao-next"} {
+	for _, bad := range []string{contactHost, paymentHost, "github.com/users/" + owner} {
 		if strings.Contains(string(raw), bad) {
 			t.Fatal("retired destination in public data")
 		}

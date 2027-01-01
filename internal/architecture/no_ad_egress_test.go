@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"uuuaigc.com/api/testsupport/retired"
 )
 
 // Ads are not part of the storefront's business integrations. Guard both build
@@ -23,7 +25,7 @@ func TestBackendHasNoAdvertisingGateway(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		for _, forbidden := range []string{"ads-gateway.dujiao-next.com", "/ad-events/impression", "/internal/modules/adproxy"} {
+		for _, forbidden := range []string{"ads-gateway." + retired.SiteHost, "/ad-events/impression", "/internal/modules/adproxy"} {
 			if strings.Contains(string(data), forbidden) {
 				t.Errorf("advertising egress must not be reintroduced: %s contains %q", path, forbidden)
 			}
@@ -57,7 +59,7 @@ func TestNoVendorLinksOrRemoteInstaller(t *testing.T) {
 			}
 			rel = filepath.ToSlash(rel)
 			source := strings.ToLower(string(raw))
-			for _, forbidden := range []string{"dujiao-next.com", "dujiaopay", "github.com/repos/dujiao-next", "https://github.com/dujiao-next", "t.me/dujiao", "telegram.me/dujiao"} {
+			for _, forbidden := range []string{"uuuaigc.com/api/testsupport/", retired.SiteHost, "dujiaopay", "github.com/repos/" + retired.Project, "https://github.com/" + retired.Project, "t.me/dujiao", "telegram.me/dujiao"} {
 				if strings.Contains(source, forbidden) {
 					t.Errorf("vendor link %q reintroduced in %s", forbidden, rel)
 				}
