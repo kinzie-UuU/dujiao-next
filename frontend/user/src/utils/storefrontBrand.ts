@@ -1,6 +1,5 @@
-import { isLegacySiteUrl as isRetiredLink, legacyNamespace } from '../../../shared/retired.ts'
+import { isLegacySiteUrl as isRetiredLink, isStockName } from './retired.ts'
 
-const stockName = new RegExp('^(?:' + legacyNamespace + '(?:[- ]?next|ka)?|[独獨]角(?:[数數]?卡|[獸兽])?|D&J(?: Studio)?)(?: · D&N)?$', 'i')
 const stockIcon = /(?:^|\/)dj\.svg(?:[?#]|$)/i
 
 // Old installations can still send the original defaults in /public/config.
@@ -51,7 +50,7 @@ export function resolveStorefrontBrand(brand?: { site_name?: string; site_icon?:
         const path = String(value || '').trim()
         return stockIcon.test(path) || isLegacySiteUrl(path) ? '' : path
     }
-    const siteName = !name || stockName.test(name) ? 'UuUAiGC' : name
+    const siteName = !name || isStockName(name) ? 'UuUAiGC' : name
     const logo = asset(brand?.site_logo)
     const useWordmark = (!logo && siteName === 'UuUAiGC') || /\/logo-uuuaigc-transparent-v2\.svg(?:[?#]|$)/.test(logo)
     return { siteName, logo, useWordmark, icon: asset(brand?.site_icon) }
@@ -65,5 +64,5 @@ export function hasLegacyEmbed(code: string): boolean {
 
 export function resolveStoreTitle(value: unknown, fallback: string): string {
     const title = String(value || '').trim()
-    return title && !stockName.test(title) ? title : fallback
+    return title && !isStockName(title) ? title : fallback
 }

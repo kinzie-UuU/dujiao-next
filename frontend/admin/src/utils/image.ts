@@ -1,4 +1,4 @@
-import { isLegacySiteUrl } from '../../../shared/retired.ts'
+import { isLegacySiteUrl } from './retired.ts'
 
 export { isLegacySiteUrl }
 

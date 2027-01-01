@@ -15,6 +15,13 @@ test('stock branding uses the store wordmark without requesting a remote icon', 
     assert.equal(isLegacySiteUrl(`https://github.com/${legacy.project}`), true)
 })
 
+test('matches complete stock names and preserves similar reseller names', () => {
+    for (const name of [legacy.project, legacy.name.replace('-', ' '), legacy.contact, 'D&J Studio']) {
+        assert.equal(resolveStoreTitle(name + ' · D&N', 'UuUAiGC'), 'UuUAiGC')
+        assert.equal(resolveStoreTitle(name + ' Shop', 'UuUAiGC'), name + ' Shop')
+    }
+})
+
 test('custom reseller names, images and links are preserved', () => {
     const custom = { site_name: 'Example Store', site_icon: '/custom.ico', site_logo: 'https://example.com/logo.svg' }
     assert.deepEqual(resolveStorefrontBrand(custom), {

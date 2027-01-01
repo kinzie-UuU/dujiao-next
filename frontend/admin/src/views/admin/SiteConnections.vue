@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { legacyStandardProtocol } from '../../../../shared/retired.ts'
+import { isLegacyProtocol } from '@/utils/retired'
 import { adminAPI } from '@/api/admin'
 import type { AdminSiteConnection, AdminReadOnlySupplierBinding } from '@/api/types'
 import IdCell from '@/components/IdCell.vue'
@@ -126,7 +126,7 @@ const isFangfangConnection = (conn: AdminSiteConnection) => conn.protocol === fa
 const protocolName = (conn: AdminSiteConnection) => {
   if (isFangfangConnection(conn)) return 'Fang Fang Global'
   if (!conn.protocol || conn.protocol === standardProtocol) return 'UuUAiGC API'
-  if (conn.protocol === legacyStandardProtocol) return legacyProtocolName.value
+  if (isLegacyProtocol(conn.protocol)) return legacyProtocolName.value
   return conn.protocol
 }
 const bindingConnection = ref<AdminSiteConnection | null>(null)
@@ -604,7 +604,7 @@ onMounted(() => {
                   <SelectValue :placeholder="t('siteConnections.form.protocolPlaceholder')" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem v-if="isEditing && form.protocol === legacyStandardProtocol" :value="legacyStandardProtocol">{{ legacyProtocolName }}</SelectItem>
+                  <SelectItem v-if="isEditing && isLegacyProtocol(form.protocol)" :value="form.protocol">{{ legacyProtocolName }}</SelectItem>
                   <SelectItem v-else :value="standardProtocol">UuUAiGC API</SelectItem>
                   <SelectItem value="newzoe">NewZoe Shop API v1</SelectItem>
                   <SelectItem :value="fangfangProtocol">Fang Fang Global · {{ ff('readOnly') }}</SelectItem>
