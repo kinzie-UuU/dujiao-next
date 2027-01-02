@@ -3,17 +3,29 @@
 package retired
 
 import (
+	"crypto/sha256"
 	_ "embed"
+	"fmt"
 	"strings"
 )
 
-// Both web clients and the Go suites read the same historical specimen.
+// Both clients and the Go suites use the single original attribution.
+// The independent pin covers the historical one-line specimen including LF.
 //
-//go:embed brand.txt
-var originalName string
+//go:embed NOTICE.md
+var notice string
+
+func originalName() string {
+	name, prefix := strings.CutPrefix(notice, "UuUAiGC is based on the work of the original ")
+	name, suffix := strings.CutSuffix(name, " authors and contributors.\n")
+	if !prefix || !suffix || fmt.Sprintf("%x", sha256.Sum256([]byte(name+"\n"))) != "d94a0a91072e9968f8e60b29f212205012fac332fa44d6ef12dbbc8fd7b8a338" {
+		panic("unreviewed attribution fixture")
+	}
+	return name
+}
 
 var (
-	Brand        = strings.TrimSpace(originalName)
+	Brand        = originalName()
 	HeaderPrefix = Brand + "-"
 	Protocol     = strings.ToLower(Brand)
 	Namespace    = strings.TrimSuffix(Protocol, "-next")
