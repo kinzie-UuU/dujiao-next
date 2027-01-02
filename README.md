@@ -261,5 +261,5 @@ gateways and the like) outside it.
 
 ## License and Attribution
 
-UuUAiGC is based on the work of the original Dujiao-Next authors and contributors.
+See the [original authors and contributors](testsupport/retired/NOTICE.md) for attribution.
 See [LICENSE](LICENSE) for the GNU General Public License, version 3.
